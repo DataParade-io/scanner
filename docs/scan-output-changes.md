@@ -11,9 +11,9 @@ results.
   draws one edge for each pair of components should group them.
 - Calls on the client of a vendor's SDK are found: a variable or field built from the import, a client that another file exports, and a type
   of the project that wraps the SDK. A flow that cites only the import or the manifest stays only when no call from that component is found.
-- A request that Python code sends through its own helper is one flow, at the call that chooses the whole address. The helper, a caller
-  that passes only the base address, and a local helper that nothing calls get none. Their findings carry `partOfRequest`, or are named in
-  `requestHelpers` of the finding at the call.
+- A request that Python code sends through its own helper is one flow, at the request inside the helper. It carries the data of the lines
+  that call the helper, which are listed in `callerLocations`. When the helper is in another file and does not name the service, the flow is
+  at the line that calls it. A local helper that nothing calls gets no flow next to a request that runs.
 - The source of such a flow is the component whose code makes the call, by the same rules as for a data-access call.
 - A finding that names a vendor goes to the component of that name. An address that several vendors share (`www.googleapis.com`) decides only
   when no name does.

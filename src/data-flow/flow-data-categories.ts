@@ -123,7 +123,7 @@ export function flowDataCategories(
   toPaymentProvider = false,
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
-  const locations = locationsOf(flow);
+  const locations = [...locationsOf(flow), ...(flow.callerLocations ?? [])];
   if (locations.length === 0) return undefined;
 
   const categories = new Set<string>();

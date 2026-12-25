@@ -159,7 +159,7 @@ describe("calls to outside services", () => {
     expect(places(flows)).toEqual(["Google Drive src/google.ts:1", "Googleapis src/google.ts:2"]);
   });
 
-  it("reports a request that goes through a helper once, at the call that chooses the address", async () => {
+  it("reports a request that goes through a helper once, at the request in the helper, with the data of its callers", async () => {
     const flows = await outsideFlows({
       "requirements.txt": "httpx\n",
       "posts.py": [
@@ -176,9 +176,13 @@ describe("calls to outside services", () => {
         "",
         "async def create(body):",
         "    return await _post_to(API, body)",
+        "",
+        "async def invite(email):",
+        "    return await _send('https://api.linkedin.com/v2/invitations', {'email': email})",
       ].join("\n"),
     });
-    expect(places(flows)).toEqual(["Linkedin posts.py:10"]);
+    expect(places(flows)).toEqual(["Linkedin posts.py:6"]);
+    expect(flows[0]!.categories).toContain("pd:EmailAddress");
   });
 
   it("reports a request at the helper when the helper has the whole address", async () => {
@@ -218,7 +222,7 @@ describe("calls to outside services", () => {
         "    return await _get('/me')",
       ].join("\n"),
     });
-    expect(places(flows)).toEqual(["Linkedin profile.py:12"]);
+    expect(places(flows)).toEqual(["Linkedin profile.py:7"]);
   });
 
   it("adds the credentials that the client and a helper of the class send with each request", async () => {
@@ -245,7 +249,7 @@ describe("calls to outside services", () => {
         "        return await self._get('/api/me.json')",
       ].join("\n"),
     });
-    expect(places(flows)).toEqual(["Reddit forum.py:18"]);
+    expect(places(flows)).toEqual(["Reddit forum.py:15"]);
     expect(flows[0]!.categories).toContain("dpx:SessionToken");
     expect(flows[0]!.categories).not.toContain("dpx:AccessToken");
   });
@@ -286,5 +290,19 @@ describe("calls to outside services", () => {
       ].join("\n"),
     });
     expect(places(flows)).toEqual(["X posts.py:8"]);
+  });
+
+  it("keeps the flow at the caller when the helper is in another file and does not name the service", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "net.py": ["import httpx", "", "async def send(url, body):", "    return await httpx.post(url, json=body)"].join("\n"),
+      "posts.py": [
+        "from net import send",
+        "",
+        "async def create(body):",
+        "    return await send('https://api.linkedin.com/v2/ugcPosts', body)",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Linkedin posts.py:4"]);
   });
 });

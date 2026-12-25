@@ -1,0 +1,2362 @@
+{
+  "schema": "occurrence-mismatches/1",
+  "run_record": "20261225T214249Z-scorecard-benchmark-14ceafe1.json",
+  "eval": "scorecard",
+  "layer": "occurrences",
+  "set": "benchmark",
+  "generated_at": "2026-12-25T21:42:49.670Z",
+  "scanner_commit": "14ceafe19832b81d64ed25cf51491b3e922cc035",
+  "dirty": true,
+  "review_states": [
+    "accepted"
+  ],
+  "totals": {
+    "gold": 77,
+    "matched": 77,
+    "predicted": 45,
+    "predicted_matched": 28
+  },
+  "mismatches": [
+    {
+      "id": "orchard-core/dpx:FullName#src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Models/OpenIdApplication.cs:44/false_positive",
+      "packet": "orchard-core",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "dpx:FullName",
+      "location": {
+        "file_path": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Models/OpenIdApplication.cs",
+        "start_line": 44,
+        "end_line": 44
+      },
+      "line_text": "public string DisplayName { get; set; }",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/pd:UID#spree/core/app/models/spree/gateway_customer.rb:11/false_positive",
+      "packet": "spree",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:UID",
+      "location": {
+        "file_path": "spree/core/app/models/spree/gateway_customer.rb",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "line_text": "validates :payment_method_id, uniqueness: { scope: :customer_id }",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/pd:UID#spree/core/app/models/spree/payment.rb:290/false_positive",
+      "packet": "spree",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:UID",
+      "location": {
+        "file_path": "spree/core/app/models/spree/payment.rb",
+        "start_line": 290,
+        "end_line": 290
+      },
+      "line_text": "if source.customer_id.present? && source.customer_id != owner&.customer_id",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/pd:UID#spree/core/app/models/spree/payment.rb:296/false_positive",
+      "packet": "spree",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:UID",
+      "location": {
+        "file_path": "spree/core/app/models/spree/payment.rb",
+        "start_line": 296,
+        "end_line": 296
+      },
+      "line_text": "source.customer_id = owner.customer_id if owner",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/dpx:FullName#spree/core/app/models/spree/payment.rb:395/false_positive",
+      "packet": "spree",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "dpx:FullName",
+      "location": {
+        "file_path": "spree/core/app/models/spree/payment.rb",
+        "start_line": 395,
+        "end_line": 395
+      },
+      "line_text": "source_class.respond_to?(:display_name) ? source_class.display_name : source_class.name.demodulize.split(/(?=[A-Z])/).join(' ')",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:48/false_positive",
+      "packet": "spring-petclinic",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:BirthDate",
+      "location": {
+        "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+        "start_line": 48,
+        "end_line": 50
+      },
+      "line_text": "@Column",
+      "match": "signal;java-annotation-span",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:BirthDate",
+          "id": "spring-petclinic-pet-birthdate-not-human-dob-signal",
+          "review_state": "needs_adjudication",
+          "status": "negative",
+          "evidence": {
+            "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+            "start_line": 48,
+            "end_line": 50
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:61/false_positive",
+      "packet": "spring-petclinic",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:BirthDate",
+      "location": {
+        "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+        "start_line": 61,
+        "end_line": 61
+      },
+      "line_text": "public void setBirthDate(LocalDate birthDate) {",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:62/false_positive",
+      "packet": "spring-petclinic",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:BirthDate",
+      "location": {
+        "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+        "start_line": 62,
+        "end_line": 62
+      },
+      "line_text": "this.birthDate = birthDate;",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:65/false_positive",
+      "packet": "spring-petclinic",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:BirthDate",
+      "location": {
+        "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+        "start_line": 65,
+        "end_line": 65
+      },
+      "line_text": "public LocalDate getBirthDate() {",
+      "match": "alias:getBirthDate",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:66/false_positive",
+      "packet": "spring-petclinic",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:BirthDate",
+      "location": {
+        "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+        "start_line": 66,
+        "end_line": 66
+      },
+      "line_text": "return this.birthDate;",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:11/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:TelephoneNumber",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 11,
+        "end_line": 11
+      },
+      "line_text": "| 'phone_exists'",
+      "match": "alias:phone_exists",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:TelephoneNumber",
+          "id": "supabase-js-phone-error-codes-L11",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 11,
+            "end_line": 11
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:34/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:TelephoneNumber",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 34,
+        "end_line": 34
+      },
+      "line_text": "| 'phone_provider_disabled'",
+      "match": "alias:phone_provider_disabled",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:TelephoneNumber",
+          "id": "supabase-js-phone-error-codes-L34",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 34,
+            "end_line": 34
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:48/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:TelephoneNumber",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 48,
+        "end_line": 48
+      },
+      "line_text": "| 'phone_not_confirmed'",
+      "match": "alias:phone_not_confirmed",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:TelephoneNumber",
+          "id": "supabase-js-phone-error-codes-L48",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 48,
+            "end_line": 48
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:UID#packages/core/auth-js/src/lib/error-codes.ts:53/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "no_label_at_location",
+      "concept": "pd:UID",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 53,
+        "end_line": 53
+      },
+      "line_text": "| 'saml_assertion_no_user_id'",
+      "match": "signal",
+      "label": null,
+      "near": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:EmailAddress#packages/core/auth-js/src/lib/error-codes.ts:54/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:EmailAddress",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 54,
+        "end_line": 54
+      },
+      "line_text": "| 'saml_assertion_no_email'",
+      "match": "alias:saml_assertion_no_email",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:EmailAddress",
+          "id": "supabase-js-email-error-codes-L54",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 54,
+            "end_line": 54
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:81/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:TelephoneNumber",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 81,
+        "end_line": 81
+      },
+      "line_text": "| 'mfa_phone_enroll_not_enabled'",
+      "match": "alias:mfa_phone_enroll_not_enabled",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:TelephoneNumber",
+          "id": "supabase-js-phone-error-codes-L81",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 81,
+            "end_line": 81
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:82/false_positive",
+      "packet": "supabase-js",
+      "kind": "false_positive",
+      "cause": "negative_label_at_location",
+      "concept": "pd:TelephoneNumber",
+      "location": {
+        "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+        "start_line": 82,
+        "end_line": 82
+      },
+      "line_text": "| 'mfa_phone_verify_not_enabled'",
+      "match": "alias:mfa_phone_verify_not_enabled",
+      "label": null,
+      "near": [
+        {
+          "side": "label",
+          "concept": "pd:TelephoneNumber",
+          "id": "supabase-js-phone-error-codes-L82",
+          "review_state": "proposed",
+          "status": "negative",
+          "evidence": {
+            "file_path": "packages/core/auth-js/src/lib/error-codes.ts",
+            "start_line": 82,
+            "end_line": 82
+          }
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    }
+  ],
+  "matched": [
+    {
+      "packet": "directus",
+      "label": {
+        "id": "directus-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "api/src/types/auth.ts",
+          "start_line": 11,
+          "end_line": 11
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "api/src/types/auth.ts",
+          "start_line": 11,
+          "end_line": 11
+        },
+        "line_text": "email: string | null;"
+      }
+    },
+    {
+      "packet": "directus",
+      "label": {
+        "id": "directus-password-signal",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "dpx:PasswordVerifier"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "api/src/types/auth.ts",
+          "start_line": 12,
+          "end_line": 12
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "api/src/types/auth.ts",
+          "start_line": 12,
+          "end_line": 12
+        },
+        "line_text": "password: string | null;"
+      }
+    },
+    {
+      "packet": "discourse",
+      "label": {
+        "id": "discourse-email-validation-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/user_email.rb",
+          "start_line": 13,
+          "end_line": 13
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/user_email.rb",
+          "start_line": 13,
+          "end_line": 13
+        },
+        "line_text": "validates :email, presence: true"
+      }
+    },
+    {
+      "packet": "discourse",
+      "label": {
+        "id": "discourse-invite-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/invite.rb",
+          "start_line": 33,
+          "end_line": 33
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/invite.rb",
+          "start_line": 33,
+          "end_line": 33
+        },
+        "line_text": "validates :email, email: true, allow_blank: true"
+      }
+    },
+    {
+      "packet": "discourse",
+      "label": {
+        "id": "discourse-totp-provisioning-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/user_second_factor.rb",
+          "start_line": 34,
+          "end_line": 34
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/user_second_factor.rb",
+          "start_line": 34,
+          "end_line": 34
+        },
+        "line_text": "totp_object.provisioning_uri(user.email)"
+      }
+    },
+    {
+      "packet": "drupal",
+      "label": {
+        "id": "drupal-get-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 275,
+          "end_line": 276
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 275,
+          "end_line": 275
+        },
+        "line_text": "public function getEmail() {"
+      }
+    },
+    {
+      "packet": "drupal",
+      "label": {
+        "id": "drupal-init-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 581,
+          "end_line": 583
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 581,
+          "end_line": 581
+        },
+        "line_text": "$fields['init'] = BaseFieldDefinition::create('email')"
+      }
+    },
+    {
+      "packet": "drupal",
+      "label": {
+        "id": "drupal-mail-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 537,
+          "end_line": 539
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/modules/user/src/Entity/User.php",
+          "start_line": 537,
+          "end_line": 537
+        },
+        "line_text": "$fields['mail'] = BaseFieldDefinition::create('email')"
+      }
+    },
+    {
+      "packet": "easy-school",
+      "label": {
+        "id": "easy-school-guardian-phone-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "students/models.py",
+          "start_line": 62,
+          "end_line": 62
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "students/models.py",
+          "start_line": 62,
+          "end_line": 62
+        },
+        "line_text": "phone_number = models.CharField(max_length=11, default=\"0000000\")"
+      }
+    },
+    {
+      "packet": "easy-school",
+      "label": {
+        "id": "easy-school-student-dob-pii-signal",
+        "subject_key": "occurrence:pd:BirthDate",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "students/models.py",
+          "start_line": 23,
+          "end_line": 23
+        }
+      },
+      "scanner": {
+        "concept": "pd:BirthDate",
+        "evidence": {
+          "file_path": "students/models.py",
+          "start_line": 23,
+          "end_line": 23
+        },
+        "line_text": "date_of_birth = models.DateField()"
+      }
+    },
+    {
+      "packet": "gitea",
+      "label": {
+        "id": "gitea-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "modules/structs/user.go",
+          "start_line": 27,
+          "end_line": 27
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "modules/structs/user.go",
+          "start_line": 27,
+          "end_line": 27
+        },
+        "line_text": "Email string `json:\"email\"`"
+      }
+    },
+    {
+      "packet": "keycloak",
+      "label": {
+        "id": "keycloak-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "model/jpa/src/main/java/org/keycloak/models/jpa/entities/UserEntity.java",
+          "start_line": 85,
+          "end_line": 85
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "model/jpa/src/main/java/org/keycloak/models/jpa/entities/UserEntity.java",
+          "start_line": 84,
+          "end_line": 85
+        },
+        "line_text": "@Column(name = \"EMAIL\")"
+      }
+    },
+    {
+      "packet": "magento",
+      "label": {
+        "id": "magento-address-fax-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/AddressInterface.php",
+          "start_line": 165,
+          "end_line": 165
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/AddressInterface.php",
+          "start_line": 165,
+          "end_line": 165
+        },
+        "line_text": "public function getFax();"
+      }
+    },
+    {
+      "packet": "magento",
+      "label": {
+        "id": "magento-dob-signal",
+        "subject_key": "occurrence:pd:BirthDate",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/CustomerInterface.php",
+          "start_line": 24,
+          "end_line": 24
+        }
+      },
+      "scanner": {
+        "concept": "pd:BirthDate",
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/CustomerInterface.php",
+          "start_line": 24,
+          "end_line": 24
+        },
+        "line_text": "const DOB = 'dob';"
+      }
+    },
+    {
+      "packet": "magento",
+      "label": {
+        "id": "magento-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/CustomerInterface.php",
+          "start_line": 25,
+          "end_line": 25
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/CustomerInterface.php",
+          "start_line": 25,
+          "end_line": 25
+        },
+        "line_text": "const EMAIL = 'email';"
+      }
+    },
+    {
+      "packet": "magento",
+      "label": {
+        "id": "magento-telephone-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/AddressInterface.php",
+          "start_line": 26,
+          "end_line": 26
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "app/code/Magento/Customer/Api/Data/AddressInterface.php",
+          "start_line": 26,
+          "end_line": 26
+        },
+        "line_text": "const TELEPHONE = 'telephone';"
+      }
+    },
+    {
+      "packet": "medusa-customer",
+      "label": {
+        "id": "medusa-customer-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/modules/customer/src/models/customer.ts",
+          "start_line": 12,
+          "end_line": 12
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "packages/modules/customer/src/models/customer.ts",
+          "start_line": 12,
+          "end_line": 12
+        },
+        "line_text": "email: model.text().searchable().nullable(),"
+      }
+    },
+    {
+      "packet": "medusa-customer",
+      "label": {
+        "id": "medusa-customer-phone-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/modules/customer/src/models/customer.ts",
+          "start_line": 13,
+          "end_line": 13
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "packages/modules/customer/src/models/customer.ts",
+          "start_line": 13,
+          "end_line": 13
+        },
+        "line_text": "phone: model.text().searchable().nullable(),"
+      }
+    },
+    {
+      "packet": "medusa-customer",
+      "label": {
+        "id": "medusa-invite-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/modules/user/src/models/invite.ts",
+          "start_line": 6,
+          "end_line": 6
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "packages/modules/user/src/models/invite.ts",
+          "start_line": 6,
+          "end_line": 6
+        },
+        "line_text": "email: model.text().searchable(),"
+      }
+    },
+    {
+      "packet": "medusa-customer",
+      "label": {
+        "id": "medusa-user-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/modules/user/src/models/user.ts",
+          "start_line": 8,
+          "end_line": 8
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "packages/modules/user/src/models/user.ts",
+          "start_line": 8,
+          "end_line": 8
+        },
+        "line_text": "email: model.text().searchable(),"
+      }
+    },
+    {
+      "packet": "nopcommerce",
+      "label": {
+        "id": "nopcommerce-customer-dob-pii-signal",
+        "subject_key": "occurrence:pd:BirthDate",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 49,
+          "end_line": 49
+        }
+      },
+      "scanner": {
+        "concept": "pd:BirthDate",
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 49,
+          "end_line": 49
+        },
+        "line_text": "public DateTime? DateOfBirth { get; set; }"
+      }
+    },
+    {
+      "packet": "nopcommerce",
+      "label": {
+        "id": "nopcommerce-customer-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 29,
+          "end_line": 29
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 29,
+          "end_line": 29
+        },
+        "line_text": "public string Email { get; set; }"
+      }
+    },
+    {
+      "packet": "nopcommerce",
+      "label": {
+        "id": "nopcommerce-customer-phone-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 94,
+          "end_line": 94
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 94,
+          "end_line": 94
+        },
+        "line_text": "public string Phone { get; set; }"
+      }
+    },
+    {
+      "packet": "nopcommerce",
+      "label": {
+        "id": "nopcommerce-fax-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 104,
+          "end_line": 104
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "src/Libraries/Nop.Core/Domain/Customers/Customer.cs",
+          "start_line": 104,
+          "end_line": 104
+        },
+        "line_text": "public string Fax { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-core-census-forgotpasswordform-7-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ForgotPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ForgotPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "public string UsernameOrEmail { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-core-census-iuser-11-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Abstractions/IUser.cs",
+          "start_line": 11,
+          "end_line": 11
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Abstractions/IUser.cs",
+          "start_line": 11,
+          "end_line": 11
+        },
+        "line_text": "string UserName { get; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-core-census-resetpasswordform-7-email",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "public string UsernameOrEmail { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-core-census-resetpasswordform-7-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "public string UsernameOrEmail { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-core-census-resetpasswordform-9-password",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 9,
+          "end_line": 9
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs",
+          "start_line": 9,
+          "end_line": 9
+        },
+        "line_text": "public string NewPassword { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 16,
+          "end_line": 16
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 16,
+          "end_line": 16
+        },
+        "line_text": "public string Email { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-forgot-password-username-or-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ForgotPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/ForgotPasswordForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "public string UsernameOrEmail { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-login-password-pii-signal",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs",
+          "start_line": 9,
+          "end_line": 9
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs",
+          "start_line": 9,
+          "end_line": 9
+        },
+        "line_text": "public string Password { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-login-username-pii-signal",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "public string UserName { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-normalized-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 20,
+          "end_line": 20
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 20,
+          "end_line": 20
+        },
+        "line_text": "public string NormalizedEmail { get; set; }"
+      }
+    },
+    {
+      "packet": "orchard-core",
+      "label": {
+        "id": "orchard-phone-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 18,
+          "end_line": 18
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "src/OrchardCore/OrchardCore.Users.Core/Models/User.cs",
+          "start_line": 18,
+          "end_line": 18
+        },
+        "line_text": "public string PhoneNumber { get; set; }"
+      }
+    },
+    {
+      "packet": "pocketbase",
+      "label": {
+        "id": "pocketbase-email-field-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/record_model_auth.go",
+          "start_line": 7,
+          "end_line": 7
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/record_model_auth.go",
+          "start_line": 7,
+          "end_line": 7
+        },
+        "line_text": "return m.GetString(FieldNameEmail)"
+      }
+    },
+    {
+      "packet": "pocketbase",
+      "label": {
+        "id": "pocketbase-field-name-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/field.go",
+          "start_line": 24,
+          "end_line": 24
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/field.go",
+          "start_line": 24,
+          "end_line": 24
+        },
+        "line_text": "FieldNameEmail           = \"email\""
+      }
+    },
+    {
+      "packet": "pocketbase",
+      "label": {
+        "id": "pocketbase-token-claim-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/record_tokens.go",
+          "start_line": 25,
+          "end_line": 25
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/record_tokens.go",
+          "start_line": 25,
+          "end_line": 25
+        },
+        "line_text": "TokenClaimEmail        = \"email\""
+      }
+    },
+    {
+      "packet": "pocketbase",
+      "label": {
+        "id": "pocketbase-token-claim-new-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "core/record_tokens.go",
+          "start_line": 26,
+          "end_line": 26
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "core/record_tokens.go",
+          "start_line": 26,
+          "end_line": 26
+        },
+        "line_text": "TokenClaimNewEmail     = \"newEmail\""
+      }
+    },
+    {
+      "packet": "posthog-user",
+      "label": {
+        "id": "posthog-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "posthog/models/user.py",
+          "start_line": 247,
+          "end_line": 247
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "posthog/models/user.py",
+          "start_line": 247,
+          "end_line": 247
+        },
+        "line_text": "email = models.EmailField(_(\"email address\"), unique=True)"
+      }
+    },
+    {
+      "packet": "posthog-user",
+      "label": {
+        "id": "posthog-pending-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "posthog/models/user.py",
+          "start_line": 248,
+          "end_line": 248
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "posthog/models/user.py",
+          "start_line": 248,
+          "end_line": 248
+        },
+        "line_text": "pending_email = models.EmailField(_(\"pending email address awaiting verification\"), null=True, blank=True)"
+      }
+    },
+    {
+      "packet": "redmine",
+      "label": {
+        "id": "redmine-ldap-attr-mail-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/auth_source_ldap.rb",
+          "start_line": 102,
+          "end_line": 102
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/auth_source_ldap.rb",
+          "start_line": 102,
+          "end_line": 102
+        },
+        "line_text": ":attributes => ['dn', self.attr_login, self.attr_firstname, self.attr_lastname, self.attr_mail],"
+      }
+    },
+    {
+      "packet": "redmine",
+      "label": {
+        "id": "redmine-email-address-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/email_address.rb",
+          "start_line": 32,
+          "end_line": 33
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/email_address.rb",
+          "start_line": 32,
+          "end_line": 32
+        },
+        "line_text": "validates_presence_of :address"
+      }
+    },
+    {
+      "packet": "redmine",
+      "label": {
+        "id": "redmine-user-mail-accessor-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "app/models/user.rb",
+          "start_line": 203,
+          "end_line": 209
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "app/models/user.rb",
+          "start_line": 203,
+          "end_line": 203
+        },
+        "line_text": "def mail"
+      }
+    },
+    {
+      "packet": "spree",
+      "label": {
+        "id": "spree-address-phone-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/address.rb",
+          "start_line": 85,
+          "end_line": 85
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/address.rb",
+          "start_line": 85,
+          "end_line": 85
+        },
+        "line_text": "validates :phone, if: :require_phone?"
+      }
+    },
+    {
+      "packet": "spree",
+      "label": {
+        "id": "spree-customer-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/customer.rb",
+          "start_line": 19,
+          "end_line": 19
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/customer.rb",
+          "start_line": 19,
+          "end_line": 19
+        },
+        "line_text": "validates :email, presence: true, uniqueness: { case_sensitive: false }"
+      }
+    },
+    {
+      "packet": "spree",
+      "label": {
+        "id": "spree-order-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/order.rb",
+          "start_line": 253,
+          "end_line": 253
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "spree/core/app/models/spree/order.rb",
+          "start_line": 253,
+          "end_line": 253
+        },
+        "line_text": "validates :email, presence: true, length: { maximum: 254, allow_blank: true }, email: { allow_blank: true }, if: :require_email"
+      }
+    },
+    {
+      "packet": "spree",
+      "label": {
+        "id": "spree-customer-phone-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "spree/core/app/models/concerns/spree/customer_methods.rb",
+          "start_line": 163,
+          "end_line": 164
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "spree/core/app/models/concerns/spree/customer_methods.rb",
+          "start_line": 163,
+          "end_line": 163
+        },
+        "line_text": "self.whitelisted_ransackable_attributes = %w[id email first_name last_name phone accepts_email_marketing"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-41-first-name",
+        "subject_key": "occurrence:dpx:FirstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 41,
+          "end_line": 41
+        }
+      },
+      "scanner": {
+        "concept": "dpx:FirstName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 41,
+          "end_line": 41
+        },
+        "line_text": "public String getFirstName() {"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-42-first-name",
+        "subject_key": "occurrence:dpx:FirstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 42,
+          "end_line": 42
+        }
+      },
+      "scanner": {
+        "concept": "dpx:FirstName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 42,
+          "end_line": 42
+        },
+        "line_text": "return this.firstName;"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-45-first-name",
+        "subject_key": "occurrence:dpx:FirstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 45,
+          "end_line": 45
+        }
+      },
+      "scanner": {
+        "concept": "dpx:FirstName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 45,
+          "end_line": 45
+        },
+        "line_text": "public void setFirstName(String firstName) {"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-46-first-name",
+        "subject_key": "occurrence:dpx:FirstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 46,
+          "end_line": 46
+        }
+      },
+      "scanner": {
+        "concept": "dpx:FirstName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 46,
+          "end_line": 46
+        },
+        "line_text": "this.firstName = firstName;"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-49-last-name",
+        "subject_key": "occurrence:dpx:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 49,
+          "end_line": 49
+        }
+      },
+      "scanner": {
+        "concept": "dpx:LastName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 49,
+          "end_line": 49
+        },
+        "line_text": "public String getLastName() {"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-50-last-name",
+        "subject_key": "occurrence:dpx:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 50,
+          "end_line": 50
+        }
+      },
+      "scanner": {
+        "concept": "dpx:LastName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 50,
+          "end_line": 50
+        },
+        "line_text": "return this.lastName;"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-53-last-name",
+        "subject_key": "occurrence:dpx:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 53,
+          "end_line": 53
+        }
+      },
+      "scanner": {
+        "concept": "dpx:LastName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 53,
+          "end_line": 53
+        },
+        "line_text": "public void setLastName(String lastName) {"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-census-person-54-last-name",
+        "subject_key": "occurrence:dpx:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 54,
+          "end_line": 54
+        }
+      },
+      "scanner": {
+        "concept": "dpx:LastName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 54,
+          "end_line": 54
+        },
+        "line_text": "this.lastName = lastName;"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-owner-last-name-pii-signal",
+        "subject_key": "occurrence:dpx:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 36,
+          "end_line": 39
+        }
+      },
+      "scanner": {
+        "concept": "dpx:LastName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 36,
+          "end_line": 39
+        },
+        "line_text": "@Column(length = 30)"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-owner-telephone-pii-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+          "start_line": 59,
+          "end_line": 62
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+          "start_line": 59,
+          "end_line": 62
+        },
+        "line_text": "@Column"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-first-name-signal",
+        "subject_key": "occurrence:dpx:FirstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 34,
+          "end_line": 34
+        }
+      },
+      "scanner": {
+        "concept": "dpx:FirstName",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+          "start_line": 31,
+          "end_line": 34
+        },
+        "line_text": "@Column(length = 30)"
+      }
+    },
+    {
+      "packet": "spring-petclinic",
+      "label": {
+        "id": "spring-petclinic-telephone-signal",
+        "subject_key": "occurrence:pd:TelephoneNumber",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+          "start_line": 61,
+          "end_line": 62
+        }
+      },
+      "scanner": {
+        "concept": "pd:TelephoneNumber",
+        "evidence": {
+          "file_path": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java",
+          "start_line": 61,
+          "end_line": 61
+        },
+        "line_text": "@Pattern(regexp = \"\\\\d{10}\", message = \"{telephone.invalid}\")"
+      }
+    },
+    {
+      "packet": "strapi",
+      "label": {
+        "id": "strapi-password-type-signal",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "dpx:PasswordVerifier"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/core/admin/server/src/content-types/User.ts",
+          "start_line": 47,
+          "end_line": 48
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "packages/core/admin/server/src/content-types/User.ts",
+          "start_line": 47,
+          "end_line": 47
+        },
+        "line_text": "password: {"
+      }
+    },
+    {
+      "packet": "supabase-js",
+      "label": {
+        "id": "supabase-js-password-signal",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:SecretText"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "packages/core/auth-js/src/GoTrueClient.ts",
+          "start_line": 1237,
+          "end_line": 1237
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "packages/core/auth-js/src/GoTrueClient.ts",
+          "start_line": 1237,
+          "end_line": 1237
+        },
+        "line_text": "password,"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-17-password",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 17,
+          "end_line": 17
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 17,
+          "end_line": 17
+        },
+        "line_text": "public init(username: String, password: String) {"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-17-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 17,
+          "end_line": 17
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 17,
+          "end_line": 17
+        },
+        "line_text": "public init(username: String, password: String) {"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-18-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 18,
+          "end_line": 18
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 18,
+          "end_line": 18
+        },
+        "line_text": "self.username = username"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-19-password",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 19,
+          "end_line": 19
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 19,
+          "end_line": 19
+        },
+        "line_text": "self.password = password"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-47-password",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 47,
+          "end_line": 47
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 47,
+          "end_line": 47
+        },
+        "line_text": "return .init(username: .init(parts[0]), password: .init(parts[1]))"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-47-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 47,
+          "end_line": 47
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 47,
+          "end_line": 47
+        },
+        "line_text": "return .init(username: .init(parts[0]), password: .init(parts[1]))"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-51-password",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 51,
+          "end_line": 51
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 51,
+          "end_line": 51
+        },
+        "line_text": "let credentials = \"\\(basic.username):\\(basic.password)\""
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-census-basicauthorization-51-username",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 51,
+          "end_line": 51
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 51,
+          "end_line": 51
+        },
+        "line_text": "let credentials = \"\\(basic.username):\\(basic.password)\""
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-password-signal",
+        "subject_key": "occurrence:pd:Password",
+        "labels": [
+          "pd:SecretText"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 13,
+          "end_line": 14
+        }
+      },
+      "scanner": {
+        "concept": "pd:Password",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 14,
+          "end_line": 14
+        },
+        "line_text": "public let password: String"
+      }
+    },
+    {
+      "packet": "vapor",
+      "label": {
+        "id": "vapor-username-signal",
+        "subject_key": "occurrence:pd:Username",
+        "labels": [
+          "pd:Username"
+        ],
+        "review_method": "file_census",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 10,
+          "end_line": 11
+        }
+      },
+      "scanner": {
+        "concept": "pd:Username",
+        "evidence": {
+          "file_path": "Sources/Vapor/Authentication/BasicAuthorization.swift",
+          "start_line": 11,
+          "end_line": 11
+        },
+        "line_text": "public let username: String"
+      }
+    },
+    {
+      "packet": "wordpress",
+      "label": {
+        "id": "wordpress-comment-author-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/wp-includes/class-wp-comment.php",
+          "start_line": 99,
+          "end_line": 99
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/wp-includes/class-wp-comment.php",
+          "start_line": 99,
+          "end_line": 99
+        },
+        "line_text": "public $comment_author_email = '';"
+      }
+    },
+    {
+      "packet": "wordpress",
+      "label": {
+        "id": "wordpress-rest-comment-author-email-schema-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php",
+          "start_line": 1516,
+          "end_line": 1525
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php",
+          "start_line": 1516,
+          "end_line": 1516
+        },
+        "line_text": "'author_email'      => array("
+      }
+    },
+    {
+      "packet": "wordpress",
+      "label": {
+        "id": "wordpress-rest-email-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php",
+          "start_line": 1443,
+          "end_line": 1447
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php",
+          "start_line": 1443,
+          "end_line": 1443
+        },
+        "line_text": "'email'              => array("
+      }
+    },
+    {
+      "packet": "wordpress",
+      "label": {
+        "id": "wordpress-rest-prepare-email-pii-signal",
+        "subject_key": "occurrence:pd:EmailAddress",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php",
+          "start_line": 1180,
+          "end_line": 1181
+        }
+      },
+      "scanner": {
+        "concept": "pd:EmailAddress",
+        "evidence": {
+          "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php",
+          "start_line": 1180,
+          "end_line": 1180
+        },
+        "line_text": "if ( isset( $request['email'] ) && ! empty( $schema['properties']['email'] ) ) {"
+      }
+    },
+    {
+      "packet": "yjdh-employee",
+      "label": {
+        "id": "yjdh-birthday-pii-signal",
+        "subject_key": "occurrence:pd:BirthDate",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "review_method": null,
+        "evidence": {
+          "file_path": "backend/benefit/applications/api/v1/serializers/employee.py",
+          "start_line": 34,
+          "end_line": 34
+        }
+      },
+      "scanner": {
+        "concept": "pd:BirthDate",
+        "evidence": {
+          "file_path": "backend/benefit/applications/api/v1/serializers/employee.py",
+          "start_line": 34,
+          "end_line": 34
+        },
+        "line_text": "\"birthday\","
+      }
+    }
+  ]
+}

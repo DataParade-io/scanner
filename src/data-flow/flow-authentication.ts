@@ -89,6 +89,15 @@ function indentOf(line: string): number {
   return line.length - line.trimStart().length;
 }
 
+/**
+ * True when a line is outside the body of a Python function with this indent. The line that closes a
+ * parameter list of several lines (`) -> Result:`) has the indent of the `def` and is still a part of it.
+ */
+function leavesPythonBody(line: string, defIndent: number): boolean {
+  const text = line.trim();
+  return text !== "" && !text.startsWith(")") && indentOf(line) <= defIndent;
+}
+
 /** Last line before the next function definition, up to `limit`. */
 function nextFunctionBound(lines: string[], index: number, limit: number): number {
   for (let i = index + 1; i <= limit; i += 1) {
@@ -116,7 +125,7 @@ function closesBefore(lines: string[], start: number, index: number): boolean {
     const defIndent = py[1]!.length;
     for (let i = start + 1; i < index; i += 1) {
       const line = lines[i] ?? "";
-      if (line.trim() !== "" && indentOf(line) <= defIndent) return true;
+      if (leavesPythonBody(line, defIndent)) return true;
     }
     return false;
   }
@@ -141,8 +150,7 @@ function functionEnd(lines: string[], start: number, index: number, limit: numbe
     const defIndent = py[1]!.length;
     for (let i = index + 1; i <= limit; i += 1) {
       const line = lines[i] ?? "";
-      if (line.trim() === "") continue;
-      if (indentOf(line) <= defIndent) return i - 1;
+      if (leavesPythonBody(line, defIndent)) return i - 1;
     }
     return limit;
   }

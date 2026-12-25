@@ -137,6 +137,53 @@ function isLikelyRouteHandlerFile(normalizedPath: string): boolean {
 }
 
 /**
+ * Leaves one flow for each request. A line that calls a helper gives way to the request in the helper,
+ * which then also carries the data that the line passes. An import, or another part of a request, gives
+ * way to any request to the same target. Mutates the flows.
+ */
+function dropFlowsBesideRequests(
+  flows: DetectedDataFlow[],
+  importFlows: ReadonlySet<DetectedDataFlow>,
+  partFlows: ReadonlySet<DetectedDataFlow>,
+  helperCallFlows: ReadonlyMap<DetectedDataFlow, readonly string[]>,
+): void {
+  if (importFlows.size + partFlows.size + helperCallFlows.size === 0) return;
+  const requests = flows.filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON && !partFlows.has(flow) && !helperCallFlows.has(flow));
+  const requestsByPlace = new Map<string, DetectedDataFlow[]>();
+  for (const flow of requests) {
+    const place = `${normalizeProjectPath(flow.sourceLocation?.filePath ?? "")}:${flow.sourceLocation?.startLine}`;
+    requestsByPlace.set(place, [...(requestsByPlace.get(place) ?? []), flow]);
+  }
+
+  const dropped = new Set<DetectedDataFlow>();
+  for (const [flow, places] of helperCallFlows) {
+    const file = normalizeProjectPath(flow.sourceLocation?.filePath ?? "");
+    for (const place of places) {
+      const atPlace = requestsByPlace.get(place) ?? [];
+      const sameTarget = atPlace.filter((request) => request.targetComponentId === flow.targetComponentId);
+      // In one file the request is resolved from its callers, so it stands for them even when the path that a
+      // caller adds names another service of the same host. A helper of another file does not know its callers.
+      const standsFor = sameTarget.length > 0 ? sameTarget : place.startsWith(`${file}:`) ? atPlace : [];
+      for (const request of standsFor) {
+        dropped.add(flow);
+        if (flow.sourceLocation) {
+          const { filePath, startLine, endLine } = flow.sourceLocation;
+          request.callerLocations = [...(request.callerLocations ?? []), { filePath, startLine, endLine }];
+        }
+      }
+    }
+  }
+
+  const calls = [...requests, ...[...helperCallFlows.keys()].filter((flow) => !dropped.has(flow) && !partFlows.has(flow))];
+  const called = new Set(calls.map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`));
+  const calledTargets = new Set(calls.map((flow) => flow.targetComponentId));
+  for (const flow of importFlows) if (called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`)) dropped.add(flow);
+  for (const flow of partFlows) if (calledTargets.has(flow.targetComponentId)) dropped.add(flow);
+  const kept = flows.filter((flow) => !dropped.has(flow));
+  flows.splice(0, flows.length, ...kept);
+}
+
+/**
  * Build raw data flows from findings/components/files.
  *
  * This module is intentionally orchestration-focused: heavy matching/parsing logic
@@ -187,12 +234,10 @@ export function detectDataFlows(
   const clientCalls = new Set(detectVendorClientCalls(files, findings, { isTestFile, isCommentLine }));
   const fileByPath = new Map(files.map((file) => [normalizeProjectPath(file.path), file]));
   const importFlows = new Set<DetectedDataFlow>();
-  // Lines that a request only goes through: the helper around the HTTP client, or a caller that does not choose the address.
-  // A helper counts for every vendor: the path that the caller adds can name another service of the same host.
-  const requestHelpers = new Set(findings.flatMap(({ properties }) => (Array.isArray(properties?.requestHelpers) ? properties.requestHelpers.map(String) : [])));
-  const flowsByHelper = new Map<string, DetectedDataFlow[]>();
-  const helperOfFlow = new Map<DetectedDataFlow, string>();
-  const passThroughFlows = new Set<DetectedDataFlow>();
+  // Lines that are a part of a request at another line.
+  const partFlows = new Set<DetectedDataFlow>();
+  // Lines that call a helper, with the places where the helper makes the request.
+  const helperCallFlows = new Map<DetectedDataFlow, string[]>();
 
   for (const finding of [...findings, ...clientCalls]) {
     const sourceComponent = getSourceForFinding(finding);
@@ -295,12 +340,9 @@ export function detectDataFlows(
           target,
         );
         if (isCall) flow.targetScopeReason = THIRD_PARTY_CALL_REASON;
-        const place = `${normalizedFindingPath}:${finding.location?.startLine}`;
-        for (const helper of Array.isArray(finding.properties?.requestHelpers) ? finding.properties.requestHelpers.map(String) : []) {
-          flowsByHelper.set(helper, [...(flowsByHelper.get(helper) ?? []), flow]);
-        }
-        if (requestHelpers.has(place)) helperOfFlow.set(flow, place);
-        if (finding.properties?.partOfRequest === true || isPartOfAnotherRequest(finding, findings)) passThroughFlows.add(flow);
+        const requestAt = finding.properties?.requestAt;
+        if (Array.isArray(requestAt)) helperCallFlows.set(flow, requestAt.map(String));
+        if (finding.properties?.partOfRequest === true || isPartOfAnotherRequest(finding, findings)) partFlows.add(flow);
         else if (!isCall && (finding.declaredDependency || isImportFinding(finding, fileByPath.get(normalizedFindingPath)))) importFlows.add(flow);
         flows.push(flow);
       }
@@ -376,21 +418,7 @@ export function detectDataFlows(
     }
   }
 
-  // An import shows that a service is used when no call is found. Next to a call it adds nothing, and
-  // neither does another line of the same request.
-  if (importFlows.size > 0 || passThroughFlows.size > 0 || helperOfFlow.size > 0) {
-    const hasCaller = (flow: DetectedDataFlow): boolean => (flowsByHelper.get(helperOfFlow.get(flow) ?? "")?.length ?? 0) > 0;
-    for (const flow of helperOfFlow.keys()) if (hasCaller(flow)) passThroughFlows.add(flow);
-    const calls = flows.filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON && !passThroughFlows.has(flow));
-    const called = new Set(calls.map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`));
-    const calledTargets = new Set(calls.map((flow) => flow.targetComponentId));
-    for (let index = flows.length - 1; index >= 0; index -= 1) {
-      const flow = flows[index]!;
-      if (importFlows.has(flow) ? called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`) : passThroughFlows.has(flow) && (hasCaller(flow) || calledTargets.has(flow.targetComponentId))) {
-        flows.splice(index, 1);
-      }
-    }
-  }
+  dropFlowsBesideRequests(flows, importFlows, partFlows, helperCallFlows);
 
   const internal = detectInternalFetchCalls(
     files,
