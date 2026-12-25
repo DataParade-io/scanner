@@ -4,6 +4,18 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data flows: one flow for each call to an outside service
+
+- Each call to a third party is its own data flow, at the line of the call, as data-access calls already are. Before, all calls from one
+  component to one vendor were one flow with a list of locations. `targetScopeReason` of these flows is `third-party-call`. A diagram that
+  draws one edge for each pair of components should group them.
+- Calls on the client of a vendor's SDK are found: a variable or field built from the import, a client that another file exports, and a type
+  of the project that wraps the SDK. A flow that cites only the import or the manifest stays only when no call from that component is found.
+- The source of such a flow is the component whose code makes the call, by the same rules as for a data-access call.
+- A finding that names a vendor goes to the component of that name. An address that several vendors share (`www.googleapis.com`) decides only
+  when no name does.
+- A flow into a payment provider can carry `pd:Purchase` and `pd:Transaction` for the subscription, items, amount or payment that the code sends.
+
 ## Stored fields: the key of a person, and names with a word before the type in SQL files
 
 More stored fields are `personal`, and their occurrences and data items follow. No type is new and no field stops being personal.

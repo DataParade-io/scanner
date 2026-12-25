@@ -17,6 +17,7 @@ import {
   findSourceComponent,
   getSectionIdFromComponent,
   getSectionIdFromFinding,
+  sectionIdForFile,
 } from "./source-resolution";
 import {
   buildImportAdjacency,
@@ -32,7 +33,10 @@ import {
   findTargetThirdPartyComponent,
 } from "./target-matching";
 import { detectInternalFetchCalls } from "./internal-fetch";
-import { detectIntraComponentLineage } from "./intra-component-lineage";
+import { detectIntraComponentLineage, isCommentLine, isTestFile } from "./intra-component-lineage";
+import { resolveDataAccessCaller } from "./data-access-endpoints";
+import { THIRD_PARTY_CALL_REASON } from "./dedupe";
+import { detectVendorClientCalls, isImportFinding, isRequestFinding } from "./vendor-client-calls";
 import { signalsOf } from "./rule-signals";
 import { appendTerraformDataFlows } from "./terraform-flows";
 import { resolveAuthMiddlewareTarget } from "./auth-middleware-target";
@@ -179,7 +183,12 @@ export function detectDataFlows(
   const flows: DetectedDataFlow[] = [];
   let flowIndex = 0;
 
-  for (const finding of findings) {
+  // The calls on the client of a vendor's SDK, next to the findings that cite its import.
+  const clientCalls = new Set(detectVendorClientCalls(files, findings, { isTestFile, isCommentLine }));
+  const fileByPath = new Map(files.map((file) => [normalizeProjectPath(file.path), file]));
+  const importFlows = new Set<DetectedDataFlow>();
+
+  for (const finding of [...findings, ...clientCalls]) {
     const sourceComponent = getSourceForFinding(finding);
     const findingSectionId = getSectionIdFromFinding(finding);
     const sectionApiSource =
@@ -255,6 +264,20 @@ export function detectDataFlows(
           }
         }
 
+        const isCall = clientCalls.has(finding) || (isRequestFinding(finding) && finding.location !== undefined);
+        if (isCall && !isClearlyFrontendRuntimeFile(normalizedFindingPath)) {
+          // The caller of a request is the component whose code makes it, as for a data-access call.
+          const line = finding.location!.startLine;
+          const caller = resolveDataAccessCaller(components, {
+            filePath: normalizedFindingPath,
+            line,
+            scopeStartLine: line,
+            scopeEndLine: line,
+            sectionId: sectionIdForFile(sections, normalizedFindingPath),
+          });
+          if (caller && getSectionIdFromComponent(caller) === getSectionIdFromComponent(flowSource)) flowSource = caller;
+        }
+
         const flowType = flowTypeForExternalApi(finding);
         const flow = buildFlow(
           flowSource.id,
@@ -265,6 +288,8 @@ export function detectDataFlows(
           flowSource,
           target,
         );
+        if (isCall) flow.targetScopeReason = THIRD_PARTY_CALL_REASON;
+        else if (finding.declaredDependency || isImportFinding(finding, fileByPath.get(normalizedFindingPath))) importFlows.add(flow);
         flows.push(flow);
       }
       continue;
@@ -336,6 +361,19 @@ export function detectDataFlows(
         );
         flows.push(flow);
       }
+    }
+  }
+
+  // An import shows that a service is used when no call is found. Next to a call it adds nothing.
+  if (importFlows.size > 0) {
+    const called = new Set(
+      flows
+        .filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON)
+        .map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`),
+    );
+    for (let index = flows.length - 1; index >= 0; index -= 1) {
+      const flow = flows[index]!;
+      if (importFlows.has(flow) && called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`)) flows.splice(index, 1);
     }
   }
 

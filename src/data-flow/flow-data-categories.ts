@@ -95,17 +95,23 @@ export interface ObjectRepo {
   languages: ReadonlyMap<string, string>;
 }
 
-/** Categories that the payload of a call to a third party names (patterns/payload-category.rules.yaml). */
-function payloadCategories(line: string): string[] {
-  return getRuleEngine()
-    .pack("payload-category", "data_category")
-    .matchString(line)
-    .map((match) => match.outcome.category);
+/**
+ * Categories that the payload of a call to a third party names (patterns/payload-category.rules.yaml), and
+ * for a payment provider those of a payment (patterns/payment-payload-category.rules.yaml).
+ */
+function payloadCategories(line: string, toPaymentProvider: boolean): string[] {
+  const packs = toPaymentProvider ? ["payload-category", "payment-payload-category"] : ["payload-category"];
+  return packs.flatMap((id) =>
+    getRuleEngine()
+      .pack(id, "data_category")
+      .matchString(line)
+      .map((match) => match.outcome.category),
+  );
 }
 
 /**
  * Observed data categories for one flow, or undefined when the flow is not checked. A flow into
- * a third party (`toThirdParty`) also reads the payload rules.
+ * a third party (`toThirdParty`) also reads the payload rules, and one into a payment provider the rules for payments.
  */
 export function flowDataCategories(
   flow: DetectedDataFlow,
@@ -113,6 +119,7 @@ export function flowDataCategories(
   windowRules: FlowAuthenticationRules = flowAuthenticationRules(),
   toThirdParty = false,
   repo?: ObjectRepo,
+  toPaymentProvider = false,
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
   const locations = locationsOf(flow);
@@ -129,7 +136,7 @@ export function flowDataCategories(
       const line = lines[i]!;
       if (isCommentLine(line) || docstring?.[i] || removedFieldLines.has(i)) continue;
       for (const category of collectDataCategories(line, "")) categories.add(category);
-      if (toThirdParty) for (const category of payloadCategories(line)) categories.add(category);
+      if (toThirdParty) for (const category of payloadCategories(line, toPaymentProvider)) categories.add(category);
     }
     // The objects that the calls pass: where they are built, or where their type is declared (DATAP-1040).
     if (repo) {
@@ -155,6 +162,9 @@ export function annotateFlowDataCategories(
   if (flows.length === 0) return;
   const windowRules = flowAuthenticationRules();
   const thirdPartyIds = new Set(components.filter((component) => component.type === "third_party").map((component) => component.id));
+  const paymentProviderIds = new Set(
+    components.filter((component) => component.type === "third_party" && component.subType === "payment_processor").map((component) => component.id),
+  );
   const linesByPath = new Map<string, string[]>();
   const languages = new Map<string, string>();
   for (const file of files) {
@@ -164,7 +174,7 @@ export function annotateFlowDataCategories(
   const repo: ObjectRepo = { types: typeIndexOf(files), languages };
   for (const flow of flows) {
     const toThirdParty = thirdPartyIds.has(flow.targetComponentId);
-    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty, repo));
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty, repo, paymentProviderIds.has(flow.targetComponentId)));
     if (categories) {
       flow.dataCategories = categories;
       addRuleIds(flow, ruleIds);

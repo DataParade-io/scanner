@@ -1,0 +1,227 @@
+# How code names the client of an outside service and calls it (data flows, DATAP-1040).
+#
+# A finding on an import line says that a file uses the SDK of an outside service. The data moves
+# where the code calls the client of that SDK. These rules read the syntax that ties the import to
+# the call. The vendor comes from the import, so no rule names a vendor.
+#
+# bound_name             a name that an import line binds, for the languages whose import helper is
+#                        not in code (Go, Java, Kotlin, PHP). Read with matchAll.
+# named_import           an import of names from another module; the value is `names|module`
+# client_construction    a name that is assigned a call; the value is `name:callee`. Read with matchAll.
+# packaged_member        a Go field or parameter of a type of another package; the value is `name:package.Type`
+# client_type_name       the last word of a type name says that it is a client of a service
+# call_chain             a call through one or more member accesses; the value is the chain. Read with matchAll.
+# local_operation        a method that works in the process and sends nothing
+# remote_operation       a method, called on a module and not on a client, that names a request
+schema: rules/v1
+pack: vendor-client-calls
+kind: span_signal
+version: 1
+description: >-
+  The names that hold the client of an outside service and the calls on them, so that each call is
+  a data flow to the service at the line of the call.
+rules:
+  - id: vendor-client-calls/bound-name-go
+    languages: [go]
+    match:
+      scope: span
+      any:
+        - '^\s*(?:import\s+)?(?<name>[a-zA-Z]\w*)\s+"[^"\s]+"'
+        - '^\s*(?:import\s+)?"(?:[^"\s/]+/){0,12}(?!v\d+")(?<name>[a-zA-Z]\w*)(?:-go)?(?:/v\d+)?"'
+    outcome: { signal: bound_name, value: '${name}' }
+    reason: A Go import binds its alias, or else the last part of the package path without a version and a `-go` ending.
+    fixtures:
+      positive:
+        - code: '	portalsession "github.com/stripe/stripe-go/v74/billingportal/session"'
+          language: go
+          outcome: { signal: bound_name, value: portalsession }
+        - code: '	"github.com/stripe/stripe-go/v74"'
+          language: go
+          outcome: { signal: bound_name, value: stripe }
+        - code: '	"firebase.google.com/go/v4/messaging"'
+          language: go
+          outcome: { signal: bound_name, value: messaging }
+      negative:
+        - code: '	name := s.config.Name'
+          language: go
+
+  - id: vendor-client-calls/bound-name-jvm
+    languages: [java, kotlin]
+    match:
+      scope: span
+      any: ['^\s*import\s+(?:static\s+)?[\w.]+\.(?<name>[A-Z]\w*)\s*;?\s*$']
+    outcome: { signal: bound_name, value: '${name}' }
+    reason: A Java or Kotlin import binds the class at the end of the path.
+    fixtures:
+      positive:
+        - code: 'import com.alipay.api.AlipayClient;'
+          language: java
+          outcome: { signal: bound_name, value: AlipayClient }
+      negative:
+        - code: 'import com.alipay.api.request.*;'
+          language: java
+
+  - id: vendor-client-calls/bound-name-php
+    languages: [php]
+    match:
+      scope: span
+      any: ['^\s*use\s+(?:[\w\\]+\\)?(?<name>\w+)\s*;', '^\s*use\s+[\w\\]+\s+as\s+(?<name>\w+)\s*;']
+    outcome: { signal: bound_name, value: '${name}' }
+    reason: A PHP use statement binds its alias, or else the class at the end of the path.
+    fixtures:
+      positive:
+        - code: 'use Stripe\StripeClient;'
+          language: php
+          outcome: { signal: bound_name, value: StripeClient }
+        - code: 'use Twilio\Rest\Client as TwilioClient;'
+          language: php
+          outcome: { signal: bound_name, value: TwilioClient }
+      negative:
+        - code: '$client->use($name);'
+          language: php
+
+  - id: vendor-client-calls/named-import-es
+    languages: [typescript, javascript]
+    match:
+      scope: span
+      any:
+        - '^\s*import\s+(?:\w+\s*,\s*)?\{(?<names>[^}]+)\}\s*from\s*["''](?<module>[^"'']+)["'']'
+        - '^\s*import\s+(?<names>\w+)\s+from\s*["''](?<module>[^"'']+)["'']'
+        - '^\s*(?:const|let|var)\s+\{?(?<names>[\w\s,:$]+)\}?\s*=\s*require\(\s*["''](?<module>[^"'']+)["'']'
+    outcome: { signal: named_import, value: '${names}|${module}' }
+    reason: An import or a require takes names from another module.
+    fixtures:
+      positive:
+        - code: "import { stripe } from '@/lib/payments/stripe';"
+          language: typescript
+          outcome: { signal: named_import, value: ' stripe |@/lib/payments/stripe' }
+      negative:
+        - code: "export { stripe } from './stripe';"
+          language: typescript
+
+  - id: vendor-client-calls/named-import-python
+    languages: [python]
+    match:
+      scope: span
+      any: ['^\s*from\s+(?<module>[\w.]+)\s+import\s+\(?(?<names>[\w\s,]+)']
+    outcome: { signal: named_import, value: '${names}|${module}' }
+    reason: A Python from-import takes names from another module.
+    fixtures:
+      positive:
+        - code: 'from app.clients import stripe_client'
+          language: python
+          outcome: { signal: named_import, value: 'stripe_client|app.clients' }
+      negative:
+        - code: 'import stripe'
+          language: python
+
+  - id: vendor-client-calls/client-construction
+    languages: [any]
+    match:
+      scope: span
+      any: ['\b(?<name>\w{1,80})\s{0,8}(?::\s{0,4}[\w.]{1,80}\s{0,4})?(?:,\s{0,4}\w{1,80}\s{0,4})?(?::=|=)\s{0,8}(?:await\s{1,4})?(?:new\s{1,4})?(?<callee>[A-Za-z_][\w.]{0,120})\s{0,4}\(']
+    outcome: { signal: client_construction, value: '${name}:${callee}' }
+    reason: A name that is assigned the result of a call holds what the call builds.
+    fixtures:
+      positive:
+        - code: 'export const stripe = new Stripe(process.env.STRIPE_KEY);'
+          language: typescript
+          outcome: { signal: client_construction, value: 'stripe:Stripe' }
+        - code: '        self.client = anthropic.Anthropic(api_key=key)'
+          language: python
+          outcome: { signal: client_construction, value: 'client:anthropic.Anthropic' }
+      negative:
+        - code: 'if (total == count(items)) {'
+          language: javascript
+
+  - id: vendor-client-calls/packaged-member-go
+    languages: [go]
+    match:
+      scope: span
+      any: ['\b(?<name>\w{1,80})\s{1,40}\*?(?<package>[a-z]\w{0,80})\.(?<type>[A-Z]\w{0,80})\s{0,80}(?:[,)`]|//|$)']
+    outcome: { signal: packaged_member, value: '${name}:${package}.${type}' }
+    reason: A Go field or parameter of a type of another package writes the package before the type.
+    fixtures:
+      positive:
+        - code: '	twilio *twilio.Client'
+          language: go
+          outcome: { signal: packaged_member, value: 'twilio:twilio.Client' }
+      negative:
+        - code: '	userManager *Manager'
+          language: go
+
+  - id: vendor-client-calls/client-type-name
+    languages: [any]
+    match:
+      any: ['(?:^|[a-z0-9_])(?:Client|API|Api|Sdk|SDK|Gateway)$', '^(?:client|api|sdk)$']
+    outcome: { signal: client_type_name }
+    reason: A type whose name ends in Client, API, SDK or Gateway makes the requests to a service. Request, response and option types do not.
+    fixtures:
+      positive:
+        - code: AlipayClient
+          outcome: { signal: client_type_name }
+        - code: stripeAPI
+          outcome: { signal: client_type_name }
+        - code: Client
+          outcome: { signal: client_type_name }
+      negative:
+        - code: AlipayTradePagePayRequest
+        - code: ClientOptions
+
+  - id: vendor-client-calls/call-chain
+    languages: [any]
+    match:
+      scope: span
+      any: ['(?<![\w.>$:])\$?(?<chain>[A-Za-z_]\w{0,80}(?:\s{0,2}(?:\?\.|\.|->|::)\s{0,2}[A-Za-z_]\w{0,80}){1,10})\s{0,2}\(']
+    outcome: { signal: call_chain, value: '${chain}' }
+    reason: Names joined by member accesses before a parenthesis are a call of the last name on the names before it.
+    fixtures:
+      positive:
+        - code: '  const session = await stripe.checkout.sessions.retrieve(id, {'
+          language: typescript
+          outcome: { signal: call_chain, value: stripe.checkout.sessions.retrieve }
+        - code: '	sub, err := s.stripe.GetSubscription(id)'
+          language: go
+          outcome: { signal: call_chain, value: s.stripe.GetSubscription }
+      negative:
+        - code: '  retrieve(id);'
+          language: typescript
+
+  - id: vendor-client-calls/local-operation
+    languages: [any]
+    match:
+      any:
+        - '^(?:construct|verify|validate|parse|build|configure|init|setup|register|use|on|off|once|close|shutdown|destroy|dispose|set|with|add|is|has|to|as|from|bind)(?:$|[A-Z_])'
+        - '^new$'
+        - '^(?:Construct|Validate|Parse|Build|Configure|Init|Close|Set|With|Add|Is|Has|To|As|From|String|Int64|Bool|Float64)(?:$|[A-Z])'
+    outcome: { signal: local_operation }
+    reason: Methods that build, set, check or close something, or that attach a handler, work in the process and send nothing to the service.
+    fixtures:
+      positive:
+        - code: constructEvent
+          outcome: { signal: local_operation }
+        - code: ConstructWebhookEvent
+          outcome: { signal: local_operation }
+        - code: setApiKey
+          outcome: { signal: local_operation }
+      negative:
+        - code: retrieve
+        - code: GetSubscription
+        - code: NewCheckoutSession
+        - code: onboard
+
+  - id: vendor-client-calls/remote-operation
+    languages: [any]
+    match:
+      any: ['^(?:create|retrieve|modify|update|delete|cancel|list|search|send|publish|capture|charge|refund|New|Get|Update|Del|Delete|Cancel|List|Search|Send|Publish|Capture)$']
+    outcome: { signal: remote_operation }
+    reason: SDKs that have no client object offer the requests as functions of a module, named for what the request does to a resource.
+    fixtures:
+      positive:
+        - code: retrieve
+          outcome: { signal: remote_operation }
+        - code: New
+          outcome: { signal: remote_operation }
+      negative:
+        - code: String
+        - code: updateConfig

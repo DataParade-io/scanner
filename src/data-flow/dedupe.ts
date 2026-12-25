@@ -9,8 +9,16 @@ import type { SourceLocation } from "../core/types/file";
  */
 export const DATA_ACCESS_CALL_REASON = "data-access-call";
 
+/**
+ * `targetScopeReason` of a flow that stands for one call to an outside service. Like a data-access
+ * call, each call is its own flow at the line of the call.
+ */
+export const THIRD_PARTY_CALL_REASON = "third-party-call";
+
+const ONE_FLOW_PER_CALL: ReadonlySet<string | undefined> = new Set([DATA_ACCESS_CALL_REASON, THIRD_PARTY_CALL_REASON]);
+
 function makeKey(flow: DetectedDataFlow): string {
-  if (flow.targetScopeReason === DATA_ACCESS_CALL_REASON && flow.sourceLocation) {
+  if (ONE_FLOW_PER_CALL.has(flow.targetScopeReason) && flow.sourceLocation) {
     return [
       flow.sourceComponentId,
       flow.targetComponentId,
