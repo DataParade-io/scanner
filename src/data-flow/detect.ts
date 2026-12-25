@@ -187,6 +187,11 @@ export function detectDataFlows(
   const clientCalls = new Set(detectVendorClientCalls(files, findings, { isTestFile, isCommentLine }));
   const fileByPath = new Map(files.map((file) => [normalizeProjectPath(file.path), file]));
   const importFlows = new Set<DetectedDataFlow>();
+  // Lines that a request only goes through: the helper around the HTTP client, or a caller that does not choose the address.
+  const requestHelpers = new Set(
+    findings.flatMap(({ properties }) => (Array.isArray(properties?.requestHelpers) ? properties.requestHelpers.map((place) => `${properties.serviceName}\t${String(place)}`) : [])),
+  );
+  const passThroughFlows = new Set<DetectedDataFlow>();
 
   for (const finding of [...findings, ...clientCalls]) {
     const sourceComponent = getSourceForFinding(finding);
@@ -289,7 +294,9 @@ export function detectDataFlows(
           target,
         );
         if (isCall) flow.targetScopeReason = THIRD_PARTY_CALL_REASON;
-        else if (finding.declaredDependency || isImportFinding(finding, fileByPath.get(normalizedFindingPath))) importFlows.add(flow);
+        const place = `${finding.properties?.serviceName}\t${normalizedFindingPath}:${finding.location?.startLine}`;
+        if (finding.properties?.partOfRequest === true || requestHelpers.has(place)) passThroughFlows.add(flow);
+        else if (!isCall && (finding.declaredDependency || isImportFinding(finding, fileByPath.get(normalizedFindingPath)))) importFlows.add(flow);
         flows.push(flow);
       }
       continue;
@@ -364,16 +371,17 @@ export function detectDataFlows(
     }
   }
 
-  // An import shows that a service is used when no call is found. Next to a call it adds nothing.
-  if (importFlows.size > 0) {
-    const called = new Set(
-      flows
-        .filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON)
-        .map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`),
-    );
+  // An import shows that a service is used when no call is found. Next to a call it adds nothing, and
+  // neither does another line of the same request.
+  if (importFlows.size > 0 || passThroughFlows.size > 0) {
+    const calls = flows.filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON && !passThroughFlows.has(flow));
+    const called = new Set(calls.map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`));
+    const calledTargets = new Set(calls.map((flow) => flow.targetComponentId));
     for (let index = flows.length - 1; index >= 0; index -= 1) {
       const flow = flows[index]!;
-      if (importFlows.has(flow) && called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`)) flows.splice(index, 1);
+      if (importFlows.has(flow) ? called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`) : passThroughFlows.has(flow) && calledTargets.has(flow.targetComponentId)) {
+        flows.splice(index, 1);
+      }
     }
   }
 

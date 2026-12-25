@@ -158,4 +158,66 @@ describe("calls to outside services", () => {
     });
     expect(places(flows)).toEqual(["Google Drive src/google.ts:1", "Googleapis src/google.ts:2"]);
   });
+
+  it("reports a request that goes through a helper once, at the call that chooses the address", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "posts.py": [
+        "import httpx",
+        "",
+        "API = 'https://api.linkedin.com/v2'",
+        "",
+        "async def _send(url, body):",
+        "    return await httpx.post(url, json=body)",
+        "",
+        "async def _post_to(api, body):",
+        "    url = f'{api}/ugcPosts'",
+        "    return await _send(url, body)",
+        "",
+        "async def create(body):",
+        "    return await _post_to(API, body)",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Linkedin posts.py:10"]);
+  });
+
+  it("reports a request at the helper when the helper has the whole address", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "posts.py": [
+        "import httpx",
+        "",
+        "async def _create(body):",
+        "    return await httpx.post('https://api.linkedin.com/v2/ugcPosts', json=body)",
+        "",
+        "async def text(body):",
+        "    return await _create(body)",
+        "",
+        "async def image(body):",
+        "    return await _create(body)",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Linkedin posts.py:4"]);
+  });
+
+  it("leaves out a local helper that nothing calls", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "profile.py": [
+        "import httpx",
+        "",
+        "async def profile():",
+        "    base = 'https://api.linkedin.com/v2'",
+        "",
+        "    async def _get(path):",
+        "        return await httpx.get(f'{base}{path}')",
+        "",
+        "    async def _delete(path):",
+        "        return await httpx.delete(f'{base}{path}')",
+        "",
+        "    return await _get('/me')",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Linkedin profile.py:12"]);
+  });
 });

@@ -69,6 +69,8 @@ const EXTRA_LIBRARY_NAMES = ["httpx_retries", "urllib3", "tenacity"];
 interface Site {
   startLine: number;
   endLine: number;
+  /** The call passes only the start of the address (a base URL): the path is added after it. */
+  base?: boolean;
 }
 
 interface Val {
@@ -152,6 +154,10 @@ class Resolver {
     return this.moduleOf(scope).model;
   }
 
+  modulePathOf(scope: PyScope): string {
+    return this.moduleOf(scope).path;
+  }
+
   private text(scope: PyScope, expr: PyExpr): string {
     return exprText(this.moduleOf(scope).model, expr);
   }
@@ -191,7 +197,7 @@ class Resolver {
         let acc: Val[] = [{ text: "", sites: [], hint: "" }];
         for (const part of expr.parts) {
           if (typeof part === "string") {
-            acc = acc.map((v) => ({ ...v, text: v.text + part }));
+            acc = acc.map((v) => ({ ...v, text: v.text + part, sites: sitesBefore(v.sites, part) }));
             continue;
           }
           const values = this.eval(part, ctx);
@@ -612,11 +618,31 @@ function positionalParams(fn: PyScope): string[] {
   return isMethod && !isStatic && (names[0] === "self" || names[0] === "cls") ? names.slice(1) : names;
 }
 
+/** True when the code names `name` as a whole word more than once: its definition and a use. */
+function isNamedAgain(content: string, name: string): boolean {
+  const isWord = (char: string | undefined): boolean => char !== undefined && (char === "_" || char.toLowerCase() !== char.toUpperCase() || (char >= "0" && char <= "9"));
+  let count = 0;
+  for (let at = content.indexOf(name); at >= 0; at = content.indexOf(name, at + name.length)) {
+    if (!isWord(content[at - 1]) && !isWord(content[at + name.length])) count += 1;
+    if (count > 1) return true;
+  }
+  return false;
+}
+
+function destinationName(d: Destination): string {
+  return d.subType ? `${d.serviceName} ${d.subType}` : d.serviceName;
+}
+
+/** Call sites of a value that `next` follows: with a path after it, the value was only a base address. */
+function sitesBefore(sites: Site[], next: string): Site[] {
+  return sites.length > 0 && next !== "" && next !== "/" ? sites.map((site) => ({ ...site, base: true })) : sites;
+}
+
 function product(left: Val[], right: Val[]): Val[] {
   const out: Val[] = [];
   for (const l of left) {
     for (const r of right) {
-      out.push({ text: l.text + r.text, sites: [...l.sites, ...r.sites], hint: `${l.hint} ${r.hint}`.trim() });
+      out.push({ text: l.text + r.text, sites: [...sitesBefore(l.sites, r.text), ...r.sites], hint: `${l.hint} ${r.hint}`.trim() });
       if (out.length >= MAX_VALUES) return out;
     }
   }
@@ -990,6 +1016,11 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return names.join(" ").toLowerCase();
   };
 
+  /** The finding of each vendor and line, by the key of `emitted`. */
+  const reported = new Map<string, RawFinding>();
+  /** Set while a call is only evaluated: `emit` then collects the destinations and reports nothing. */
+  let probed: Destination[] | undefined;
+
   const emit = (
     call: PyCall,
     destinations: Destination[],
@@ -997,16 +1028,26 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     patternId: RawFinding["pattern"],
     confidence: number,
   ): void => {
+    if (probed) {
+      probed.push(...destinations);
+      return;
+    }
     for (const d of destinations) {
       if (d.remote) {
         emitRemoteService(call, d, extra, patternId, confidence);
         continue;
       }
-      const name = d.subType ? `${d.serviceName} ${d.subType}` : d.serviceName;
-      const sites = [{ startLine: call.startLine, endLine: call.endLine }, ...d.sites];
+      const name = destinationName(d);
+      // One request, several lines: the call that chooses the whole address is the request. The helper that
+      // it goes through and a caller that passes only the base address are other lines of the same request.
+      const chosenByCaller = d.sites.some((site) => !site.base);
+      const sites: Site[] = [{ startLine: call.startLine, endLine: call.endLine, base: chosenByCaller }, ...d.sites];
       for (const site of sites) {
         const dedupe = `${name}|${site.startLine}|${site.endLine}`;
-        if (emitted.has(dedupe)) continue;
+        if (emitted.has(dedupe)) {
+          if (!site.base) delete reported.get(dedupe)?.properties?.partOfRequest;
+          continue;
+        }
         emitted.add(dedupe);
         findings.push({
           pattern: patternId,
@@ -1019,8 +1060,10 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
             ...(d.url ? { url: d.url } : {}),
             ...(d.subType ? { thirdPartySubType: d.subType } : {}),
             ...extra,
+            ...(site.base ? { partOfRequest: true } : {}),
           },
         });
+        reported.set(dedupe, findings[findings.length - 1]!);
       }
     }
   };
@@ -1096,7 +1139,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
         .filter((v) => parseUrl(v.text));
       if (bases.length > 0) {
         const rel = direct.length > 0 ? direct : [urlExpr ? placeholder(exprText(model, urlExpr)) : { text: "", sites: [], hint: "" }];
-        const joined = bases.flatMap((b) => rel.map((r) => ({ text: joinUrl(b.text, r.text), sites: [...b.sites, ...r.sites], hint: `${b.hint} ${r.hint}` })));
+        const joined = bases.flatMap((b) => rel.map((r) => ({ text: joinUrl(b.text, r.text), sites: [...sitesBefore(b.sites, r.text), ...r.sites], hint: `${b.hint} ${r.hint}` })));
         return destinationsFor(call, joined, fallback);
       }
     }
@@ -1265,6 +1308,30 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return value;
   };
 
+  /** The destinations of a call inside a helper, without reporting them. */
+  const probe = (call: PyCall, info: ModuleInfo, ctx: EvalCtx, site: PyCall): Destination[] => {
+    const destinations: Destination[] = [];
+    probed = destinations;
+    try {
+      handle(call, info, ctx, site, true);
+    } finally {
+      probed = undefined;
+    }
+    return destinations;
+  };
+
+  /**
+   * True for a call in a local function that nothing in the file names again: it never runs. Generated
+   * clients carry a set of such helpers (one for each HTTP method) and use one.
+   */
+  const inUnusedLocalFunction = (call: PyCall): boolean => {
+    for (let scope: PyScope | undefined = call.scope; scope?.parent; scope = scope.parent) {
+      if (scope.kind !== "function" || scope.parent.kind !== "function" || scope.decorators.length > 0) continue;
+      if (!isNamedAgain(content, scope.name)) return true;
+    }
+    return false;
+  };
+
   const outgoingLines = new Set<number>();
   const recordOutgoing = (call: PyCall): void => {
     for (let l = call.startLine; l <= call.endLine; l += 1) outgoingLines.add(l);
@@ -1283,7 +1350,12 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const ctx = ctxFor(call, 0);
     const callee = call.callee ?? "";
     if (mainInfo.constructorLibrary(callee)) recordOutgoing(call);
-    if (handleTraced(call, mainInfo, ctx, call, false)) {
+    const first = findings.length;
+    const isOutbound = handleTraced(call, mainInfo, ctx, call, false);
+    if (findings.length > first && inUnusedLocalFunction(call)) {
+      for (const finding of findings.slice(first)) finding.properties = { ...finding.properties, partOfRequest: true };
+    }
+    if (isOutbound) {
       recordOutgoing(call);
       continue;
     }
@@ -1312,7 +1384,23 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const innerInfo = owner === model ? mainInfo : moduleInfoFor(owner, libraries);
     for (const inner of owner.calls) {
       if (!isWithin(inner.scope, fn)) continue;
-      handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
+      const innerCtx: EvalCtx = { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0 };
+      const boundCtx: EvalCtx = { ...innerCtx, bindings };
+      handleTraced(inner, innerInfo, boundCtx, call, true);
+      const unbound = probe(inner, innerInfo, innerCtx, call);
+      for (const d of probe(inner, innerInfo, boundCtx, call)) {
+        const properties = reported.get(`${destinationName(d)}|${call.startLine}|${call.endLine}`)?.properties;
+        if (!properties || !d.url) continue;
+        const same = unbound.filter((other) => other.serviceName === d.serviceName);
+        // The helper already has the whole address: the request is in the helper. Else it is here.
+        if (same.some((other) => other.url === d.url && other.sites.every((site) => site.base))) {
+          if (!properties.requestHelpers) properties.partOfRequest = true;
+        } else if (same.length > 0) {
+          delete properties.partOfRequest;
+          const helper = `${resolver.modulePathOf(fn)}:${inner.startLine}`;
+          properties.requestHelpers = [...new Set([...((properties.requestHelpers as string[] | undefined) ?? []), helper])];
+        }
+      }
     }
   }
 
