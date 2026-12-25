@@ -220,4 +220,71 @@ describe("calls to outside services", () => {
     });
     expect(places(flows)).toEqual(["Linkedin profile.py:12"]);
   });
+
+  it("adds the credentials that the client and a helper of the class send with each request", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "forum.py": [
+        "import httpx",
+        "",
+        "class Forum:",
+        "    def __init__(self, session_cookie, other):",
+        "        self._http = httpx.AsyncClient(",
+        "            base_url='https://www.reddit.com',",
+        "            cookies={'reddit_session': session_cookie},",
+        "        )",
+        "        self._other = httpx.AsyncClient(headers={'Authorization': f'Bearer {other.access_token}'})",
+        "",
+        "    async def _get(",
+        "        self,",
+        "        path,",
+        "    ):",
+        "        return await self._http.get(path)",
+        "",
+        "    async def me(self):",
+        "        return await self._get('/api/me.json')",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Reddit forum.py:18"]);
+    expect(flows[0]!.categories).toContain("dpx:SessionToken");
+    expect(flows[0]!.categories).not.toContain("dpx:AccessToken");
+  });
+
+  it("gives no flow to the base address of a client next to its request", async () => {
+    const flows = await outsideFlows({
+      "package.json": '{ "name": "shop", "dependencies": { "axios": "^1.0.0" } }',
+      "src/crm.ts": [
+        "import axios from 'axios';",
+        "const crm = axios.create({",
+        "  baseURL: 'https://api.hubapi.com',",
+        "  headers: { Authorization: `Bearer ${process.env.HUBSPOT_ACCESS_TOKEN}` },",
+        "});",
+        "export const save = (email: string) =>",
+        "  crm.post('/crm/v3/objects/contacts', { properties: { email } });",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["Hubspot src/crm.ts:7"]);
+    expect(flows[0]!.categories).toEqual(expect.arrayContaining(["dpx:AccessToken", "pd:EmailAddress"]));
+  });
+
+  it("gives no flow to a line that signs the request it is an argument of", async () => {
+    const flows = await outsideFlows({
+      "requirements.txt": "httpx\n",
+      "posts.py": [
+        "import httpx",
+        "",
+        "def _signature(method, url):",
+        "    return method + url",
+        "",
+        "def post(text):",
+        "    url = 'https://api.x.com/2/tweets'",
+        "    return httpx.post(",
+        "        url,",
+        "        headers={'Authorization': _signature('POST', url)},",
+        "        json={'text': text},",
+        "    )",
+      ].join("\n"),
+    });
+    expect(places(flows)).toEqual(["X posts.py:8"]);
+  });
 });

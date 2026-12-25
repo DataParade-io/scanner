@@ -31,7 +31,8 @@ interface SourceFile {
 
 const PACK = "vendor-client-calls";
 
-function valuesOn(packId: string, line: string, language: string, signal: string): string[] {
+/** Every value of a signal on a line, from left to right. */
+export function valuesOn(packId: string, line: string, language: string, signal: string): string[] {
   return getRuleEngine()
     .pack(packId, "span_signal")
     .matchAll(line, { language, filter: (rule) => rule.outcome.signal === signal })
@@ -55,13 +56,13 @@ function isClientType(typeName: string, finding: RawFinding): boolean {
   return signalsOf(PACK).has(typeName, "client_type_name") || (vendor.length > 0 && plainName(typeName).endsWith(vendor));
 }
 
-function splitPair(value: string): [string, string] {
+export function splitPair(value: string): [string, string] {
   const colon = value.indexOf(":");
   return [value.slice(0, colon), value.slice(colon + 1)];
 }
 
 /** The names of a chain such as `s.stripe.GetCustomer` or `$this->stripe->customers->create`. */
-function chainNames(chain: string): string[] {
+export function chainNames(chain: string): string[] {
   const names: string[] = [];
   let current = "";
   for (const char of chain) {
@@ -114,6 +115,25 @@ export function isRequestFinding(finding: RawFinding): boolean {
   const { client, httpMethod, httpClientLibrary, url, sdkPackage } = finding.properties ?? {};
   if (typeof sdkPackage === "string" || typeof url !== "string") return false;
   return [client, httpMethod, httpClientLibrary].some((value) => typeof value === "string");
+}
+
+/**
+ * True when a finding of an address in the code is a part of a request that an HTTP client detector
+ * found: it is inside the arguments of that request, or it is the base address of the client.
+ */
+export function isPartOfAnotherRequest(finding: RawFinding, findings: readonly RawFinding[]): boolean {
+  const { client, httpClientLibrary, serviceName } = finding.properties ?? {};
+  if (typeof httpClientLibrary === "string" || !finding.location) return false;
+  if (typeof client === "string" && signalsOf(PACK).has(client, "base_address")) return true;
+  const { filePath, startLine, endLine } = finding.location;
+  return findings.some(
+    ({ location, properties }) =>
+      typeof properties?.httpClientLibrary === "string" &&
+      properties.serviceName === serviceName &&
+      location?.filePath === filePath &&
+      location.startLine < startLine &&
+      location.endLine >= endLine,
+  );
 }
 
 /**

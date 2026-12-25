@@ -28,6 +28,7 @@ import {
 import { docstringLines, importedNames } from "./flow-controls";
 import { argumentObjectText, typeIndexOf, type TypeIndex } from "./argument-object-categories";
 import { collectDataCategories, isCommentLine, withArgumentObjectCategories } from "./intra-component-lineage";
+import { carriedCredentialLines, isCredentialCategory } from "./carried-credentials";
 import { linesListingRemovedFields } from "./removed-field-lists";
 
 const removedFieldLinesByFileLines = new WeakMap<string[], Set<number>>();
@@ -137,6 +138,15 @@ export function flowDataCategories(
       if (isCommentLine(line) || docstring?.[i] || removedFieldLines.has(i)) continue;
       for (const category of collectDataCategories(line, "")) categories.add(category);
       if (toThirdParty) for (const category of payloadCategories(line, toPaymentProvider)) categories.add(category);
+    }
+    // The credentials that the client or a helper adds to the request.
+    if (toThirdParty) {
+      for (const i of carriedCredentialLines(lines, calls, repo?.languages.get(location.filePath) ?? "", windowRules)) {
+        if (isCommentLine(lines[i]!) || docstring?.[i]) continue;
+        for (const category of [...collectDataCategories(lines[i]!, ""), ...payloadCategories(lines[i]!, false)]) {
+          if (isCredentialCategory(category)) categories.add(category);
+        }
+      }
     }
     // The objects that the calls pass: where they are built, or where their type is declared (DATAP-1040).
     if (repo) {

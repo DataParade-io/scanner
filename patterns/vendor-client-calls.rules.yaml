@@ -12,6 +12,8 @@
 # client_type_name       the last word of a type name says that it is a client of a service
 # call_chain             a call through one or more member accesses; the value is the chain. Read with matchAll.
 # local_operation        a method that works in the process and sends nothing
+# http_client_construction  a call that builds an HTTP client, whose headers and cookies go with each request
+# base_address           a setting that holds the start of an address
 # remote_operation       a method, called on a module and not on a client, that names a request
 schema: rules/v1
 pack: vendor-client-calls
@@ -225,3 +227,38 @@ rules:
       negative:
         - code: String
         - code: updateConfig
+
+  - id: vendor-client-calls/http-client-construction
+    languages: [any]
+    match:
+      any: ['(?:^|[a-z0-9_.])(?:Client|Session|HttpClient)$', '^(?:axios\.create|ky\.create|got\.extend|requests\.session)$']
+    outcome: { signal: http_client_construction }
+    reason: A call that builds an HTTP client or a session. The headers, cookies and credentials that it gets go out with every request of that client.
+    fixtures:
+      positive:
+        - code: httpx.AsyncClient
+          outcome: { signal: http_client_construction }
+        - code: requests.Session
+          outcome: { signal: http_client_construction }
+        - code: axios.create
+          outcome: { signal: http_client_construction }
+      negative:
+        - code: users.create
+        - code: load_settings
+
+  - id: vendor-client-calls/base-address
+    languages: [any]
+    match:
+      any: ['^(?:api_?)?base_?(?:url|uri)$', '^prefix_?url$']
+      flags: i
+    outcome: { signal: base_address }
+    reason: A setting with this name holds the start of the address of a service. The requests are the calls that add a path to it.
+    fixtures:
+      positive:
+        - code: baseURL
+          outcome: { signal: base_address }
+        - code: apiBaseUrl
+          outcome: { signal: base_address }
+      negative:
+        - code: fetch
+        - code: url

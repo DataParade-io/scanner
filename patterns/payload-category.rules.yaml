@@ -191,3 +191,35 @@ rules:
       negative:
         - code: '    request_id = uuid4()'
         - code: '    senders = load_senders()'
+
+  - id: payload-category/client-secret
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:client|app|consumer)_?secret\b']
+      flags: i
+    outcome: { category: 'dpx:ClientSecret' }
+    reason: The request names the secret with which the application identifies itself, as in an OAuth token exchange.
+    fixtures:
+      positive:
+        - code: '                "client_secret": self._app_secret,'
+          outcome: { category: 'dpx:ClientSecret' }
+        - code: '    clientSecret: config.clientSecret,'
+          outcome: { category: 'dpx:ClientSecret' }
+      negative:
+        - code: '    "client_id": self._app_id,'
+        - code: '    secret_santa: true,'
+
+  - id: payload-category/sent-cookie
+    languages: [any]
+    match:
+      any: ['(?<![a-z])cookies\s*=\s*(?![=\s])', '(?<![a-z])session_?cookie\b']
+      flags: i
+    outcome: { category: 'dpx:SessionToken' }
+    reason: The request sends cookies, or names a session cookie, which keep a person signed in.
+    fixtures:
+      positive:
+        - code: '            cookies={"reddit_session": self.session_cookie},'
+          outcome: { category: 'dpx:SessionToken' }
+      negative:
+        - code: '    if cookies == expected:'
+        - code: '    headers={"Accept": "application/json"},'

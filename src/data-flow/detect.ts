@@ -36,7 +36,7 @@ import { detectInternalFetchCalls } from "./internal-fetch";
 import { detectIntraComponentLineage, isCommentLine, isTestFile } from "./intra-component-lineage";
 import { resolveDataAccessCaller } from "./data-access-endpoints";
 import { THIRD_PARTY_CALL_REASON } from "./dedupe";
-import { detectVendorClientCalls, isImportFinding, isRequestFinding } from "./vendor-client-calls";
+import { detectVendorClientCalls, isImportFinding, isPartOfAnotherRequest, isRequestFinding } from "./vendor-client-calls";
 import { signalsOf } from "./rule-signals";
 import { appendTerraformDataFlows } from "./terraform-flows";
 import { resolveAuthMiddlewareTarget } from "./auth-middleware-target";
@@ -188,9 +188,10 @@ export function detectDataFlows(
   const fileByPath = new Map(files.map((file) => [normalizeProjectPath(file.path), file]));
   const importFlows = new Set<DetectedDataFlow>();
   // Lines that a request only goes through: the helper around the HTTP client, or a caller that does not choose the address.
-  const requestHelpers = new Set(
-    findings.flatMap(({ properties }) => (Array.isArray(properties?.requestHelpers) ? properties.requestHelpers.map((place) => `${properties.serviceName}\t${String(place)}`) : [])),
-  );
+  // A helper counts for every vendor: the path that the caller adds can name another service of the same host.
+  const requestHelpers = new Set(findings.flatMap(({ properties }) => (Array.isArray(properties?.requestHelpers) ? properties.requestHelpers.map(String) : [])));
+  const flowsByHelper = new Map<string, DetectedDataFlow[]>();
+  const helperOfFlow = new Map<DetectedDataFlow, string>();
   const passThroughFlows = new Set<DetectedDataFlow>();
 
   for (const finding of [...findings, ...clientCalls]) {
@@ -294,8 +295,12 @@ export function detectDataFlows(
           target,
         );
         if (isCall) flow.targetScopeReason = THIRD_PARTY_CALL_REASON;
-        const place = `${finding.properties?.serviceName}\t${normalizedFindingPath}:${finding.location?.startLine}`;
-        if (finding.properties?.partOfRequest === true || requestHelpers.has(place)) passThroughFlows.add(flow);
+        const place = `${normalizedFindingPath}:${finding.location?.startLine}`;
+        for (const helper of Array.isArray(finding.properties?.requestHelpers) ? finding.properties.requestHelpers.map(String) : []) {
+          flowsByHelper.set(helper, [...(flowsByHelper.get(helper) ?? []), flow]);
+        }
+        if (requestHelpers.has(place)) helperOfFlow.set(flow, place);
+        if (finding.properties?.partOfRequest === true || isPartOfAnotherRequest(finding, findings)) passThroughFlows.add(flow);
         else if (!isCall && (finding.declaredDependency || isImportFinding(finding, fileByPath.get(normalizedFindingPath)))) importFlows.add(flow);
         flows.push(flow);
       }
@@ -373,13 +378,15 @@ export function detectDataFlows(
 
   // An import shows that a service is used when no call is found. Next to a call it adds nothing, and
   // neither does another line of the same request.
-  if (importFlows.size > 0 || passThroughFlows.size > 0) {
+  if (importFlows.size > 0 || passThroughFlows.size > 0 || helperOfFlow.size > 0) {
+    const hasCaller = (flow: DetectedDataFlow): boolean => (flowsByHelper.get(helperOfFlow.get(flow) ?? "")?.length ?? 0) > 0;
+    for (const flow of helperOfFlow.keys()) if (hasCaller(flow)) passThroughFlows.add(flow);
     const calls = flows.filter((flow) => flow.targetScopeReason === THIRD_PARTY_CALL_REASON && !passThroughFlows.has(flow));
     const called = new Set(calls.map((flow) => `${flow.sourceComponentId}\t${flow.targetComponentId}`));
     const calledTargets = new Set(calls.map((flow) => flow.targetComponentId));
     for (let index = flows.length - 1; index >= 0; index -= 1) {
       const flow = flows[index]!;
-      if (importFlows.has(flow) ? called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`) : passThroughFlows.has(flow) && calledTargets.has(flow.targetComponentId)) {
+      if (importFlows.has(flow) ? called.has(`${flow.sourceComponentId}\t${flow.targetComponentId}`) : passThroughFlows.has(flow) && (hasCaller(flow) || calledTargets.has(flow.targetComponentId))) {
         flows.splice(index, 1);
       }
     }

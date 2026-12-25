@@ -17,6 +17,8 @@ results.
 - The source of such a flow is the component whose code makes the call, by the same rules as for a data-access call.
 - A finding that names a vendor goes to the component of that name. An address that several vendors share (`www.googleapis.com`) decides only
   when no name does.
+- A flow into a third party also carries the credentials that the code adds elsewhere in the file: in the headers or cookies of the client,
+  or in a helper that the call uses. Client secrets (`dpx:ClientSecret`) and sent cookies (`dpx:SessionToken`) are read as well.
 - A flow into a payment provider can carry `pd:Purchase` and `pd:Transaction` for the subscription, items, amount or payment that the code sends.
 
 ## Stored fields: `possible` and `not_personal` are set
