@@ -55,6 +55,15 @@ fragments:
   loc_name: '(?:country|country_code|country_iso|latitude|longitude|lat|lng|lon)'
   username_name: '(?:username|user_name|login)'
   password_name: '(?:password|passwd|pass|pwd|passphrase|encrypted_password|password_hash)'
+  # Tables whose row is one person. A join table (team_users, project_members) and a table about a thing of a person
+  # (user_settings) are not: their own key names the link or the thing. The words before the noun are a closed list, so
+  # that a join of two nouns (supervisor_volunteers) does not pass.
+  person_noun: '(?:users?|persons?|people|members?|customers?|buyers?|patients?|students?|teachers?|employees?|contacts?|applicants?|attendees?|guests?|visitors?|subscribers?|judges?|volunteers?|donors?|youths?|admins?|administrators?)'
+  person_table: '(?:(?:admin|app|application|auth|site|staff|portal|web|super|system|sys|core|end|guest|registered|external|internal|custom|base|abstract|tbl|t)_){0,2}{person_noun}'
+  person_key_store: '^# store: {person_table}$'
+  role_key: '(?:creator|editor|assignee|assigner|reviewer|approver|requester|inviter|invitee|uploader|moderator|supervisor|employee|patient|student|teacher|volunteer|judge|donor|buyer|guest|visitor|subscriber|participant|attendee|applicant|person|admin|doctor|physician|instructor|follower|impersonator)'
+  actor_name: '(?:(?:created|updated|modified|last_modified|last_updated|deleted|approved|rejected|reviewed|invited|assigned|performed|uploaded|requested|submitted|reported|owned|added|archived|published|cancelled|canceled|closed|resolved|banned|granted|changed|edited|verified|impersonated)_by|assigned_to)'
+  id_type: '(?:[\w.]*\.)?(?:big|small)?(?:int|integer|serial|long|uuid|guid|objectid|bigserial)(?:field)?(?:\d+)?\b'
 rules:
   - id: stored-field-decisions/ip-address-by-event-word
     languages: [any]
@@ -1081,3 +1090,116 @@ rules:
         - code: "# store: admins\nusername\tstring\t\npassword\tstring\t\nserver_id\tstring\t"
         - code: "# store: couriers\nusername\tstring\t\npassword\tstring\t\nhost\tstring\t"
         - code: "# store: hosts\nusername\tstring\t\npassword\tstring\t\nbio\tstring\t\ncity\tstring\t"
+  - id: stored-field-decisions/key-of-a-person
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{person_key_store}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '^(?:user|person|member|customer|account)_id\t'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:id|uuid|guid)\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:UID, category: identifiers}
+    reason: "The key of a table whose rows are people identifies one person. A table that points at a user or a person by another key is a link or a detail of that person, and its own key is not the person's."
+    fixtures:
+      positive:
+        - code: "# store: users\nid\tbigint\t\nemail\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+        - code: "# store: admin_users\nname\tstring\t\nid\tuuid\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: orders\nid\tbigint\t"
+        - code: "# store: team_users\nid\tbigint\t"
+        - code: "# store: user_settings\nid\tbigint\t"
+        - code: "# store: supervisor_volunteers\nid\tbigint\t"
+        - code: "# store: members\nid\tbigint\t\nuser_id\tbigint\t"
+  - id: stored-field-decisions/reference-to-a-person
+    languages: [any]
+    priority: 95
+    match:
+      any:
+        - '^[^\t]+\t[^\t]*\t[^\t]*\t-> (?:{person_table}|auth_user_model)$'
+      flags: i
+    outcome: {decision: personal, concept: pd:UID, category: identifiers}
+    reason: "A field that points at a table whose rows are people holds the key of one person, whatever its own name says (performed_by, contact, handler)."
+    fixtures:
+      positive:
+        - code: "# store: ban_logs\nperformed_by\t-\tperformed_by = models.ForeignKey(User)\t-> user"
+          line: 2
+          outcome: {decision: personal}
+        - code: "# store: tickets\nhandler\tinteger\thandler integer references users(id)\t-> users"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: tickets\nproject\tinteger\tproject integer references projects(id)\t-> projects"
+        - code: "# store: tickets\ngroup\tinteger\tgroup integer references user_groups(id)\t-> user_groups"
+        - code: "# store: tickets\nhandler\tinteger\t"
+  - id: stored-field-decisions/key-of-a-role
+    languages: [any]
+    priority: 80
+    match:
+      any:
+        - '^(?:[a-z0-9]{1,30}_){0,3}{role_key}_(?:id|uuid|guid)\t'
+        - '^{actor_name}_(?:id|uuid|guid)\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:UID, category: identifiers}
+    reason: "An id named for the role of a person (creator_id, volunteer_id) or for who acted (invited_by_id) is the key of that person."
+    fixtures:
+      positive:
+        - code: "# store: notes\ncreator_id\tbigint\t"
+          line: 2
+          outcome: {decision: personal}
+        - code: "# store: notes\ninvited_by_id\tinteger\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: notes\nproduct_id\tbigint\t"
+        - code: "# store: notes\ncreator_type\tstring\t"
+        - code: "# store: notes\ntenant_id\tbigint\t"
+  - id: stored-field-decisions/actor-by-id-type
+    languages: [any]
+    priority: 80
+    match:
+      any:
+        - '^{actor_name}\t{id_type}[^\t]*\t'
+        - '^{actor_name}\t[^\t]*\t[^\t]*\b(?:uuid|objectid)\b'
+      flags: i
+    outcome: {decision: personal, concept: pd:UID, category: identifiers}
+    reason: "A field for who acted (created_by, approved_by) that is declared as a number or a uuid holds the key of that person."
+    fixtures:
+      positive:
+        - code: "# store: websites\ncreated_by\tuuid\t"
+          line: 2
+          outcome: {decision: personal}
+        - code: "# store: websites\ncreated_by\tString\tcreatedBy String? @map(\"created_by\") @db.Uuid"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: websites\ncreated_at\ttimestamp\t"
+        - code: "# store: websites\ncreated_by\tvarchar\t"
+  - id: stored-field-decisions/actor-undecided
+    languages: [any]
+    match:
+      any:
+        - '^{actor_name}\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:UID, category: identifiers}
+    reason: "The field says who acted; its declaration does not say whether it holds a person's key, a user name or the name of a system."
+    fixtures:
+      positive:
+        - code: "# store: websites\ncreated_by\tvarchar\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: websites\ncreated_at\ttimestamp\t"

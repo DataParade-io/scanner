@@ -1109,4 +1109,42 @@ export const storeCases: StoreCase[] = [
   { path: "db/s4.sql", rows: [
     ["CREATE TABLE visits (id INT, email TEXT, ip_address INET, country CHAR(2));", "-"],
   ] },
+  // Names with a word before the type, declared only in a SQL file; flags and look-alikes stay out.
+  { path: "db/k1.sql", rows: [
+    ["CREATE TABLE bookings (", "-"],
+    ["  id BIGSERIAL PRIMARY KEY,", "N"],
+    ["  contact_email VARCHAR(255),", "P"],
+    ["  emergency_phone VARCHAR(30),", "P"],
+    ["  owner_first_name VARCHAR(80),", "P"],
+    ["  home_phone_number TEXT,", "P"],
+    ["  send_email BOOLEAN,", "N"],
+    ["  email_template TEXT,", "N"],
+    ["  phone_verified BOOLEAN,", "N"],
+    ["  created_by VARCHAR(50),", "N"],
+    ["  approved_by INTEGER REFERENCES users(id),", "P"],
+    ["  room_id INTEGER REFERENCES rooms(id)", "N"],
+    [");", "-"],
+  ] },
+  { path: "db/k2.sql", rows: [
+    ["CREATE TABLE patients (", "-"],
+    ["  id BIGSERIAL PRIMARY KEY,", "P"],
+    ["  ward_id INTEGER", "N"],
+    [");", "-"],
+  ] },
+  // A join table of people and teams has a key of its own; only the person's key in it is personal.
+  { path: "db/k3.sql", rows: [
+    ["CREATE TABLE team_members (", "-"],
+    ["  id BIGSERIAL PRIMARY KEY,", "N"],
+    ["  team_id INTEGER,", "N"],
+    ["  volunteer_id INTEGER", "P"],
+    [");", "-"],
+  ] },
+  { path: "app/models_k4.py", rows: [
+    ["from django.db import models", "-"],
+    ["class BanLog(models.Model):", "-"],
+    ["    performed_on = models.ForeignKey(\"auth.User\", models.CASCADE)", "P"],
+    ["    handler = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)", "P"],
+    ["    project = models.ForeignKey(Project, on_delete=models.CASCADE)", "N"],
+    ["    group = models.ForeignKey(UserGroup, on_delete=models.CASCADE)", "N"],
+  ] },
 ];

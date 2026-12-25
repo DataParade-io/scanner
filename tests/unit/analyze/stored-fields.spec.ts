@@ -105,7 +105,7 @@ describe("stored fields: one style at a time", () => {
     const { fields, coverage } = run([file]);
     expect(lines(fields)).toEqual([
       "people.email varchar 254 notnull personal",
-      "people.id uuid - notnull unknown",
+      "people.id uuid - notnull personal",
       "people.loginCount int - null unknown",
       "people.team_id relation - notnull ->Team unknown",
     ]);
@@ -117,7 +117,7 @@ describe("stored fields: one style at a time", () => {
     expect(email.decidedBy).toBe("scanner");
     expect(email.possibleTypes).toEqual([]);
     expect(fields[1].docComment).toBe(false);
-    expect(coverage).toMatchObject({ stores: 1, fields: 4, personal: 1, storesWithNoPersonalField: 0 });
+    expect(coverage).toMatchObject({ stores: 1, fields: 4, personal: 2, storesWithNoPersonalField: 0 });
   });
 
   it("Prisma: scalars, enums and a foreign key column; the relation property is no field", () => {
@@ -277,9 +277,9 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([file]);
     expect(lines(fields)).toEqual([
-      "members.created_by string 24 null ->users unknown",
+      "members.created_by string 24 null ->users personal",
       "members.email string 191 notnull personal",
-      "members.id string 24 notnull unknown",
+      "members.id string 24 notnull personal",
       "members.visits integer - notnull unknown",
     ]);
     expect(fields.find((f) => f.name === "email")?.validators).toEqual(["isEmail"]);

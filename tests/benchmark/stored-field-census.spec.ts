@@ -1601,7 +1601,11 @@ describe("census of invented schemas, scored on the scanner's present output", (
       )!;
       expect(["exact", "related"]).not.toContain(outcome.result);
     }
-    expect(score.recall["name_says_type.false"].withExposed.found).toBe(0);
+    // One name that does not say its type is found: `Profile.user`, by the table its foreign key points at.
+    expect(score.recall["name_says_type.false"].withExposed.found).toBe(1);
+    expect(
+      score.outcomes.find((o) => o.census === "app/models.py" && o.id === "user"),
+    ).toMatchObject({ result: "exact", scanner_types: ["pd:UID"] });
     expect(toScannerFieldHits).toBeDefined();
   }, 120000);
 });
