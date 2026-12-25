@@ -157,28 +157,28 @@ export function findLinesWhere<T>(
   read: (lineText: string) => T | undefined,
 ): { line: number; value: T }[] {
   const results: { line: number; value: T }[] = [];
-  const lines = content.split(/\r?\n/);
-
-  for (let i = 0; i < lines.length; i += 1) {
-    const lineText = lines[i];
-    const trimmed = lineText.trim();
-    if (
-      trimmed.startsWith("//") ||
-      trimmed.startsWith("/*") ||
-      trimmed.startsWith("*")
-    ) {
-      continue;
-    }
-    const value = read(lineText);
-    if (value !== undefined) {
-      results.push({
-        line: i + 1,
-        value,
-      });
-    }
+  for (const { line, text } of linesOutsideComments(content)) {
+    const value = read(text);
+    if (value !== undefined) results.push({ line, value });
   }
-
   return results;
+}
+
+/** The lines of the last content read. Detectors ask for the same file once per pattern, many times in a row. */
+let lastLines: { content: string; lines: ReadonlyArray<{ line: number; text: string }> } | undefined;
+
+function linesOutsideComments(content: string): ReadonlyArray<{ line: number; text: string }> {
+  if (lastLines?.content !== content) {
+    const lines = content
+      .split(/\r?\n/)
+      .map((text, index) => ({ line: index + 1, text }))
+      .filter(({ text }) => {
+        const trimmed = text.trimStart();
+        return !trimmed.startsWith("//") && !trimmed.startsWith("/*") && !trimmed.startsWith("*");
+      });
+    lastLines = { content, lines };
+  }
+  return lastLines.lines;
 }
 
 export function findFirstLineMatch(

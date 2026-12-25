@@ -10,7 +10,7 @@ export type IgnoreRule = {
 };
 
 export function toPosixPath(p: string): string {
-  return p.split(path.sep).join("/");
+  return path.sep === "/" ? p : p.split(path.sep).join("/");
 }
 
 function globToRegexBody(pattern: string): string {
@@ -34,10 +34,20 @@ export function gitignorePatternToRegex(
   pattern: string,
   dirOnly: boolean,
 ): RegExp {
-  const suffix = dirOnly ? "(?:/.*)?$" : "$";
-  // Match from start of the relative path
-  return new RegExp(`^${globToRegexBody(pattern)}${suffix}`);
+  // Walks ask for the same few patterns once per file and directory: compile each once.
+  const cache = dirOnly ? dirPatternRegexes : filePatternRegexes;
+  let regex = cache.get(pattern);
+  if (!regex) {
+    const suffix = dirOnly ? "(?:/.*)?$" : "$";
+    // Match from start of the relative path
+    regex = new RegExp(`^${globToRegexBody(pattern)}${suffix}`);
+    cache.set(pattern, regex);
+  }
+  return regex;
 }
+
+const filePatternRegexes = new Map<string, RegExp>();
+const dirPatternRegexes = new Map<string, RegExp>();
 
 /**
  * Regex for one `.gitignore` line, matched against the path relative to the

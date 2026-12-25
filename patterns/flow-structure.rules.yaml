@@ -614,8 +614,8 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '(?<![\w:])[a-z_@][\w@]*(?:\.\w+(?:\([^()]*\))?)*\.(?:find_by!?|find_or_create_by!?|find_or_initialize_by|where|joins|left_joins|left_outer_joins|includes|preload|eager_load|update_all|delete_all|destroy_all)(?:\(|\s*\.|\s*$)'
-        - '(?<![\w:])[a-z_@][\w@]*(?:\.\w+)+\.(?:find|build|create_with)\(\s*(?:params\b|\w*_id\b|id\b)'
+        - '\.(?=(?:find_by!?|find_or_create_by!?|find_or_initialize_by|where|joins|left_joins|left_outer_joins|includes|preload|eager_load|update_all|delete_all|destroy_all)(?:\(|\s*\.|\s*$))(?<=(?<![\w:])[a-z_@][\w@]*(?:\.\w+(?:\([^()]*\))?)*\.)'
+        - '\.(?=(?:find|build|create_with)\(\s*(?:params\b|\w*_id\b|id\b))(?<=(?<![\w:])[a-z_@][\w@]*(?:\.\w+)+\.)'
     outcome: { signal: orm_query_call, value: database_query }
     reason: An ActiveRecord query method called on a relation or an association of an instance (current_partner.children.find_by, family.items.where, scope.joins) reads or writes the database.
     fixtures:
@@ -824,7 +824,7 @@ rules:
     languages: [go]
     match:
       any:
-        - '(?:\b\w+\.)*(?:db|tx|DB|Tx|\w*[Dd][Bb])\.(?:Create|Save|First|Last|Take|Find|FirstOrCreate|FirstOrInit|Where|Model|Update|Updates|UpdateColumn|UpdateColumns|Delete|Unscoped|Preload|Joins|Select|Omit|Pluck|Count|Scan|Exec|Raw|WithContext|Table|Association)\s*\('
+        - '(?:tx|Tx|[Dd][Bb])\.(?:Create|Save|First|Last|Take|Find|FirstOrCreate|FirstOrInit|Where|Model|Update|Updates|UpdateColumn|UpdateColumns|Delete|Unscoped|Preload|Joins|Select|Omit|Pluck|Count|Scan|Exec|Raw|WithContext|Table|Association)\s*\('
     requires:
       file_has: ['gorm\.io/gorm|github\.com/jinzhu/gorm|\bgorm\.DB\b|\bGetDB\s*\(']
     outcome: { signal: orm_query_call, value: database_query }
@@ -861,7 +861,7 @@ rules:
     languages: [javascript, typescript]
     match:
       any:
-        - '(?:\bthis\.)?\w*(?:[Rr]epo(?:sitory)?|[Mm]anager)\.(?:find|findBy|findOne|findOneBy|findOneOrFail|findOneByOrFail|findAndCount|findAndCountBy|count|countBy|exists|existsBy|save|create|insert|update|upsert|delete|remove|softDelete|softRemove|restore|createQueryBuilder|query)\s*\('
+        - '(?:[Rr]epo(?:sitory)?|[Mm]anager)\.(?:find|findBy|findOne|findOneBy|findOneOrFail|findOneByOrFail|findAndCount|findAndCountBy|count|countBy|exists|existsBy|save|create|insert|update|upsert|delete|remove|softDelete|softRemove|restore|createQueryBuilder|query)\s*\('
         - '\b(?:getRepository|getManager|dataSource\.getRepository|manager\.getRepository)\s*\('
         - '\b[A-Z]\w*\.(?:find|findBy|findOne|findOneBy|findOneOrFail|findAndCount|save|create|insert|update|delete|remove|createQueryBuilder)\s*\('
     requires:

@@ -158,7 +158,7 @@ rules:
   - id: detector-signals/py-django-as-view-class
     languages: [python]
     match:
-      any: ['([A-Za-z_][A-Za-z0-9_]*)\.as_view\s*\(']
+      any: ['(?<!\w)([A-Za-z_][A-Za-z0-9_]*)\.as_view\s*\(']
     outcome: { signal: py_django_as_view_class, value: '$1' }
     reason: The class whose as_view() a Django route calls is the view class that serves the route. The value is the class name.
     fixtures:
@@ -257,7 +257,7 @@ rules:
   - id: detector-signals/csharp-call-connection-name
     languages: [csharp]
     match:
-      any: ['\b[A-Z][A-Za-z0-9_]*\s*(?:<[^>()]*>)?\s*\(\s*"([^"]+)"']
+      any: ['\b[A-Z][A-Za-z0-9_]*\s*(?:<[^<>()]*>\s*)?\(\s*"([^"]+)"']
     outcome: { signal: csharp_call_connection_name, value: '$1' }
     reason: The first string argument of a registration call names its connection (builder.AddRedisClient("redis")). The value is the connection name.
     fixtures:

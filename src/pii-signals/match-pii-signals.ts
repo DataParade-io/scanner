@@ -233,6 +233,35 @@ function matchAliasHitsOnLine(
 export const IMPORT_LINE =
   /^\s*(?:(?:const|let|var)\s[^=]+=\s*require\(\s*(['"`])[^'"`]*\1\s*\)(?:\(\s*(['"`])[^'"`]*\2\s*\))?(?:\.\w+)*(?:\s*;)?|import\b[^'"`]*\bfrom\s*(['"`])[^'"`]*\3(?:\s*;)?|import\s*(['"`])[^'"`]*\4(?:\s*;)?|from\s+[\w.]+\s+import\s(?:[\w\s,()*]*[\w,()*]|\s)|import\s+[\w.]+(?:\s+as\s+\w+)?|require(?:_relative)?\s+(['"])[^'"]*\5)\s*$/;
 
+/**
+ * The rules, in order, with a pattern that matches the line or a match that starts on it and ends on the
+ * next. Guards are not read here, so the answer depends on the text alone.
+ */
+function rulesMatchingLine(line: string, withNext: string | undefined, rules: PiiSignalRule[]): readonly PiiSignalRule[] {
+  if (withNext !== undefined) {
+    return rules.filter((rule) =>
+      rule.patterns.some((pattern) => pattern.test(line) || (pattern.exec(withNext)?.index ?? Infinity) < line.length),
+    );
+  }
+  // About half of the lines of a repository are repeats (blank lines, closing brackets, imports).
+  let cache = lineMatches.get(rules);
+  if (!cache) lineMatches.set(rules, (cache = new Map()));
+  let found = cache.get(line);
+  if (!found) {
+    found = rules.filter((rule) => rule.patterns.some((pattern) => pattern.test(line)));
+    if (line.length <= CACHED_LINE_CHARS) {
+      if (cache.size >= CACHED_LINES) cache.clear();
+      cache.set(line, found);
+    }
+  }
+  return found;
+}
+
+const lineMatches = new WeakMap<PiiSignalRule[], Map<string, readonly PiiSignalRule[]>>();
+/** Limits on what the cache keeps, so that a large repository does not fill the memory. */
+const CACHED_LINES = 50_000;
+const CACHED_LINE_CHARS = 200;
+
 export function matchPiiSignalsInFile(
   input: MatchPiiSignalsFileInput,
   rules: PiiSignalRule[] = loadPiiSignalRules(),
@@ -269,14 +298,7 @@ export function matchPiiSignalsInFile(
         : undefined;
     const regexMatchedRuleIds = new Set<string>();
 
-    for (const rule of rules) {
-      const matched = rule.patterns.some(
-        (pattern) =>
-          pattern.test(line) || (withNext !== undefined && (pattern.exec(withNext)?.index ?? Infinity) < line.length),
-      );
-      if (!matched) {
-        continue;
-      }
+    for (const rule of rulesMatchingLine(line, withNext, rules)) {
       if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
       regexMatchedRuleIds.add(rule.id);
       hits.push({

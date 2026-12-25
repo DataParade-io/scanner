@@ -331,7 +331,7 @@ rules:
     languages: [csharp]
     match:
       any:
-        - '(^|/)(startup|program|appsettings.*|.*settings|.*options)\.cs$'
+        - '(?:(?:^|/)(?:startup|program|appsettings.*)|settings|options)\.cs$'
     outcome: { entry: config_file, role: file_name }
     reason: 'Startup.cs, Program.cs and settings or options classes hold .NET application configuration.'
     fixtures:

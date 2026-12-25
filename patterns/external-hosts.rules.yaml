@@ -129,7 +129,7 @@ rules:
     languages: &source [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp]
     match:
       any:
-        - '(?:^|[^\w])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)["'']?\s*(?:=>|[:=(,])?\s*{literal}'
+        - '(?:^|[^\w.@$])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)["'']?\s*(?:=>|[:=(,])?\s*{literal}'
       flags: i
     outcome: { role: endpoint_binding, url: '$2', path: '$3', name: '$1' }
     reason: A literal URL bound to a name that says it is a URL, an endpoint or a base address is the address a client of the file sends requests to.
@@ -672,7 +672,7 @@ rules:
     languages: *source
     match:
       any:
-        - '(?:^|[^\w$])([A-Za-z_$][\w$]*(?:(?:\.|::|->)[A-Za-z_$][\w$]*)*)\s*\(\s*[fFrR]?{literal}{dynamic_tail}'
+        - '(?:^|[^\w$])(?<![\w$](?:\.|::|->))([A-Za-z_$][\w$]*(?:(?:\.|::|->)[A-Za-z_$][\w$]*)*)\s*\(\s*[fFrR]?{literal}{dynamic_tail}'
     outcome: { role: dynamic_call_arg, url: '$2', path: '$3', name: '$1' }
     reason: A function that takes a URL as its first argument, when the URL has a static vendor host and a path or query that the code fills in at run time, sends that data to the host (the caller is not a link or log function, see non-call-function).
     fixtures:
@@ -692,7 +692,7 @@ rules:
       any:
         - '^\s*[fFrR]?{literal}{dynamic_tail}'
     requires:
-      near: { any: ['(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+      near: { any: ['\((?<=(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\()\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
       not_near: { any: ['(?:^|[^\w$.])(?:window\.open|redirect\w*|link_to|\w*[lL]og\w*\.?\w*|puts|print|raise|throw|navigate|push|replace|assign|format|t|info|warn|error|debug|encodeURI|encodeURIComponent|escape|String|array|list)\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
     outcome: { role: dynamic_call_arg, url: '$1', path: '$2', name: call }
     reason: A URL on the line after the opening of a call is the first argument of that call (a request helper that takes the URL on its own line). With a static vendor host and a run-time path it sends data to that host, unless the call is a link, redirect or log function.
@@ -794,7 +794,7 @@ rules:
     match:
       any:
         - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e(?!s\.)'
-        - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon|author|maintainer|creator)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
+        - '(?:^|[^\w.@$])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon|author|maintainer|creator)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '<a\s[^>]*\bhref\s*='
         - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '\.well-known|openid-configuration'
@@ -2010,7 +2010,7 @@ rules:
     languages: *source
     match:
       any:
-        - '^\s*{arg_expr}\s*,?\s*$'
+        - '^\s*{arg_expr}\s*(?:,\s*)?$'
     requires:
       near: { any: ['{request_call_head}$'], lines_before: 1, lines_after: 0, exclude_self: true }
     outcome: { role: request_argument, expr: '$1' }
@@ -2119,7 +2119,7 @@ rules:
       any:
         - '^\s*[fFrR$@]?["''`]https?:\/\/{placeholder_host}(?:[\/?:"''`]|$)'
     requires:
-      near: { any: ['(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+      near: { any: ['\((?<=(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\()\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
       not_near: { any: ['(?:^|[^\w$.])(?:window\.open|redirect\w*|link_to|\w*[lL]og\w*\.?\w*|puts|print|raise|throw|navigate|push|replace|assign|format|t|info|warn|error|debug|encodeURI|encodeURIComponent|escape|String|array|list)\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
     outcome: { role: dynamic_host_call }
     reason: The same call with the URL on the line after the opening parenthesis.
@@ -2154,7 +2154,7 @@ rules:
     languages: *source
     match:
       any:
-        - '(?:^|[^\w])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)\s*(?::[^=]+)?(?<![=!<>])=(?!=)\s*[^=].*?(?:\|\||\?\?|\bor\b)\s*{literal}'
+        - '(?:^|[^\w.@$])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)\s*(?::[^=]+)?(?<![=!<>])=(?!=)\s*[^=].*?(?:\|\||\?\?|\bor\b)\s*{literal}'
       flags: i
     outcome: { role: endpoint_binding, url: '$2', path: '$3', name: '$1' }
     reason: >-
