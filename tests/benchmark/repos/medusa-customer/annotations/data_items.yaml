@@ -129,13 +129,29 @@ annotations:
       start_line: 9
       end_line: 9
     expected:
-      status: ambiguous
-      labels: []
-    rationale: Avatar URL may expose user profile content but links have no settled taxonomy treatment
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. User.avatar_url, the picture of the user.'
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: rejected
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture. The record was rejected when no type was settled.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
   - id: medusa-user-metadata
     layer: data_items
     subject:
@@ -151,8 +167,13 @@ annotations:
     rationale: Arbitrary JSON can contain personal data but its contents are undefined
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: an open JSON column is possible.'
   - id: medusa-customer-id
     layer: data_items
     subject:
@@ -194,13 +215,18 @@ annotations:
       start_line: 9
       end_line: 9
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: Company name can represent an organization or a sole proprietor
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: the name of a company is not personal.'
   - id: medusa-customer-first-name
     layer: data_items
     subject:
@@ -351,8 +377,13 @@ annotations:
     rationale: Arbitrary customer JSON has undefined contents
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: an open JSON column is possible.'
   - id: medusa-created-by
     layer: data_items
     subject:
@@ -368,8 +399,13 @@ annotations:
     rationale: Creator reference may identify a user but its identifier semantics are unspecified
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 3 (README, 2026-12-22) applied to data items: no write site in the packet shows a person.'
   - id: medusa-invite-id
     layer: data_items
     subject:
@@ -431,8 +467,13 @@ annotations:
     rationale: Invitation token is secret-like but policy has not assigned it a canonical credential label
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the clone holds no write site and the module has no framework default to go by, so whether the value is raw or a digest is open.'
   - id: medusa-invite-expires-at
     layer: data_items
     subject:

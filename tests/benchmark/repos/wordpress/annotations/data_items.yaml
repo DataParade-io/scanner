@@ -233,15 +233,19 @@ annotations:
       start_line: 30
       end_line: 30
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: user_activation_key is a one-time account verification token; taxonomy treatment as access_token is unclear.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: user.php:3148-3153 stores a hash of the key.'
   - id: wordpress-user-url-not-address
     layer: data_items
     subject:
@@ -441,10 +445,24 @@ annotations:
     rationale: user_nicename is the URL-safe account slug for the user.
     provenance:
       proposed_by: grok-4.6-data-item-fill
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a unique URL slug of a person is an identifier that points to the person''s record, pd:UID as in convention 1.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
   - id: wordpress-comment-author
     layer: data_items
     subject:
@@ -556,14 +574,14 @@ annotations:
     rationale: comment_author_IP stores the commenter's client IP on the comment object.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: claude-opus-5.5
       review_method: agent_review
-      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
-      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:IPAddress
@@ -572,6 +590,8 @@ annotations:
         - pd:Tracking
         - pd:DeviceBased
         - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
   - id: wordpress-rest-username-schema
     layer: data_items
     subject:
@@ -712,14 +732,14 @@ annotations:
     rationale: Comment REST schema author_ip is the commenter's IP address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: claude-opus-5.5
       review_method: agent_review
-      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
-      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:IPAddress
@@ -728,6 +748,8 @@ annotations:
         - pd:Tracking
         - pd:DeviceBased
         - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
   - id: wordpress-rest-comment-author-name-schema
     layer: data_items
     subject:
@@ -772,14 +794,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
+        - pd:Password
     rationale: wp_generate_password produces the plaintext application password before hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:SecretText
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 6 (README): the value is a password of the person, and its stored hash is pd:Password as well (class-wp-application-passwords.php:105).'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
   - id: wordpress-application-password-uuid
     layer: data_items
     subject:
@@ -835,5 +873,755 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-application-password-last-ip
+    layer: data_items
+    subject:
+      key: data_item:last_ip
+      name: last_ip
+    evidence:
+      file_path: src/wp-includes/class-wp-application-passwords.php
+      start_line: 108
+      end_line: 108
+    expected:
+      status: positive
+      labels:
+        - pd:IPAddress
+    rationale: last_ip, the IP address the application password was last used from (written at :350).
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-session-ip
+    layer: data_items
+    subject:
+      key: data_item:ip
+      name: ip
+    evidence:
+      file_path: src/wp-includes/class-wp-session-tokens.php
+      start_line: 134
+      end_line: 134
+    expected:
+      status: positive
+      labels:
+        - pd:IPAddress
+    rationale: The IP address stored with the session of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-session-user-agent
+    layer: data_items
+    subject:
+      key: data_item:ua
+      name: ua
+    evidence:
+      file_path: src/wp-includes/class-wp-session-tokens.php
+      start_line: 139
+      end_line: 139
+    expected:
+      status: positive
+      labels:
+        - pd:DeviceBased
+    rationale: The user agent stored with the session of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 31 (README, 2026-12-22) applied to data items: a raw user-agent string stored with a person is pd:DeviceBased.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:DeviceBased
+      proposed_concept_leaf: pd:DeviceBased
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-session-token
+    layer: data_items
+    subject:
+      key: data_item:token
+      name: token
+    evidence:
+      file_path: src/wp-includes/class-wp-session-tokens.php
+      start_line: 145
+      end_line: 145
+    expected:
+      status: positive
+      labels:
+        - dpx:SessionToken
+    rationale: The raw session token of the user, returned for the sign-in cookie.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 (README, 2026-12-22) applied to data items: a session token of a person is dpx:SessionToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:SessionToken
+      proposed_concept_leaf: dpx:SessionToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:SessionToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-password-reset-key
+    layer: data_items
+    subject:
+      key: data_item:key
+      name: key
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 3136
+      end_line: 3136
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: The raw password reset key that the code mails to the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token is dpx:AccessToken; the stored hash (:3148) is not personal.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-description
+    layer: data_items
+    subject:
+      key: data_item:description
+      name: description
+    evidence:
+      file_path: src/wp-includes/class-wp-user.php
+      start_line: 18
+      end_line: 18
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: WP_User description, the profile text of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-description
+    layer: data_items
+    subject:
+      key: data_item:description
+      name: description
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1456
+      end_line: 1460
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: The REST user schema property description, the profile text of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-slug
+    layer: data_items
+    subject:
+      key: data_item:slug
+      name: slug
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1482
+      end_line: 1489
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: The REST user schema property slug, an alphanumeric identifier for the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a unique URL slug of a person is an identifier that points to the person''s record, pd:UID as in convention 1.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-avatar-urls
+    layer: data_items
+    subject:
+      key: data_item:avatar_urls
+      name: avatar_urls
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1544
+      end_line: 1550
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. The REST user schema property avatar_urls.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-comment-author-avatar-urls
+    layer: data_items
+    subject:
+      key: data_item:author_avatar_urls
+      name: author_avatar_urls
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
+      start_line: 1640
+      end_line: 1646
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. The REST comment schema property author_avatar_urls.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-comment-author-user-agent
+    layer: data_items
+    subject:
+      key: data_item:author_user_agent
+      name: author_user_agent
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
+      start_line: 1546
+      end_line: 1553
+    expected:
+      status: positive
+      labels:
+        - pd:DeviceBased
+    rationale: The REST comment schema property author_user_agent.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 31 (README, 2026-12-22) applied to data items: a raw user-agent string stored with a person is pd:DeviceBased.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:DeviceBased
+      proposed_concept_leaf: pd:DeviceBased
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-comment-agent
+    layer: data_items
+    subject:
+      key: data_item:comment_agent
+      name: comment_agent
+    evidence:
+      file_path: src/wp-includes/class-wp-comment.php
+      start_line: 172
+      end_line: 172
+    expected:
+      status: positive
+      labels:
+        - pd:DeviceBased
+    rationale: WP_Comment::comment_agent, the user agent of the comment author.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 31 (README, 2026-12-22) applied to data items: a raw user-agent string stored with a person is pd:DeviceBased.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:DeviceBased
+      proposed_concept_leaf: pd:DeviceBased
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-comment-content
+    layer: data_items
+    subject:
+      key: data_item:comment_content
+      name: comment_content
+    evidence:
+      file_path: src/wp-includes/class-wp-comment.php
+      start_line: 141
+      end_line: 141
+    expected:
+      status: positive
+      labels:
+        - pd:Communication
+    rationale: WP_Comment::comment_content, the text of the comment.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: the text of a known author is pd:Communication.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Communication
+      proposed_concept_leaf: pd:Communication
+      proposed_ancestry:
+        - pd:Social
+        - pd:Communication
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-comment-content
+    layer: data_items
+    subject:
+      key: data_item:content
+      name: content
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
+      start_line: 1554
+      end_line: 1561
+    expected:
+      status: positive
+      labels:
+        - pd:Communication
+    rationale: The REST comment schema property content, the text of the comment.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: the text of a known author is pd:Communication.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Communication
+      proposed_concept_leaf: pd:Communication
+      proposed_ancestry:
+        - pd:Social
+        - pd:Communication
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-name
+    layer: data_items
+    subject:
+      key: data_item:name
+      name: name
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1419
+      end_line: 1426
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: The REST user schema property name, the display name of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 3 (README): a display name is pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-first-name
+    layer: data_items
+    subject:
+      key: data_item:first_name
+      name: first_name
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1427
+      end_line: 1434
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: The REST user schema property first_name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-last-name
+    layer: data_items
+    subject:
+      key: data_item:last_name
+      name: last_name
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1435
+      end_line: 1442
+    expected:
+      status: positive
+      labels:
+        - dpx:LastName
+    rationale: The REST user schema property last_name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-rest-user-nickname
+    layer: data_items
+    subject:
+      key: data_item:nickname
+      name: nickname
+    evidence:
+      file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
+      start_line: 1474
+      end_line: 1481
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: The REST user schema property nickname.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 3 (README): a name the user is shown by is pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-location-city
+    layer: data_items
+    subject:
+      key: data_item:description
+      name: description
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 4170
+      end_line: 4170
+    expected:
+      status: positive
+      labels:
+        - pd:City
+    rationale: 'User data export: the location stored with the user (community-events-location), city.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 2 (README): a city the code holds as its own field is pd:City.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:City
+      proposed_concept_leaf: pd:City
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:City
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-location-country
+    layer: data_items
+    subject:
+      key: data_item:country
+      name: country
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 4171
+      end_line: 4171
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'Type gap: pd:Country. User data export: the location stored with the user (community-events-location), country.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a country is pd:Location until the taxonomy has pd:Country.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-location-latitude
+    layer: data_items
+    subject:
+      key: data_item:latitude
+      name: latitude
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 4172
+      end_line: 4172
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'User data export: the location stored with the user (community-events-location), latitude.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: the location of a person is pd:Location.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-location-longitude
+    layer: data_items
+    subject:
+      key: data_item:longitude
+      name: longitude
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 4173
+      end_line: 4173
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'User data export: the location stored with the user (community-events-location), longitude.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: the location of a person is pd:Location.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: wordpress-user-location-ip
+    layer: data_items
+    subject:
+      key: data_item:ip
+      name: ip
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 4174
+      end_line: 4174
+    expected:
+      status: positive
+      labels:
+        - pd:IPAddress
+    rationale: 'User data export: the location stored with the user (community-events-location), IP address.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
       candidate_confidence: high
       evidence_validation: verified

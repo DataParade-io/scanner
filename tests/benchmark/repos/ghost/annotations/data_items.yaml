@@ -306,10 +306,24 @@ annotations:
     rationale: users.slug is the unique staff profile slug.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a unique URL slug of a person is an identifier that points to the person''s record, pd:UID as in convention 1.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-staff-location
     layer: data_items
     subject:
@@ -322,14 +336,29 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:Residency
+        - pd:Location
     rationale: users.location is free-text staff location on the profile.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:Residency
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: a location the person states in the profile is pd:Location. pd:Residency is for a field that states where the person lives.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-invite-token
     layer: data_items
     subject:
@@ -346,10 +375,24 @@ annotations:
     rationale: invites.token is the unique staff-invite redemption secret.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: models/invite.js:50 stores the raw invitation token.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-invite-email
     layer: data_items
     subject:
@@ -393,14 +436,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:AccessToken
+        - dpx:SessionToken
     rationale: sessions.session_id is the unique staff session cookie identifier.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - dpx:AccessToken
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 (README, 2026-12-22) applied to data items: the value is the sid that the staff session cookie carries (models/session.js:61-77), which is the session token. Ruling 21 is about the id of a session row, which this is not.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:SessionToken
+      proposed_concept_leaf: dpx:SessionToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:SessionToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-member-geolocation
     layer: data_items
     subject:
@@ -413,14 +472,29 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:Residency
+        - pd:Location
     rationale: members.geolocation stores member location derived from IP.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:Residency
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: the column holds the location looked up from the member''s IP address (members-api.js:418), not where the member lives.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-token-value
     layer: data_items
     subject:
@@ -437,10 +511,24 @@ annotations:
     rationale: tokens.token is a stored member/auth token value.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: models/single-use-token.js:12-17 stores the raw sign-in link token.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: ghost-id-uid-640
     layer: data_items
     subject:
@@ -1726,5 +1814,957 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-profile-image
+    layer: data_items
+    subject:
+      key: data_item:profile_image
+      name: profile_image
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 281
+      end_line: 281
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. users.profile_image, the picture of the staff user.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-bio
+    layer: data_items
+    subject:
+      key: data_item:bio
+      name: bio
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 283
+      end_line: 288
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: users.bio, the profile text of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-comment-html
+    layer: data_items
+    subject:
+      key: data_item:html
+      name: html
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1776
+      end_line: 1776
+    expected:
+      status: positive
+      labels:
+        - pd:Communication
+    rationale: comments.html, the text of a comment by a member.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: the text of a known author is pd:Communication.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Communication
+      proposed_concept_leaf: pd:Communication
+      proposed_ancestry:
+        - pd:Social
+        - pd:Communication
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-donation-message
+    layer: data_items
+    subject:
+      key: data_item:donation_message
+      name: donation_message
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1517
+      end_line: 1517
+    expected:
+      status: positive
+      labels:
+        - pd:Communication
+    rationale: donation_payment_events.donation_message, the message of the donor.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: the text of a known author is pd:Communication.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Communication
+      proposed_concept_leaf: pd:Communication
+      proposed_ancestry:
+        - pd:Social
+        - pd:Communication
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-gift-personal-message
+    layer: data_items
+    subject:
+      key: data_item:personal_message
+      name: personal_message
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2464
+      end_line: 2464
+    expected:
+      status: positive
+      labels:
+        - pd:Communication
+    rationale: gifts.personal_message, the message of the buyer to the recipient.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: the text of a known author is pd:Communication.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Communication
+      proposed_concept_leaf: pd:Communication
+      proposed_ancestry:
+        - pd:Social
+        - pd:Communication
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-email-change-to
+    layer: data_items
+    subject:
+      key: data_item:to_email
+      name: to_email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 914
+      end_line: 914
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: members_email_change_events.to_email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-email-change-from
+    layer: data_items
+    subject:
+      key: data_item:from_email
+      name: from_email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 921
+      end_line: 921
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: members_email_change_events.from_email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-stripe-customer-id
+    layer: data_items
+    subject:
+      key: data_item:customer_id
+      name: customer_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1218
+      end_line: 1218
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: members_stripe_customers.customer_id, the id of the member at Stripe.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): the id of the person at an outside service is pd:UID.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-stripe-customer-name
+    layer: data_items
+    subject:
+      key: data_item:name
+      name: name
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1219
+      end_line: 1219
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: members_stripe_customers.name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-stripe-customer-email
+    layer: data_items
+    subject:
+      key: data_item:email
+      name: email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1220
+      end_line: 1220
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: members_stripe_customers.email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-donation-name
+    layer: data_items
+    subject:
+      key: data_item:name
+      name: name
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1477
+      end_line: 1477
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: donation_payment_events.name, the name of the donor.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-donation-email
+    layer: data_items
+    subject:
+      key: data_item:email
+      name: email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1478
+      end_line: 1478
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: donation_payment_events.email, the address of the donor.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-recipient-member-email
+    layer: data_items
+    subject:
+      key: data_item:member_email
+      name: member_email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1646
+      end_line: 1646
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: email_recipients.member_email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-recipient-member-name
+    layer: data_items
+    subject:
+      key: data_item:member_name
+      name: member_name
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1647
+      end_line: 1647
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: email_recipients.member_name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-suppression-email
+    layer: data_items
+    subject:
+      key: data_item:email
+      name: email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1871
+      end_line: 1871
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: suppressions.email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-spam-complaint-email
+    layer: data_items
+    subject:
+      key: data_item:email_address
+      name: email_address
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1899
+      end_line: 1899
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: email_spam_complaint_events.email_address.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-gift-buyer-email
+    layer: data_items
+    subject:
+      key: data_item:buyer_email
+      name: buyer_email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2453
+      end_line: 2453
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: gifts.buyer_email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-gift-buyer-name
+    layer: data_items
+    subject:
+      key: data_item:buyer_name
+      name: buyer_name
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2462
+      end_line: 2462
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: gifts.buyer_name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-gift-recipient-name
+    layer: data_items
+    subject:
+      key: data_item:recipient_name
+      name: recipient_name
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2463
+      end_line: 2463
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: gifts.recipient_name.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-gift-recipient-email
+    layer: data_items
+    subject:
+      key: data_item:recipient_email
+      name: recipient_email
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2532
+      end_line: 2532
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: gift_deliveries.recipient_email.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-facebook
+    layer: data_items
+    subject:
+      key: data_item:facebook
+      name: facebook
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 301
+      end_line: 301
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.facebook, the facebook account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-twitter
+    layer: data_items
+    subject:
+      key: data_item:twitter
+      name: twitter
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 302
+      end_line: 302
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.twitter, the twitter account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-threads
+    layer: data_items
+    subject:
+      key: data_item:threads
+      name: threads
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 303
+      end_line: 303
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.threads, the threads account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-bluesky
+    layer: data_items
+    subject:
+      key: data_item:bluesky
+      name: bluesky
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 304
+      end_line: 304
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.bluesky, the bluesky account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-mastodon
+    layer: data_items
+    subject:
+      key: data_item:mastodon
+      name: mastodon
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 305
+      end_line: 305
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.mastodon, the mastodon account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-tiktok
+    layer: data_items
+    subject:
+      key: data_item:tiktok
+      name: tiktok
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 306
+      end_line: 306
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.tiktok, the tiktok account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-youtube
+    layer: data_items
+    subject:
+      key: data_item:youtube
+      name: youtube
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 307
+      end_line: 307
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.youtube, the youtube account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-instagram
+    layer: data_items
+    subject:
+      key: data_item:instagram
+      name: instagram
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 308
+      end_line: 308
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.instagram, the instagram account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-staff-linkedin
+    layer: data_items
+    subject:
+      key: data_item:linkedin
+      name: linkedin
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 309
+      end_line: 309
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: users.linkedin, the linkedin account of the staff user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 7 (README): the name of a person''s account at another service is pd:Username, as a GitHub login is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       evidence_validation: verified
