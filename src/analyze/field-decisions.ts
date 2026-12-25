@@ -33,12 +33,22 @@ export interface FieldToJudge {
   references?: string;
 }
 
+/** A field that the pack leaves open without a type it can name: free text, open JSON. */
+export interface OpenFieldVerdict {
+  name: string;
+  state: "undecided";
+  ruleId: string;
+  reason: string;
+}
+
 /** The pack's answer for one field and one type. */
 export interface FieldVerdict {
   name: string;
   concept: string;
   category: "identifiers" | "profile_data" | "credentials";
   state: FieldState;
+  /** False when an undecided field is not worth a question: the table points to a thing or a status. */
+  ask?: false;
   /** The rule of the pack that decided. */
   ruleId: string;
   /** Why, in words for a customer. */
@@ -66,27 +76,39 @@ export function renderStore(store: string, fields: readonly FieldToJudge[]): str
  * matches decides (a veto, a yes, or `undecided` when only the last rule matches). A field no rule matches has none.
  */
 export function judgeStore(store: string, fields: readonly FieldToJudge[]): FieldVerdict[] {
-  if (fields.length === 0) return [];
+  return judgeWithOpen(store, fields).verdicts;
+}
+
+/** The verdicts of the pack on a store, and the fields it leaves open without a type. */
+export function judgeWithOpen(store: string, fields: readonly FieldToJudge[]): { verdicts: FieldVerdict[]; open: OpenFieldVerdict[] } {
+  if (fields.length === 0) return { verdicts: [], open: [] };
   const pack = getRuleEngine().pack("stored-field-decisions", "field_decision");
   const lines = renderStore(store, fields);
   const verdicts: FieldVerdict[] = [];
+  const open: OpenFieldVerdict[] = [];
   const seen = new Set<string>();
   for (const match of pack.matchLines({ path: store, lines })) {
     const field = fields[match.evidence.startLine - 2];
     if (!field) continue;
-    const key = `${match.evidence.startLine}\u0000${match.outcome.concept}`;
+    const concept = "concept" in match.outcome ? match.outcome.concept : "";
+    const key = `${match.evidence.startLine}\u0000${concept}`;
     if (seen.has(key)) continue;
     seen.add(key);
+    if (!("concept" in match.outcome)) {
+      open.push({ name: field.name, state: "undecided", ruleId: match.ruleId, reason: match.reason });
+      continue;
+    }
     verdicts.push({
       name: field.name,
       concept: match.outcome.concept,
       category: match.outcome.category,
       state: match.outcome.decision,
+      ...(match.outcome.ask === false ? { ask: false as const } : {}),
       ruleId: match.ruleId,
       reason: match.reason,
     });
   }
-  return verdicts;
+  return { verdicts, open };
 }
 
 /** A verdict with the places of the field it is about. */
@@ -98,11 +120,19 @@ export interface StoredFieldVerdict extends FieldVerdict {
   fromSignal?: true;
 }
 
+/** An open field with the places of its declaration. */
+export interface StoredOpenField extends OpenFieldVerdict {
+  store: string;
+  locations: StoredFieldVerdict["locations"];
+}
+
 export interface JudgedStoredFields {
   /** The stored-field rules' decisions, store by store. */
   verdicts: StoredFieldVerdict[];
   /** Matches of the signal rules on fields that no source scan reads (SQL files), once per field. */
   signalVerdicts: StoredFieldVerdict[];
+  /** Fields that may hold personal data of a type the rules cannot name. */
+  openFields: StoredOpenField[];
 }
 
 /**
@@ -158,6 +188,7 @@ export function judgeStoredFields(
   }
   const verdicts: StoredFieldVerdict[] = [];
   const signalVerdicts: StoredFieldVerdict[] = [];
+  const openFields: StoredOpenField[] = [];
   for (const store of stores.values()) {
     const judged = store.groups.map((group) => {
       const entries = [...group.entries].sort((a, b) => sourceRank(a.evidence) - sourceRank(b.evidence) || a.file.localeCompare(b.file) || a.line - b.line);
@@ -176,7 +207,12 @@ export function judgeStoredFields(
     const byName = new Map<string, (typeof judged)[number]>();
     for (const j of judged) if (!byName.has(j.field.name)) byName.set(j.field.name, j);
     const fields = [...byName.values()];
-    for (const verdict of judgeStore(store.text, fields.map((f) => f.field))) {
+    const judgement = judgeWithOpen(store.text, fields.map((f) => f.field));
+    for (const field of judgement.open) {
+      const home = byName.get(field.name);
+      if (home) openFields.push({ ...field, store: store.text, locations: home.locations });
+    }
+    for (const verdict of judgement.verdicts) {
       const home = byName.get(verdict.name);
       if (home) verdicts.push({ ...verdict, store: store.text, locations: home.locations });
     }
@@ -192,7 +228,7 @@ export function judgeStoredFields(
       }
     }
   }
-  return { verdicts, signalVerdicts };
+  return { verdicts, signalVerdicts, openFields };
 }
 
 /** Provenance fields (rule ids) of verdicts, for a result that carries them. */

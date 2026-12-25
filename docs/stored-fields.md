@@ -59,7 +59,7 @@ result, and the coverage totals say how much of the schema was read.
 | `docComment` | `true` when a comment is on the declaration line or directly above it (decorators and annotations between the two are skipped). `false` means none was found there |
 | `state` | See below |
 | `types` | The personal-data types of a `personal` field (`pd:EmailAddress`) |
-| `possibleTypes` | The types a `possible` field may hold. Empty today |
+| `possibleTypes` | The types a `possible` field may hold. Empty when it can hold any type (free text, open JSON) |
 | `reasons` | One entry for each reason of the state: the `ruleId` and a short text. Empty for `unknown` |
 | `decidedBy` | Who set the state: `scanner` today; a person or the knowledge base later |
 
@@ -72,11 +72,21 @@ The words are the ones of the evaluation of the scanner.
 | State | Set today | Meaning |
 | --- | --- | --- |
 | `personal` | yes | The detection matched a personal-data type on the field's declaration, and the field's own name is an occurrence of that type by the same name rule |
+| `possible` | yes | A rule of `patterns/stored-field-decisions.rules.yaml` says the field may hold personal data and the code does not settle it. It is a result of its own: it adds no occurrence and no data item, and is never counted as found |
+| `not_personal` | yes | A rule ruled the field out, such as a flag about email notices or the name of a product. Only a few kinds of field get it |
 | `unknown` | yes | The scanner read the field and has no result for it. This does not say the field is not personal |
-| `possible` | no | Later steps set it, with `possibleTypes` and reasons: "this may be personal, ask". It is a result of its own and is never counted as found |
-| `not_personal` | no | Later steps set it, with its reasons |
 
-A state never claims more than was checked. Fields of `.sql` files are never `personal`: the detection does not read `.sql` files.
+A match of the detection wins over the other states, and `possible` wins over `not_personal`. A state never claims more than was checked.
+
+A field is `possible` when it is:
+
+- free text, by its name (`notes`, `description`, `reason`), except in tables whose text is published or describes a kind of thing (products, translations, roles);
+- open JSON, except a column named for settings, a list or a schema;
+- the page a visitor came from or saw, or a search term;
+- the value of a key that is itself data (a settings or custom-property table);
+- a name that can be personal and whose table does not say, such as an `ip` or a text `created_by`.
+
+A name that fits a type but whose table points to a thing or a status (`payments.state`, the country of a tax rate) stays `unknown`.
 
 ## Coverage
 
@@ -85,8 +95,8 @@ A state never claims more than was checked. Fields of `.sql` files are never `pe
   "stores": 12,
   "fields": 118,
   "personal": 9,
-  "unknown": 109,
-  "possible": 0,
+  "unknown": 97,
+  "possible": 12,
   "notPersonal": 0,
   "storesWithNoPersonalField": 7,
   "read": [
@@ -148,5 +158,5 @@ Files in a language the scanner does not ingest (Elixir Ecto schemas, for one) a
 
 A field that is read from a comment (an annotate block, a PHPDoc `@property` line) may be out of date: the comment can lag behind the schema. A Django app is read by replaying its migrations in order, so a removed or renamed field and a deleted model are not listed as created; when the order cannot be told the app is a `partly_read_schema_source`. A class name that stands for two classes of different namespaces is read only when the context's namespaces tell which one.
 
-The list is a mechanism, not a detector. It adds no detection heuristic; a field is `personal` only through what the detection already
-finds.
+The list is a mechanism, not a detector. It adds no detection heuristic; a field is `personal` only through what the detection
+finds, and `possible` or `not_personal` only through a rule.
