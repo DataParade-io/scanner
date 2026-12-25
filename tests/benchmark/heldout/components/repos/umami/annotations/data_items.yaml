@@ -715,3 +715,774 @@ annotations:
     - pd:UID
     candidate_confidence: high
     evidence_validation: verified
+- id: umami-user-logo-url
+  layer: data_items
+  subject:
+    key: data_item:logoUrl
+    name: logoUrl
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 17
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - pd:Identifying
+  rationale: 'Type gap: pd:Picture. User.logoUrl, the profile image URL of the user.'
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data
+      items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Identifying
+    proposed_concept_leaf: pd:Identifying
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-session-country
+  layer: data_items
+  subject:
+    key: data_item:country
+    name: country
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 63
+    end_line: 63
+  expected:
+    status: positive
+    labels:
+    - pd:Location
+  rationale: 'Type gap: pd:Country. Session.country of a website visitor (src/app/api/send/route.ts:91).'
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data
+      items: a country is pd:Location until the taxonomy has pd:Country.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Location
+    proposed_concept_leaf: pd:Location
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-session-id
+  layer: data_items
+  subject:
+    key: data_item:id
+    name: id
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 56
+    end_line: 56
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: Session.id, the key of one website visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: the analytics session id follows one visitor; it is a hash of the site,
+      IP address, user agent and distinct id (src/lib/collection-session.ts:111).
+      It is not the id of a sign-in session.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-two-factor-secret
+  layer: data_items
+  subject:
+    key: data_item:secret
+    name: secret
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 486
+    end_line: 486
+  expected:
+    status: positive
+    labels:
+    - pd:SecretText
+  rationale: TwoFactorAuth.secret, the encrypted TOTP secret of the user (src/lib/two-factor/crypto.ts).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data
+      items: a TOTP secret is pd:SecretText.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:SecretText
+    proposed_concept_leaf: pd:SecretText
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:SecretText
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-two-factor-otp
+  layer: data_items
+  subject:
+    key: data_item:otp
+    name: otp
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 510
+    end_line: 510
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: TwoFactorOtpUsed.otp, the one-time code the user typed, stored in plain
+    (src/lib/two-factor/replay-prevention.ts:13).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data
+      items: a one-time code stored in plain is dpx:AccessToken.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-89
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 89
+    end_line: 89
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: SessionLink.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-136
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 136
+    end_line: 136
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: WebsiteEvent.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-211
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 211
+    end_line: 211
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: SessionData.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-323
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 323
+    end_line: 323
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: Revenue.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-418
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 418
+    end_line: 418
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: SessionReplay.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-459
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 459
+    end_line: 459
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: HeatmapEvent.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-sessionid-uid-555
+  layer: data_items
+  subject:
+    key: data_item:sessionId
+    name: sessionId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 555
+    end_line: 555
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: ErrorEvent.sessionId, a reference to the visitor key Session.id.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a reference to the id that follows one visitor.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-visitid-uid-137
+  layer: data_items
+  subject:
+    key: data_item:visitId
+    name: visitId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 137
+    end_line: 137
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: WebsiteEvent.visitId, the id of one visit of one visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a visit id follows one visitor (src/lib/collection-session.ts:113).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-visitid-uid-419
+  layer: data_items
+  subject:
+    key: data_item:visitId
+    name: visitId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 419
+    end_line: 419
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: SessionReplay.visitId, the id of one visit of one visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a visit id follows one visitor (src/lib/collection-session.ts:113).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-visitid-uid-443
+  layer: data_items
+  subject:
+    key: data_item:visitId
+    name: visitId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 443
+    end_line: 443
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: SessionReplaySaved.visitId, the id of one visit of one visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a visit id follows one visitor (src/lib/collection-session.ts:113).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-visitid-uid-460
+  layer: data_items
+  subject:
+    key: data_item:visitId
+    name: visitId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 460
+    end_line: 460
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: HeatmapEvent.visitId, the id of one visit of one visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a visit id follows one visitor (src/lib/collection-session.ts:113).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-visitid-uid-556
+  layer: data_items
+  subject:
+    key: data_item:visitId
+    name: visitId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 556
+    end_line: 556
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: ErrorEvent.visitId, the id of one visit of one visitor.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data
+      items: a visit id follows one visitor (src/lib/collection-session.ts:113).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-gclid
+  layer: data_items
+  subject:
+    key: data_item:gclid
+    name: gclid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 150
+    end_line: 150
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.gclid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-fbclid
+  layer: data_items
+  subject:
+    key: data_item:fbclid
+    name: fbclid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 151
+    end_line: 151
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.fbclid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-msclkid
+  layer: data_items
+  subject:
+    key: data_item:msclkid
+    name: msclkid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 152
+    end_line: 152
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.msclkid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-ttclid
+  layer: data_items
+  subject:
+    key: data_item:ttclid
+    name: ttclid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 153
+    end_line: 153
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.ttclid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-lifatid
+  layer: data_items
+  subject:
+    key: data_item:lifatid
+    name: lifatid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 154
+    end_line: 154
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.lifatid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-event-twclid
+  layer: data_items
+  subject:
+    key: data_item:twclid
+    name: twclid
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 155
+    end_line: 155
+  expected:
+    status: positive
+    labels:
+    - pd:Tracking
+  rationale: WebsiteEvent.twclid, an advertising click id from the page URL (src/app/api/send/route.ts:164-171).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 22 (README, 2026-12-22) applied to data
+      items: an advertising click id is pd:Tracking.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Tracking
+    proposed_concept_leaf: pd:Tracking
+    proposed_ancestry:
+    - pd:Tracking
+    candidate_confidence: high
+    evidence_validation: verified

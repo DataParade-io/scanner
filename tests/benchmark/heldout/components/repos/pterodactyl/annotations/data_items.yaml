@@ -200,14 +200,28 @@ annotations:
     status: positive
     labels:
     - pd:SecretText
-  rationale: totp_secret, the two-factor seed; outside the closed concept map.
+  rationale: totp_secret, the two-factor seed.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: agent_review
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data
+      items: a TOTP secret is pd:SecretText.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:SecretText
+    proposed_concept_leaf: pd:SecretText
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:SecretText
+    candidate_confidence: high
+    evidence_validation: verified
 - id: pterodactyl-servers-owner-id
   layer: data_items
   subject:
@@ -231,6 +245,146 @@ annotations:
     review_method: agent_review
     adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
     adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. User.php:139 hasMany(Server::class, 'owner_id'); the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pterodactyl-user-remember-token
+  layer: data_items
+  subject:
+    key: data_item:remember_token
+    name: remember_token
+  evidence:
+    file_path: app/Models/User.php
+    start_line: 46
+    end_line: 46
+  expected:
+    status: positive
+    labels:
+    - dpx:SessionToken
+  rationale: remember_token, the remember-me token of the user (the Hidden attribute
+    names the column).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 (README, 2026-12-22) applied to data
+      items: a session token of a person is dpx:SessionToken.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:SessionToken
+    proposed_concept_leaf: dpx:SessionToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:SessionToken
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pterodactyl-user-avatar
+  layer: data_items
+  subject:
+    key: data_item:avatar
+    name: avatar
+  evidence:
+    file_path: app/Models/User.php
+    start_line: 77
+    end_line: 77
+  expected:
+    status: positive
+    labels:
+    - pd:Identifying
+  rationale: 'Type gap: pd:Picture. avatar names the uploaded picture of the user
+    (avatarUrl, 246-251).'
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data
+      items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Identifying
+    proposed_concept_leaf: pd:Identifying
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pterodactyl-user-uuid
+  layer: data_items
+  subject:
+    key: data_item:uuid
+    name: uuid
+  evidence:
+    file_path: app/Models/User.php
+    start_line: 101
+    end_line: 101
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: uuid, the generated identifier of the user (comment at 95, route key
+    at 47).
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Data-item convention 1: the key of a person''s record.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pterodactyl-subusers-user-id
+  layer: data_items
+  subject:
+    key: data_item:user_id
+    name: user_id
+  evidence:
+    file_path: app/Models/User.php
+    start_line: 190
+    end_line: 190
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: The query reads subusers.user_id, the key of the user who has access
+    to a server.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Label pass 3 rule: one record at the first use of a person''s
+      key whose table is not declared in scope. A record of this column was removed
+      on 2026-12-15 because it came from a scanner report; it is labelled again here
+      from the code.'
   candidate:
     kind: data_item
     proposed_identity_key: data_item:pd:UID
