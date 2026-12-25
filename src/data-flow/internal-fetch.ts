@@ -28,7 +28,8 @@ function componentDeclaredPathsMatch(
     const compPath = normalizeKey(pathStr);
     if (
       compPath &&
-      (compPath === normalizedPath || normalizedPath.startsWith(compPath))
+      // A route at "/" does not serve the paths below it.
+      (compPath === normalizedPath || (compPath !== "/" && normalizedPath.startsWith(compPath)))
     ) {
       return true;
     }
@@ -43,6 +44,8 @@ function findTargetApiComponentByPath(
     preferredSectionId?: string;
     excludeComponentId?: string;
     excludeMainApplicationTargets?: boolean;
+    /** The call names a host in an expression, so only a path that a component declares shows that it stays inside. */
+    requireDeclaredPath?: boolean;
   },
 ): DetectedComponent | undefined {
   const normalizedPath = normalizeKey(pathStr);
@@ -75,6 +78,10 @@ function findTargetApiComponentByPath(
       return c;
     }
   }
+
+  // `${getVendorHost()}/v0/events` can be any host. The first API of the section is a guess, and
+  // the wrong one for a vendor (DATAP-1086).
+  if (opts?.requireDeclaredPath) return undefined;
 
   // Fallback: we couldn't match by path/name. Pick the main API asset within
   // the preferred section (if any), so internal calls do not create
@@ -247,6 +254,7 @@ export function detectInternalFetchCalls(
       if (!fullPath) continue;
 
       const target = findTargetApiComponentByPath(fullPath, components, {
+        requireDeclaredPath: true,
         preferredSectionId: fileSectionId,
         excludeComponentId: sourceForFileApi.id,
         excludeMainApplicationTargets:

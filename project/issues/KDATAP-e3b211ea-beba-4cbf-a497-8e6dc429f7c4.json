@@ -1,0 +1,20 @@
+{
+  "id": "KDATAP-e3b211ea-beba-4cbf-a497-8e6dc429f7c4",
+  "title": "Two flows with the wrong source: function name handed on, and a call to an unknown host",
+  "description": "DATAP-1086. Two causes.\n\n1. A function that reads another function's name from its environment gets an invoke edge, even when it only hands the name on. The template's own permissions say who may invoke whom.\n2. A fetch to a base URL expression whose path matches no route is sent to the first API of the section.\n\nDone when: neither flow is reported; the function that really invokes gets the edge; each case has a regression test; the data-flow scores on the development set do not decrease.",
+  "type": "bug",
+  "status": "open",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-25T16:07:30.369385Z",
+  "updated_at": "2026-12-25T16:07:30.369599Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

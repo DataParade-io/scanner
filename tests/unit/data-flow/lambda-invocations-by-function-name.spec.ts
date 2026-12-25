@@ -6,7 +6,7 @@ import { createDefaultScanConfiguration } from "../../../src/core/pipeline/orche
 import { runDeterministicScan } from "../../../src/core/pipeline/deterministic-scan";
 import type { DetectedComponent } from "../../../src/core/types/component";
 import type { DetectedDataFlow } from "../../../src/core/types/data-flow";
-import { LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON } from "../../../src/data-flow/lambda-invocations-by-function-name";
+import { LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON, LAMBDA_INVOCATION_BY_PERMISSION_REASON } from "../../../src/data-flow/lambda-invocations-by-function-name";
 
 interface ScannedGraph {
   components: DetectedComponent[];
@@ -32,7 +32,7 @@ async function scanTemporaryRepository(filesByRelativePath: Record<string, strin
 function lambdaInvocationEdges(graph: ScannedGraph): string[] {
   const componentsById = new Map(graph.components.map((component) => [component.id, component]));
   return graph.dataFlows
-    .filter((flow) => flow.targetScopeReason === LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON)
+    .filter((flow) => flow.targetScopeReason === LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON || flow.targetScopeReason === LAMBDA_INVOCATION_BY_PERMISSION_REASON)
     .map((flow) => `${componentsById.get(flow.sourceComponentId)?.name} -> ${componentsById.get(flow.targetComponentId)?.name}`)
     .sort();
 }
@@ -149,5 +149,119 @@ describe("Lambda functions invoked by the name a SAM template passes in (DATAP-9
     );
     const graph = await scanTemporaryRepository(withoutInvokeCalls);
     expect(lambdaInvocationEdges(graph)).toEqual([]);
+  });
+});
+
+/** The API gives the archiver the name of the function to call when the archive is ready. */
+function monorepoWhereAFunctionNameIsHandedOn(apiPolicies: string) {
+  return {
+    "package.json": JSON.stringify({ name: "monorepo", private: true, workspaces: ["backend", "backend/lambdas/*", "frontend"] }),
+    "frontend/package.json": JSON.stringify({ name: "frontend", dependencies: { next: "14.0.0", react: "18.2.0" } }),
+    "frontend/app/page.tsx": `export default function Home() { return <main>Hello</main>; }
+`,
+    "backend/package.json": JSON.stringify({ name: "backend", dependencies: { express: "4.18.0", "@aws-sdk/client-lambda": "3.500.0" } }),
+    "backend/template.yaml": `AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      Dockerfile: backend/Dockerfile
+      DockerContext: ..
+    Properties:
+      PackageType: Image
+      Environment:
+        Variables:
+          ARCHIVER_FUNCTION_NAME: !Ref ArchiverFunction
+          NOTIFIER_FUNCTION_NAME: !Ref NotifierFunction
+${apiPolicies}
+  ArchiverFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      Dockerfile: backend/Dockerfile.archiver
+      DockerContext: ..
+    Properties:
+      PackageType: Image
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !GetAtt NotifierFunction.Arn
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/notifier
+      Handler: index.handler
+`,
+    "backend/Dockerfile": `FROM public.ecr.aws/lambda/nodejs:24
+COPY backend ./
+CMD ["entry.handler"]
+`,
+    "backend/entry.js": `exports.handler = async () => ({ statusCode: 200 });
+`,
+    "backend/Dockerfile.archiver": `FROM public.ecr.aws/lambda/nodejs:24
+COPY backend/lambdas/archiver/package.json ./
+RUN npm ci
+COPY backend/lambdas/archiver/index.js ./
+CMD ["index.handler"]
+`,
+    "backend/src/server.ts": `import express from "express";
+const app = express();
+app.get("/health", (_request, response) => response.json({ ok: true }));
+app.listen(3000);
+`,
+    "backend/src/archive.ts": `import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
+const lambdaClient = new LambdaClient({});
+export async function startArchive(jobId: string) {
+  const archiverName = process.env.ARCHIVER_FUNCTION_NAME;
+  const notifierName = process.env.NOTIFIER_FUNCTION_NAME;
+  const payload = { jobId, notifierFunctionName: notifierName };
+  await lambdaClient.send(new InvokeCommand({ FunctionName: archiverName, Payload: Buffer.from(JSON.stringify(payload)) }));
+}
+`,
+    "backend/lambdas/archiver/package.json": JSON.stringify({ name: "archiver", dependencies: { "@aws-sdk/client-lambda": "3.500.0" } }),
+    "backend/lambdas/archiver/index.js": `const { LambdaClient, InvokeCommand } = require("@aws-sdk/client-lambda");
+const client = new LambdaClient({});
+exports.handler = async (event) => {
+  await client.send(new InvokeCommand({ FunctionName: event.notifierFunctionName, Payload: JSON.stringify({ jobId: event.jobId }) }));
+};
+`,
+    "backend/lambdas/notifier/package.json": JSON.stringify({ name: "notifier" }),
+    "backend/lambdas/notifier/index.js": `exports.handler = async () => ({ notified: true });
+`,
+  };
+}
+
+const POLICIES_THAT_ALLOW_ONLY_THE_ARCHIVER = `      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !GetAtt ArchiverFunction.Arn`;
+
+describe("A function name that the code hands on (DATAP-1086)", () => {
+  const archiverInvokesNotifier = "ArchiverFunction (aws_lambda_function) -> NotifierFunction (aws_lambda_function)";
+  const apiInvokesArchiver = "backend -> ArchiverFunction (aws_lambda_function)";
+  const apiInvokesNotifier = "backend -> NotifierFunction (aws_lambda_function)";
+
+  it("draws the edge from the function that invokes, not from the code that read the name", async () => {
+    const graph = await scanTemporaryRepository(monorepoWhereAFunctionNameIsHandedOn(POLICIES_THAT_ALLOW_ONLY_THE_ARCHIVER));
+    expect(lambdaInvocationEdges(graph)).toEqual([archiverInvokesNotifier, apiInvokesArchiver]);
+    const handedOn = graph.dataFlows.find((flow) => flow.targetScopeReason === LAMBDA_INVOCATION_BY_PERMISSION_REASON);
+    expect(handedOn?.sourceLocations).toEqual([expect.objectContaining({ filePath: "backend/lambdas/archiver/index.js", startLine: 4 })]);
+    expect(handedOn?.producedByRules).toEqual(["cloudformation-signals/lambda-invoke-site"]);
+  });
+
+  it.each([
+    ["the policies are a role from elsewhere", "      Role: !Ref SharedRoleArn"],
+    ["the policy allows every function", `      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: '*'`],
+    ["the template lists no permission to invoke", "      Policies:\n        - AWSLambdaBasicExecutionRole"],
+  ])("keeps the edge from the code that reads the name when %s", async (_case, policies) => {
+    const graph = await scanTemporaryRepository(monorepoWhereAFunctionNameIsHandedOn(policies));
+    expect(lambdaInvocationEdges(graph)).toEqual([archiverInvokesNotifier, apiInvokesArchiver, apiInvokesNotifier]);
   });
 });

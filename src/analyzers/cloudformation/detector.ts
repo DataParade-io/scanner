@@ -9,6 +9,8 @@ import { ruleIdField } from "../../rules/provenance";
 import { traceRules } from "../../rules/trace";
 import { loadTerraformPatternConfig, lookupTerraformResourceHints } from "../terraform/terraform-detection-config";
 import { isTerraformOmittedFromServiceGraphResourceType } from "../terraform/terraform-utility-resource";
+import { imageBuildOfServerlessFunction } from "./image-code-folder";
+import { logicalIdsAFunctionMayInvoke } from "./invoke-permissions";
 
 /**
  * CloudFormation and SAM templates as a source (DATAP-967).
@@ -160,6 +162,12 @@ function isFunctionReferencingAnotherFunction(referrerTerraformType: string, ref
   return referrerTerraformType === LAMBDA_FUNCTION_TERRAFORM_TYPE && referencedTerraformType === LAMBDA_FUNCTION_TERRAFORM_TYPE;
 }
 
+/** SAM makes the role `<LogicalId>Role`. A policy elsewhere in the template that names that role can add permissions. */
+function isRoleOfFunctionExtendedElsewhere(logicalId: string, resourceDefinitions: Record<string, unknown>): boolean {
+  const roleLogicalId = new Set([`${logicalId}Role`]);
+  return Object.values(resourceDefinitions).some((definition) => logicalIdsReferencedBy(definition, roleLogicalId).size > 0);
+}
+
 export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
   const { value: isTemplate, ruleIds: templateRuleIds } = traceRules(() => looksLikeCloudFormationTemplate(file));
   if (!isTemplate) return [];
@@ -170,7 +178,7 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
   if (!resources) return [];
 
   const template = (document.toJS({ maxAliasCount: -1 }) ?? {}) as {
-    Resources?: Record<string, { Type?: unknown; Properties?: Record<string, unknown> }>;
+    Resources?: Record<string, { Type?: unknown; Properties?: Record<string, unknown>; Metadata?: Record<string, unknown> }>;
     Globals?: { Function?: Record<string, unknown> };
   };
   const resourceDefinitions = template.Resources ?? {};
@@ -223,6 +231,12 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
     const environmentReferences = isServerlessFunction
       ? environmentVariableResourceReferences(properties, globalFunctionProperties, knownLogicalIds, terraformAddressOfLogicalId)
       : {};
+    const imageBuild = isServerlessFunction && codeFolder === undefined ? imageBuildOfServerlessFunction(file.path, properties, definition?.Metadata) : undefined;
+    const invocableFunctions = isServerlessFunction && !isRoleOfFunctionExtendedElsewhere(logicalId, resourceDefinitions)
+      ? logicalIdsAFunctionMayInvoke(properties, (value) => logicalIdsReferencedBy(value, knownLogicalIds))
+          ?.map(terraformAddressOfLogicalId)
+          .filter((address): address is string => address !== undefined)
+      : undefined;
 
     findings.push({
       pattern: "terraform_resource",
@@ -245,6 +259,8 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
         ...(codeFolder !== undefined ? { code_folder: codeFolder } : {}),
         ...(logicalIdsOfFunctionsInvokedByNameFromEnvironment.has(logicalId) ? { invoked_by_name_from_environment: true } : {}),
         ...(Object.keys(environmentReferences).length > 0 ? { environment_variable_resources: environmentReferences } : {}),
+        ...(imageBuild ? { image_build: imageBuild } : {}),
+        ...(invocableFunctions ? { invocable_functions: invocableFunctions } : {}),
       },
     });
   }
