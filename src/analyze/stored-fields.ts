@@ -1,7 +1,7 @@
 import path from "path";
 import type { FileInfo } from "../core/types/file";
 import type { DetectedComponent } from "../core/types/component";
-import type { NotUnderstood, StoredField, StoredFieldCoverage, StoredFieldRead, StoredFieldReason } from "../core/types/stored-field";
+import type { NotUnderstood, StoredField, StoredFieldCoverage, StoredFieldRead, StoredFieldReason, StoredFieldState } from "../core/types/stored-field";
 import type { SchemaFile } from "../ingest/schema-files";
 import { ruleIdField } from "../rules/provenance";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
@@ -37,8 +37,9 @@ import { ruleCoversName } from "./name-coverage";
  * state, and the coverage totals. It adds no detection. A field is `personal` only when today's
  * detection matched a personal-data type on the field's declaration (its name line and the lines it continues on) and the field's own name is
  * an occurrence of that type by the detection's own name rule. Every other field is `unknown`,
- * which says the scanner has no result for it. The states `possible` and `not_personal` exist in the
- * shape and are never set here.
+ * which says the scanner has no result for it, unless the stored-field rules left the field open
+ * (`possible`, with the types it may hold and the reason) or ruled it out (`not_personal`, with the reason).
+ * A match of the detection wins over both. A possible field is never counted as found.
  */
 
 /** Sources that declare a stored field. Record types, copy writes and configured keys are not fields. */
@@ -54,6 +55,20 @@ export interface StoredFieldInput {
   components: readonly Pick<DetectedComponent, "id" | "name" | "type" | "subType">[];
   /** The all-types read of the stored columns, when the scan already made it. */
   catalog?: StoredCatalog;
+  /** What the stored-field rules said of the fields they left open or ruled out. */
+  decisions?: readonly FieldDecisionInput[];
+}
+
+/** One decision on a field, by the place of its main declaration. */
+export interface FieldDecisionInput {
+  state: "undecided" | "not_personal";
+  name: string;
+  /** The type the decision is about; absent when the field may hold any type. */
+  concept?: string;
+  file: string;
+  line: number;
+  ruleId: string;
+  reason: string;
 }
 
 export interface StoredFieldResult {
@@ -312,6 +327,14 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     return matcher(token);
   };
 
+  const decisionKey = (d: { file: string; line: number; name: string }): string => `${d.file}\u0000${d.line}\u0000${d.name}`;
+  const decisionsOf = new Map<string, FieldDecisionInput[]>();
+  for (const decision of input.decisions ?? []) {
+    const list = decisionsOf.get(decisionKey(decision)) ?? [];
+    list.push(decision);
+    decisionsOf.set(decisionKey(decision), list);
+  }
+
   const used = fieldCandidates(candidates);
   const { linesOf, blockOf } = declarationReader(input.files, input.schemaFiles, used);
   const grouped = groupFields(used);
@@ -371,7 +394,13 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     const classified = [...classification.values()].sort((a, b) => a.type.localeCompare(b.type));
     const store = storeText.get(group.identity)?.text ?? main.table ?? main.model ?? "?";
     const model = main.model !== undefined && main.model !== store ? main.model : undefined;
-    const reasons: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: c.reason ?? `The name of the field is an occurrence of ${c.type}.` }));
+    // Without a match, a field the rules left open is `possible`, and one they only ruled out is `not_personal`.
+    const decisions = classified.length > 0 ? [] : (decisionsOf.get(decisionKey({ file: main.file, line: main.line, name: main.column })) ?? []);
+    const open = decisions.filter((d) => d.state === "undecided");
+    const shown = open.length > 0 ? open : decisions;
+    const state: StoredFieldState = classified.length > 0 ? "personal" : open.length > 0 ? "possible" : decisions.length > 0 ? "not_personal" : "unknown";
+    const found: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: c.reason ?? `The name of the field is an occurrence of ${c.type}.` }));
+    const reasons = [...found, ...shown.map((d) => ({ ruleId: d.ruleId, text: d.reason }))];
     return {
       id: `stored_field:${store}.${main.column}@${main.file}`,
       store,
@@ -387,12 +416,12 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
       ...(references !== undefined ? { references } : {}),
       ...(validators.length > 0 ? { validators } : {}),
       docComment: lines && block ? hasDocComment(lines, block, main.line) : false,
-      state: classified.length > 0 ? ("personal" as const) : ("unknown" as const),
+      state,
       types: classified.map((c) => c.type),
-      possibleTypes: [],
+      possibleTypes: [...new Set(open.flatMap((d) => (d.concept ? [d.concept] : [])))].sort(),
       reasons,
       decidedBy: "scanner",
-      ...ruleIdField(classified.map((c) => c.ruleId).filter((id): id is string => id !== undefined)),
+      ...ruleIdField([...classified, ...shown].map((c) => c.ruleId).filter((id): id is string => id !== undefined)),
     };
   });
 

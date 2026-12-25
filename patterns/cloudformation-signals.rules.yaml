@@ -5,7 +5,8 @@ version: 1
 description: >-
   What the scanner reads out of CloudFormation and SAM templates and the code beside them
   (DATAP-967): whether a YAML or JSON file is a template, whether code calls the AWS SDK Lambda
-  invoke, whether a file is a test or fixture, and which environment variable a line reads.
+  invoke, whether a file is a test or fixture, and which environment variable a line reads. Also
+  which policies let a function invoke another, and what a Lambda image is built from (DATAP-1086).
   The type table is patterns/cloudformation.patterns.yaml (data).
 rules:
   - id: cloudformation-signals/template-version-key
@@ -141,3 +142,86 @@ rules:
           outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
       negative:
         - code: "fn = settings.get('AUTH_HELPER_FUNCTION_NAME')"
+
+  - id: cloudformation-signals/lambda-invoke-action
+    languages: [any]
+    match:
+      any: ['^(?:\*|lambda:(?:\*|Invoke\*|InvokeFunction|InvokeAsync))$']
+      flags: i
+    outcome: { signal: lambda_invoke_action }
+    reason: An IAM action of lambda:InvokeFunction, or a wildcard that covers it, lets the holder invoke a function.
+    fixtures:
+      positive:
+        - code: 'lambda:InvokeFunction'
+          outcome: { signal: lambda_invoke_action }
+        - code: 'lambda:*'
+          outcome: { signal: lambda_invoke_action }
+      negative:
+        - code: 'lambda:GetFunction'
+        - code: 's3:PutObject'
+
+  - id: cloudformation-signals/policy-of-unknown-invoke-scope
+    languages: [any]
+    match:
+      any: ['(?:^|/)(?:AWSLambda_FullAccess|AWSLambdaFullAccess|AWSLambdaRole|AdministratorAccess|PowerUserAccess)$|^arn:[^:]*:iam::\d+:policy/|\$\{']
+    outcome: { signal: policy_of_unknown_invoke_scope }
+    reason: These AWS managed policies allow every function to be invoked, and a policy of the account itself can allow anything. The template then does not list what the function may invoke.
+    fixtures:
+      positive:
+        - code: 'AWSLambda_FullAccess'
+          outcome: { signal: policy_of_unknown_invoke_scope }
+        - code: 'arn:aws:iam::123456789012:policy/team-invoke'
+          outcome: { signal: policy_of_unknown_invoke_scope }
+      negative:
+        - code: 'AWSLambdaBasicExecutionRole'
+        - code: 'arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess'
+
+  - id: cloudformation-signals/dockerfile-copy
+    languages: [any]
+    match:
+      any: ['^[ \t]*(?:COPY|ADD)[ \t]+(?!--from)(?:--(?!from)\S+[ \t]+)*([^\s\[-][^\r\n]*)']
+      scope: span
+      flags: im
+    outcome: { signal: image_copy_sources, value: '$1' }
+    reason: A COPY or ADD instruction of a Dockerfile lists the paths that go into the image, then the destination. A copy from another build stage does not name a path of the repository.
+    fixtures:
+      positive:
+        - code: 'COPY lambdas/archiver/index.js ./'
+          outcome: { signal: image_copy_sources, value: 'lambdas/archiver/index.js ./' }
+        - code: 'COPY --chown=app:app src ./src'
+          outcome: { signal: image_copy_sources, value: 'src ./src' }
+      negative:
+        - code: 'COPY --from=build /app/dist ./dist'
+        - code: 'RUN npm ci'
+
+  - id: cloudformation-signals/dockerfile-command
+    languages: [any]
+    match:
+      any: ['^[ \t]*CMD[ \t]+\[\s*"([^"\r\n]+)"\s*\]']
+      scope: span
+      flags: im
+    outcome: { signal: image_command, value: '$1' }
+    reason: The CMD of a Lambda image names the handler, as module.function.
+    fixtures:
+      positive:
+        - code: 'CMD ["index.handler"]'
+          outcome: { signal: image_command, value: 'index.handler' }
+      negative:
+        - code: 'CMD ["node", "server.js"]'
+        - code: 'ENTRYPOINT ["/lambda-entrypoint.sh"]'
+
+  - id: cloudformation-signals/lambda-invoke-site
+    languages: [any]
+    match:
+      any: ['\bnew\s+InvokeCommand\s*\(|\.invoke\(\s*(?:\{\s*)?FunctionName\b']
+      scope: span
+    outcome: { signal: lambda_invoke_site }
+    reason: The place where code builds a Lambda invocation. An import of InvokeCommand is not one.
+    fixtures:
+      positive:
+        - code: 'await client.send(new InvokeCommand({ FunctionName: name }))'
+          outcome: { signal: lambda_invoke_site }
+        - code: 'client.invoke(FunctionName=name, Payload=body)'
+          outcome: { signal: lambda_invoke_site }
+      negative:
+        - code: "const { LambdaClient, InvokeCommand } = require('@aws-sdk/client-lambda');"

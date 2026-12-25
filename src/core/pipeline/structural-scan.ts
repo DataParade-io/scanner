@@ -19,6 +19,7 @@ import {
 } from "../../ingest/file-system";
 import type { PathEligibilityOutcome } from "../../ingest/eligibility";
 import { runAnalyzers } from "../../analyzers/registry";
+import { addCodeFoldersOfImageFunctions } from "../../analyzers/cloudformation/image-code-folder";
 import { setAngularUiScanRoot } from "../../patterns/detectors/typescript";
 import { buildTerraformModuleCallManifest } from "../../analyzers/terraform/terraform-module-manifest";
 import {
@@ -284,6 +285,7 @@ export async function runStructuralScanPhase(
   } finally {
     setAngularUiScanRoot(undefined);
   }
+  addCodeFoldersOfImageFunctions(findings, files, scanRootDir);
 
   const staticTfFiles = files.filter((f) => f.language === "terraform").length;
   const jsonInputParts: string[] = [];

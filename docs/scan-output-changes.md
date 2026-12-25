@@ -19,6 +19,16 @@ results.
   when no name does.
 - A flow into a payment provider can carry `pd:Purchase` and `pd:Transaction` for the subscription, items, amount or payment that the code sends.
 
+## Stored fields: `possible` and `not_personal` are set
+
+`storedFields` now uses all four states. Until now a field the code could not settle was `unknown`, like a field with no sign at all.
+
+- `possible`: the field may hold personal data and the code does not say (free text, open JSON, a referrer, the value of a settings table, a
+  text `created_by`). `reasons` says why; `possibleTypes` names the types when the rule can, and is empty when any type is possible.
+- `not_personal`: a rule ruled the field out (a flag about email notices, the name of a product).
+- `storedFieldCoverage.possible` and `.notPersonal` count them, `unknown` falls by the same number, and the command-line summary prints the
+  possible ones. **A possible field is never counted as found:** occurrences, data items, components and data flows do not change.
+
 ## Stored fields: the key of a person, and names with a word before the type in SQL files
 
 More stored fields are `personal`, and their occurrences and data items follow. No type is new and no field stops being personal.

@@ -299,6 +299,7 @@ export async function scanStoredFields(
     files: inventory.files,
     schemaFiles: await readSchemaFiles(cloneRoot),
     hits: inventory.hits,
+    decisions: inventory.fieldDecisions,
     components: [],
   });
   return {
@@ -676,6 +677,13 @@ export function renderStoredFieldReportMarkdown(
         `Of ${l.personal.listed} listed personal fields that are scored: ${l.personal.foundAndClassified} found and classified; ${l.personal.foundNotClassified} found, not classified; ${l.personal.classifiedNotFound} classified, not found by the scorer (another type, or a hit elsewhere on the lines). ` +
         "The list measures what the scanner read, not what it found.",
     );
+    out.push("");
+    out.push("The state the list gives each labelled field (rows: the label; a possible field is never counted as found):");
+    out.push("");
+    const listStates = ["personal", "possible", "not_personal", "unknown"];
+    out.push(`| Label | ${listStates.join(" | ")} |`);
+    out.push(`| --- |${" ---: |".repeat(listStates.length)}`);
+    for (const label of ["personal", "possible", "not_personal"]) out.push(`| ${label} | ${listStates.map((state) => l.states[label]?.[state] ?? 0).join(" | ")} |`);
     const missing = report.packets.flatMap((p) => (p.listing?.missing ?? []).map((m) => `${p.repoKey}:${m.census}:${m.line} ${m.name} (${m.state})`));
     out.push("");
     out.push("| Packet | Labelled | Listed | Listed share | Unlabelled | Fields in repository | Personal | Stores with none | Not understood |");

@@ -16,7 +16,7 @@ function label(partial: Partial<FieldLabel> & Pick<FieldLabel, "id" | "name" | "
   } as FieldLabel;
 }
 
-function field(name: string, line: number, state: "personal" | "unknown" = "unknown", file = "app/thing.py"): StoredField {
+function field(name: string, line: number, state: StoredField["state"] = "unknown", file = "app/thing.py"): StoredField {
   return {
     id: `stored_field:thing.${name}`,
     store: "thing",
@@ -46,6 +46,15 @@ describe("stored-field listing score", () => {
     expect(score).toMatchObject({ labelled: 3, listed: 2, unlabelled: 1 });
     expect(score.missing.map((m) => m.name)).toEqual(["phone"]);
     expect(score.unlabelledIds).toEqual(["stored_field:thing.extra"]);
+  });
+
+  it("counts the state the list gives by the state of the label, over all packets", () => {
+    const score = scoreListing(
+      [census([label({ id: "a", name: "notes", line: 3, state: "possible" }), label({ id: "b", name: "memo", line: 4, state: "possible" }), label({ id: "c", name: "title", line: 5 })])],
+      [field("notes", 3, "possible"), field("memo", 4), field("title", 5, "possible")],
+    );
+    expect(score.states).toEqual({ possible: { possible: 1, unknown: 1 }, not_personal: { possible: 1 } });
+    expect(sumListings([score, score]).states).toEqual({ possible: { possible: 2, unknown: 2 }, not_personal: { possible: 2 } });
   });
 
   it("matches two fields of one name by their lines, one label to one declaration", () => {

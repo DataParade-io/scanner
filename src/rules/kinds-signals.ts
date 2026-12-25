@@ -57,14 +57,23 @@ const piiSignal = {
  */
 const fieldDecision = {
   settings: z.strictObject({}),
-  outcome: z.strictObject({
-    /** `personal`: the field holds the type. `not_personal`: it does not. `undecided`: it may, and the table does not say. */
-    decision: z.enum(["personal", "not_personal", "undecided"]),
-    /** The type: a concept CURIE in personal-data-taxonomy.yaml. */
-    concept: z.string().regex(/^[a-z][a-z0-9]*:[A-Z][A-Za-z0-9]*$/, "use a CURIE such as pd:EmailAddress"),
-    /** Report bucket, as in the pii_signal outcome. */
-    category: z.enum(["identifiers", "profile_data", "credentials"]),
-  }),
+  outcome: z.union([
+    z.strictObject({
+      /** `personal`: the field holds the type. `not_personal`: it does not. `undecided`: it may, and the table does not say. */
+      decision: z.enum(["personal", "not_personal", "undecided"]),
+      /** The type: a concept CURIE in personal-data-taxonomy.yaml. */
+      concept: z.string().regex(/^[a-z][a-z0-9]*:[A-Z][A-Za-z0-9]*$/, "use a CURIE such as pd:EmailAddress"),
+      /** Report bucket, as in the pii_signal outcome. */
+      category: z.enum(["identifiers", "profile_data", "credentials"]),
+      /**
+       * `false` on an `undecided` rule: the name alone could be the type, but the table points to a thing or a status, so
+       * the field is not shown as possibly personal and nobody is asked about it.
+       */
+      ask: z.boolean().optional(),
+    }),
+    /** The field may hold personal data of any type (free text, open JSON): no type can be named. */
+    z.strictObject({ decision: z.literal("undecided") }),
+  ]),
 };
 
 /**

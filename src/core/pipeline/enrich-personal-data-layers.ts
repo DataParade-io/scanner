@@ -31,6 +31,7 @@ export async function enrichOrchestratorResultWithPersonalDataLayers(
     files: inventory.files,
     schemaFiles,
     hits: inventory.hits,
+    decisions: inventory.fieldDecisions,
     components: result.scanResult.components,
     ...(inventory.storedCatalog ? { catalog: inventory.storedCatalog } : {}),
   });
