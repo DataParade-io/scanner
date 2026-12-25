@@ -1,0 +1,5503 @@
+{
+  "schema": "data-item-mismatches/1",
+  "run_record": "20261225T210805Z-scorecard-components-dev-5285beb1.json",
+  "eval": "scorecard",
+  "set": "components-dev",
+  "generated_at": "2026-12-25T21:08:05.395Z",
+  "scanner_commit": "5285beb1f19cdb4daaad19b14826dfd2f321448f",
+  "dirty": false,
+  "review_states": [
+    "accepted"
+  ],
+  "totals": {
+    "gold": 134,
+    "matched": 90,
+    "predicted": 52,
+    "predicted_matched": 48,
+    "unread_gold": 0
+  },
+  "mismatches": [
+    {
+      "id": "casa/casa-user-devise-password/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:Password",
+      "label": {
+        "id": "casa-user-devise-password",
+        "subject_key": "data_item:password",
+        "subject_name": "password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "devise :database_authenticatable gives User a password attribute (plaintext in, encrypted_password stored), as Rails has_secure_password does. Judgement call, same as spree-customer-password in the main set.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 17,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:Password",
+          "concept": "pd:Password",
+          "evidence": [
+            {
+              "file_path": "app/models/user.rb",
+              "start_line": 208,
+              "end_line": 208
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: devise :database_authenticatable gives User a password attribute (plaintext in, encrypted_password stored), as Rails has_secure_password does. Judgement call, same as spree-customer-password in the main set.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-user-display-name/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "concept_differs",
+      "identity_key": "data_item:pd:Name",
+      "label": {
+        "id": "casa-user-display-name",
+        "subject_key": "data_item:display_name",
+        "subject_name": "display_name",
+        "labels": [
+          "pd:Name"
+        ],
+        "concept": "pd:Name",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "users.display_name, the volunteer or staff member's name; pd:Name or dpx:FullName is an open owner question.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 206,
+            "end_line": 206
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_location",
+          "key": "data_item:dpx:FullName",
+          "concept": "dpx:FullName",
+          "evidence": [
+            {
+              "file_path": "app/models/user.rb",
+              "start_line": 206,
+              "end_line": 206
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "user.rb:206 display_name is labelled pd:Name (data-item convention 3); the scanner says full name.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-address-content/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:PhysicalAddress",
+      "label": {
+        "id": "casa-address-content",
+        "subject_key": "data_item:content",
+        "subject_name": "content",
+        "labels": [
+          "pd:PhysicalAddress"
+        ],
+        "concept": "pd:PhysicalAddress",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "addresses.content, the one-line mailing address composed from the parts (compose_content at 28-30).",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 39,
+            "end_line": 39
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: addresses.content, the one-line mailing address composed from the parts (compose_content at 28-30).",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-case-assignments-volunteer-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-case-assignments-volunteer-id",
+        "subject_key": "data_item:volunteer_id",
+        "subject_name": "volunteer_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "case_assignments.volunteer_id, the key of the volunteer.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 26,
+            "end_line": 26
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: case_assignments.volunteer_id, the key of the volunteer.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-case-contacts-creator-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-case-contacts-creator-id",
+        "subject_key": "data_item:creator_id",
+        "subject_name": "creator_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "case_contacts.creator_id, the key of the user who logged the contact.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 29,
+            "end_line": 29
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: case_contacts.creator_id, the key of the user who logged the contact.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-followups-creator-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-followups-creator-id",
+        "subject_key": "data_item:creator_id",
+        "subject_name": "creator_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "followups.creator_id, the key of the user who created the followup.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 31,
+            "end_line": 31
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: followups.creator_id, the key of the user who created the followup.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-other-duties-creator-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-other-duties-creator-id",
+        "subject_key": "data_item:creator_id",
+        "subject_name": "creator_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "other_duties.creator_id, the key of the user who logged the duty.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 36,
+            "end_line": 36
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: other_duties.creator_id, the key of the user who logged the duty.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-supervisor-volunteers-volunteer-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-supervisor-volunteers-volunteer-id",
+        "subject_key": "data_item:volunteer_id",
+        "subject_name": "volunteer_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "supervisor_volunteers.volunteer_id, the key of the supervised volunteer.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 40,
+            "end_line": 42
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: supervisor_volunteers.volunteer_id, the key of the supervised volunteer.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-user-invited-by-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-user-invited-by-id",
+        "subject_key": "data_item:invited_by_id",
+        "subject_name": "invited_by_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "users.invited_by_id, the key of the user who sent the invitation.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 232,
+            "end_line": 232
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: users.invited_by_id, the key of the user who sent the invitation.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-user-id/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "casa-user-id",
+        "subject_key": "data_item:id",
+        "subject_name": "id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "users.id, the primary key of the table of people.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 198,
+            "end_line": 198
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: users.id, the primary key of the table of people.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-user-confirmation-token/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "casa-user-confirmation-token",
+        "subject_key": "data_item:confirmation_token",
+        "subject_name": "confirmation_token",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "users.confirmation_token, the token Devise confirmable mails to the user.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 201,
+            "end_line": 201
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: users.confirmation_token, the token Devise confirmable mails to the user.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/casa-case-birth-month-year-youth/miss",
+      "packet": "casa",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:BirthDate",
+      "label": {
+        "id": "casa-case-birth-month-year-youth",
+        "subject_key": "data_item:birth_month_year_youth",
+        "subject_name": "birth_month_year_youth",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "concept": "pd:BirthDate",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "The query reads casa_cases.birth_month_year_youth, the birth month and year of the youth of a case.",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 120,
+            "end_line": 120
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:BirthDate",
+          "concept": "pd:BirthDate",
+          "evidence": [
+            {
+              "file_path": "app/models/user.rb",
+              "start_line": 205,
+              "end_line": 205
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: The query reads casa_cases.birth_month_year_youth, the birth month and year of the youth of a case.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "casa/data_item:dpx:FullName/false_positive",
+      "packet": "casa",
+      "kind": "false_positive",
+      "cause": "gold_concept_differs",
+      "identity_key": "data_item:dpx:FullName",
+      "label": null,
+      "scanner": {
+        "key": "data_item:dpx:FullName",
+        "labels": [
+          "dpx:FullName"
+        ],
+        "concept": "dpx:FullName",
+        "in_scope_evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 206,
+            "end_line": 206
+          }
+        ],
+        "in_scope_total": 1,
+        "evidence_total": 63
+      },
+      "near": [
+        {
+          "side": "label",
+          "reason": "same_location",
+          "key": "casa-user-display-name",
+          "concept": "pd:Name",
+          "review_state": "accepted",
+          "status": "positive",
+          "evidence": [
+            {
+              "file_path": "app/models/user.rb",
+              "start_line": 206,
+              "end_line": 206
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "user.rb:206 display_name is labelled pd:Name (data-item convention 3); the scanner says full name.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "eshop/eshop-user-name/miss",
+      "packet": "eshop",
+      "kind": "miss",
+      "cause": "concept_differs",
+      "identity_key": "data_item:dpx:FirstName",
+      "label": {
+        "id": "eshop-user-name",
+        "subject_key": "data_item:Name",
+        "subject_name": "Name",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "concept": "dpx:FirstName",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "ApplicationUser.Name next to LastName is the given name. Judgement call: Name could hold a whole name; LastName beside it makes it the first name.",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 16,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_location",
+          "key": "data_item:pd:Name",
+          "concept": "pd:Name",
+          "evidence": [
+            {
+              "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+              "start_line": 17,
+              "end_line": 17
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "ApplicationUser.cs:17 Name beside LastName is labelled dpx:FirstName; the scanner says name.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "eshop/eshop-reset-code/miss",
+      "packet": "eshop",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "eshop-reset-code",
+        "subject_key": "data_item:Code",
+        "subject_name": "Code",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "ResetPasswordViewModel.Code is the reset token.",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 19,
+            "end_line": 19
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: ResetPasswordViewModel.Code is the reset token.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "eshop/eshop-verify-code/miss",
+      "packet": "eshop",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "eshop-verify-code",
+        "subject_key": "data_item:Code",
+        "subject_name": "Code",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "VerifyCodeViewModel.Code is a two-factor code.",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/VerifyCodeViewModel.cs",
+            "start_line": 8,
+            "end_line": 9
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: VerifyCodeViewModel.Code is a two-factor code.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "eshop/data_item:pd:Name/false_positive",
+      "packet": "eshop",
+      "kind": "false_positive",
+      "cause": "gold_concept_differs",
+      "identity_key": "data_item:pd:Name",
+      "label": null,
+      "scanner": {
+        "key": "data_item:pd:Name",
+        "labels": [
+          "pd:Name"
+        ],
+        "concept": "pd:Name",
+        "in_scope_evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 17,
+            "end_line": 17
+          }
+        ],
+        "in_scope_total": 1,
+        "evidence_total": 2
+      },
+      "near": [
+        {
+          "side": "label",
+          "reason": "same_location",
+          "key": "eshop-user-name",
+          "concept": "dpx:FirstName",
+          "review_state": "accepted",
+          "status": "positive",
+          "evidence": [
+            {
+              "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+              "start_line": 16,
+              "end_line": 17
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "ApplicationUser.cs:17 Name beside LastName is labelled dpx:FirstName; the scanner says name.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "jhipster-sample-app/jhipster-user-activation-key/miss",
+      "packet": "jhipster-sample-app",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "jhipster-user-activation-key",
+        "subject_key": "data_item:activationKey",
+        "subject_name": "activationKey",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "User.activationKey is the account activation token.",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 77,
+            "end_line": 81
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: User.activationKey is the account activation token.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "jhipster-sample-app/jhipster-user-reset-key/miss",
+      "packet": "jhipster-sample-app",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "jhipster-user-reset-key",
+        "subject_key": "data_item:resetKey",
+        "subject_name": "resetKey",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "User.resetKey is the password reset token.",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 83,
+            "end_line": 87
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: User.resetKey is the password reset token.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "jhipster-sample-app/jhipster-reset-key/miss",
+      "packet": "jhipster-sample-app",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "jhipster-reset-key",
+        "subject_key": "data_item:key",
+        "subject_name": "key",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "KeyAndPasswordVM.key is the reset key sent with the new password.",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/KeyAndPasswordVM.java",
+            "start_line": 8,
+            "end_line": 8
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: KeyAndPasswordVM.key is the reset key sent with the new password.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "jhipster-sample-app/jhipster-sample-app-id-uid-33/miss",
+      "packet": "jhipster-sample-app",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "jhipster-sample-app-id-uid-33",
+        "subject_key": "data_item:id",
+        "subject_name": "id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "declares User.id (@Id, column id, 33-36), the user primary key",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 33,
+            "end_line": 36
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+              "start_line": 97,
+              "end_line": 97
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: declares User.id (@Id, column id, 33-36), the user primary key",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "jhipster-sample-app/jhipster-user-image-url/miss",
+      "packet": "jhipster-sample-app",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:Identifying",
+      "label": {
+        "id": "jhipster-user-image-url",
+        "subject_key": "data_item:imageUrl",
+        "subject_name": "imageUrl",
+        "labels": [
+          "pd:Identifying"
+        ],
+        "concept": "pd:Identifying",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "Type gap: pd:Picture. User.imageUrl, the picture URL of the user.",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 72,
+            "end_line": 75
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Type gap: pd:Picture. User.imageUrl, the picture URL of the user.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pontoon/pontoon-profile-unique-id/miss",
+      "packet": "pontoon",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "pontoon-profile-unique-id",
+        "subject_key": "data_item:unique_id",
+        "subject_name": "unique_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "UserProfile.unique_id, a uuid; pd:UID is outside the closed concept map.",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 17,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 13,
+              "end_line": 13
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: UserProfile.unique_id, a uuid; pd:UID is outside the closed concept map.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pontoon/pontoon-profile-bio/miss",
+      "packet": "pontoon",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:Identifying",
+      "label": {
+        "id": "pontoon-profile-bio",
+        "subject_key": "data_item:bio",
+        "subject_name": "bio",
+        "labels": [
+          "pd:Identifying"
+        ],
+        "concept": "pd:Identifying",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "UserProfile.bio, free text the user writes about themself; contents not fixed.",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 21,
+            "end_line": 21
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: UserProfile.bio, free text the user writes about themself; contents not fixed.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pontoon/pontoon-profile-bugzilla/miss",
+      "packet": "pontoon",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:EmailAddress",
+      "label": {
+        "id": "pontoon-profile-bugzilla",
+        "subject_key": "data_item:bugzilla",
+        "subject_name": "bugzilla",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "UserProfile.bugzilla, EmailField 'Bugzilla email address'.",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 61,
+            "end_line": 61
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:EmailAddress",
+          "concept": "pd:EmailAddress",
+          "evidence": [
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 24,
+              "end_line": 24
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 73,
+              "end_line": 73
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 218,
+              "end_line": 218
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 222,
+              "end_line": 222
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 226,
+              "end_line": 226
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 230,
+              "end_line": 230
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 234,
+              "end_line": 234
+            },
+            {
+              "file_path": "pontoon/base/models/user_profile.py",
+              "start_line": 238,
+              "end_line": 238
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: UserProfile.bugzilla, EmailField 'Bugzilla email address'.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pontoon/pontoon-action-log-performed-by/miss",
+      "packet": "pontoon",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "pontoon-action-log-performed-by",
+        "subject_key": "data_item:performed_by",
+        "subject_name": "performed_by",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "The query filters ActionLog.performed_by, the foreign key to the user who acted.",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 82,
+            "end_line": 82
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: The query filters ActionLog.performed_by, the foreign key to the user who acted.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pontoon/data_item:dpx:FullName/false_positive",
+      "packet": "pontoon",
+      "kind": "false_positive",
+      "cause": "no_gold_at_location",
+      "identity_key": "data_item:dpx:FullName",
+      "label": null,
+      "scanner": {
+        "key": "data_item:dpx:FullName",
+        "labels": [
+          "dpx:FullName"
+        ],
+        "concept": "dpx:FullName",
+        "in_scope_evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 43,
+            "end_line": 43
+          },
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 66,
+            "end_line": 66
+          },
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 72,
+            "end_line": 72
+          },
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 91,
+            "end_line": 91
+          }
+        ],
+        "in_scope_total": 4,
+        "evidence_total": 33
+      },
+      "near": [],
+      "root_cause": "scanner_false_positive",
+      "note": "pontoon user.py:43 and 66-67: display_name is a computed property over first_name and email; a derived name is not a separate data item (convention 4).",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pterodactyl/pterodactyl-user-external-id/miss",
+      "packet": "pterodactyl",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "pterodactyl-user-external-id",
+        "subject_key": "data_item:external_id",
+        "subject_name": "external_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "external_id identifies the user in an external system; pd:UID is outside the closed concept map.",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 33,
+            "end_line": 33
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 139,
+              "end_line": 139
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 190,
+              "end_line": 190
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 203,
+              "end_line": 203
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 215,
+              "end_line": 215
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: external_id identifies the user in an external system; pd:UID is outside the closed concept map.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pterodactyl/pterodactyl-user-avatar/miss",
+      "packet": "pterodactyl",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:Identifying",
+      "label": {
+        "id": "pterodactyl-user-avatar",
+        "subject_key": "data_item:avatar",
+        "subject_name": "avatar",
+        "labels": [
+          "pd:Identifying"
+        ],
+        "concept": "pd:Identifying",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "Type gap: pd:Picture. avatar names the uploaded picture of the user (avatarUrl, 246-251).",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 77,
+            "end_line": 77
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Type gap: pd:Picture. avatar names the uploaded picture of the user (avatarUrl, 246-251).",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "pterodactyl/pterodactyl-user-uuid/miss",
+      "packet": "pterodactyl",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "pterodactyl-user-uuid",
+        "subject_key": "data_item:uuid",
+        "subject_name": "uuid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "uuid, the generated identifier of the user (comment at 95, route key at 47).",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 101,
+            "end_line": 101
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 139,
+              "end_line": 139
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 190,
+              "end_line": 190
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 203,
+              "end_line": 203
+            },
+            {
+              "file_path": "app/Models/User.php",
+              "start_line": 215,
+              "end_line": 215
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: uuid, the generated identifier of the user (comment at 95, route key at 47).",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "supabase-auth/supabase-auth-identity-provider-id/miss",
+      "packet": "supabase-auth",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "supabase-auth-identity-provider-id",
+        "subject_key": "data_item:ProviderID",
+        "subject_name": "ProviderID",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "Identity.ProviderID is the user's subject id at the identity provider; pd:UID is outside the closed concept map.",
+        "evidence": [
+          {
+            "file_path": "internal/models/identity.go",
+            "start_line": 20,
+            "end_line": 20
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "internal/models/identity.go",
+              "start_line": 21,
+              "end_line": 21
+            },
+            {
+              "file_path": "internal/models/identity.go",
+              "start_line": 57,
+              "end_line": 57
+            },
+            {
+              "file_path": "internal/models/identity.go",
+              "start_line": 97,
+              "end_line": 97
+            },
+            {
+              "file_path": "internal/models/identity.go",
+              "start_line": 99,
+              "end_line": 99
+            },
+            {
+              "file_path": "internal/models/identity.go",
+              "start_line": 113,
+              "end_line": 113
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Identity.ProviderID is the user's subject id at the identity provider; pd:UID is outside the closed concept map.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-user-display-name/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "concept_differs",
+      "identity_key": "data_item:pd:Name",
+      "label": {
+        "id": "umami-user-display-name",
+        "subject_key": "data_item:displayName",
+        "subject_name": "displayName",
+        "labels": [
+          "pd:Name"
+        ],
+        "concept": "pd:Name",
+        "review_state": "accepted",
+        "reviewed_by": "claude-opus-5.5",
+        "rationale": "User.displayName is a name shown for the account; pd:Name or dpx:FullName is an open owner question.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 18,
+            "end_line": 18
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_location",
+          "key": "data_item:dpx:FullName",
+          "concept": "dpx:FullName",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 18,
+              "end_line": 18
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "schema.prisma:18 displayName is labelled pd:Name (data-item convention 3); the scanner says full name.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-user-logo-url/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:pd:Identifying",
+      "label": {
+        "id": "umami-user-logo-url",
+        "subject_key": "data_item:logoUrl",
+        "subject_name": "logoUrl",
+        "labels": [
+          "pd:Identifying"
+        ],
+        "concept": "pd:Identifying",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "Type gap: pd:Picture. User.logoUrl, the profile image URL of the user.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 17,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Type gap: pd:Picture. User.logoUrl, the profile image URL of the user.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-session-id/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-session-id",
+        "subject_key": "data_item:id",
+        "subject_name": "id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "Session.id, the key of one website visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 56,
+            "end_line": 56
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Session.id, the key of one website visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-two-factor-otp/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "no_finding_at_location",
+      "identity_key": "data_item:dpx:AccessToken",
+      "label": {
+        "id": "umami-two-factor-otp",
+        "subject_key": "data_item:otp",
+        "subject_name": "otp",
+        "labels": [
+          "dpx:AccessToken"
+        ],
+        "concept": "dpx:AccessToken",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "TwoFactorOtpUsed.otp, the one-time code the user typed, stored in plain (src/lib/two-factor/replay-prevention.ts:13).",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 510,
+            "end_line": 510
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: TwoFactorOtpUsed.otp, the one-time code the user typed, stored in plain (src/lib/two-factor/replay-prevention.ts:13).",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-89/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-89",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "SessionLink.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 89,
+            "end_line": 89
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: SessionLink.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-136/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-136",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "WebsiteEvent.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 136,
+            "end_line": 136
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: WebsiteEvent.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-211/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-211",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "SessionData.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 211,
+            "end_line": 211
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: SessionData.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-323/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-323",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "Revenue.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 323,
+            "end_line": 323
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: Revenue.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-418/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-418",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "SessionReplay.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 418,
+            "end_line": 418
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: SessionReplay.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-459/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-459",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "HeatmapEvent.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 459,
+            "end_line": 459
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: HeatmapEvent.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-sessionid-uid-555/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-sessionid-uid-555",
+        "subject_key": "data_item:sessionId",
+        "subject_name": "sessionId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "ErrorEvent.sessionId, a reference to the visitor key Session.id.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 555,
+            "end_line": 555
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: ErrorEvent.sessionId, a reference to the visitor key Session.id.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-visitid-uid-137/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-visitid-uid-137",
+        "subject_key": "data_item:visitId",
+        "subject_name": "visitId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "WebsiteEvent.visitId, the id of one visit of one visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 137,
+            "end_line": 137
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: WebsiteEvent.visitId, the id of one visit of one visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-visitid-uid-419/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-visitid-uid-419",
+        "subject_key": "data_item:visitId",
+        "subject_name": "visitId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "SessionReplay.visitId, the id of one visit of one visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 419,
+            "end_line": 419
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: SessionReplay.visitId, the id of one visit of one visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-visitid-uid-443/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-visitid-uid-443",
+        "subject_key": "data_item:visitId",
+        "subject_name": "visitId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "SessionReplaySaved.visitId, the id of one visit of one visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 443,
+            "end_line": 443
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: SessionReplaySaved.visitId, the id of one visit of one visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-visitid-uid-460/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-visitid-uid-460",
+        "subject_key": "data_item:visitId",
+        "subject_name": "visitId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "HeatmapEvent.visitId, the id of one visit of one visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 460,
+            "end_line": 460
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: HeatmapEvent.visitId, the id of one visit of one visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/umami-visitid-uid-556/miss",
+      "packet": "umami",
+      "kind": "miss",
+      "cause": "same_concept_elsewhere_in_file",
+      "identity_key": "data_item:pd:UID",
+      "label": {
+        "id": "umami-visitid-uid-556",
+        "subject_key": "data_item:visitId",
+        "subject_name": "visitId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "review_state": "accepted",
+        "reviewed_by": "claude-label-pass",
+        "rationale": "ErrorEvent.visitId, the id of one visit of one visitor.",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 556,
+            "end_line": 556
+          }
+        ]
+      },
+      "scanner": null,
+      "near": [
+        {
+          "side": "scanner",
+          "reason": "same_concept_in_file",
+          "key": "data_item:pd:UID",
+          "concept": "pd:UID",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 13,
+              "end_line": 13
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 42,
+              "end_line": 42
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 49,
+              "end_line": 49
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 51,
+              "end_line": 51
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 66,
+              "end_line": 66
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 90,
+              "end_line": 90
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 93,
+              "end_line": 93
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 103,
+              "end_line": 103
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 105,
+              "end_line": 105
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 113,
+              "end_line": 113
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 126,
+              "end_line": 126
+            },
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 217,
+              "end_line": 217
+            }
+          ]
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The code declares or names the field: ErrorEvent.visitId, the id of one visit of one visitor.",
+      "action": "scanner_fix"
+    },
+    {
+      "id": "umami/data_item:dpx:FullName/false_positive",
+      "packet": "umami",
+      "kind": "false_positive",
+      "cause": "gold_concept_differs",
+      "identity_key": "data_item:dpx:FullName",
+      "label": null,
+      "scanner": {
+        "key": "data_item:dpx:FullName",
+        "labels": [
+          "dpx:FullName"
+        ],
+        "concept": "dpx:FullName",
+        "in_scope_evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 18,
+            "end_line": 18
+          }
+        ],
+        "in_scope_total": 1,
+        "evidence_total": 2
+      },
+      "near": [
+        {
+          "side": "label",
+          "reason": "same_location",
+          "key": "umami-user-display-name",
+          "concept": "pd:Name",
+          "review_state": "accepted",
+          "status": "positive",
+          "evidence": [
+            {
+              "file_path": "prisma/schema.prisma",
+              "start_line": 18,
+              "end_line": 18
+            }
+          ]
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "schema.prisma:18 displayName is labelled pd:Name (data-item convention 3); the scanner says full name.",
+      "action": "scanner_fix"
+    }
+  ],
+  "matched": [
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-address-city",
+        "subject_key": "data_item:city",
+        "labels": [
+          "pd:City"
+        ],
+        "concept": "pd:City",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 38,
+            "end_line": 38
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:City",
+        "concept": "pd:City",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 38,
+            "end_line": 38
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-address-line-1",
+        "subject_key": "data_item:line_1",
+        "labels": [
+          "pd:Street"
+        ],
+        "concept": "pd:Street",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 40,
+            "end_line": 40
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Street",
+        "concept": "pd:Street",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 40,
+            "end_line": 40
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-address-line-2",
+        "subject_key": "data_item:line_2",
+        "labels": [
+          "pd:Street"
+        ],
+        "concept": "pd:Street",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 41,
+            "end_line": 41
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Street",
+        "concept": "pd:Street",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 41,
+            "end_line": 41
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-address-state",
+        "subject_key": "data_item:state",
+        "labels": [
+          "pd:Region"
+        ],
+        "concept": "pd:Region",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 42,
+            "end_line": 42
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Region",
+        "concept": "pd:Region",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 42,
+            "end_line": 42
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-address-zip",
+        "subject_key": "data_item:zip",
+        "labels": [
+          "pd:PostalCode"
+        ],
+        "concept": "pd:PostalCode",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 43,
+            "end_line": 43
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:PostalCode",
+        "concept": "pd:PostalCode",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 43,
+            "end_line": 43
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-current-sign-in-ip",
+        "subject_key": "data_item:current_sign_in_ip",
+        "labels": [
+          "pd:IPAddress"
+        ],
+        "concept": "pd:IPAddress",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 204,
+            "end_line": 204
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:IPAddress",
+        "concept": "pd:IPAddress",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 204,
+            "end_line": 204
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-date-of-birth",
+        "subject_key": "data_item:date_of_birth",
+        "labels": [
+          "pd:BirthDate"
+        ],
+        "concept": "pd:BirthDate",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 205,
+            "end_line": 205
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:BirthDate",
+        "concept": "pd:BirthDate",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 205,
+            "end_line": 205
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-email",
+        "subject_key": "data_item:email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 207,
+            "end_line": 207
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 207,
+            "end_line": 207
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-encrypted-password",
+        "subject_key": "data_item:encrypted_password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 208,
+            "end_line": 208
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 208,
+            "end_line": 208
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-id-uid-46",
+        "subject_key": "data_item:user_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 46,
+            "end_line": 46
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "app/models/address.rb",
+            "start_line": 46,
+            "end_line": 46
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-last-sign-in-ip",
+        "subject_key": "data_item:last_sign_in_ip",
+        "labels": [
+          "pd:IPAddress"
+        ],
+        "concept": "pd:IPAddress",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 217,
+            "end_line": 217
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:IPAddress",
+        "concept": "pd:IPAddress",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 217,
+            "end_line": 217
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-old-emails",
+        "subject_key": "data_item:old_emails",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 219,
+            "end_line": 219
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 219,
+            "end_line": 219
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-phone-number",
+        "subject_key": "data_item:phone_number",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "concept": "pd:TelephoneNumber",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 220,
+            "end_line": 220
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:TelephoneNumber",
+        "concept": "pd:TelephoneNumber",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 220,
+            "end_line": 220
+          }
+        ]
+      }
+    },
+    {
+      "packet": "casa",
+      "label": {
+        "id": "casa-user-unconfirmed-email",
+        "subject_key": "data_item:unconfirmed_email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 228,
+            "end_line": 228
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "app/models/user.rb",
+            "start_line": 228,
+            "end_line": 228
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-forgot-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ForgotPasswordViewModel.cs",
+            "start_line": 5,
+            "end_line": 7
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ForgotPasswordViewModel.cs",
+            "start_line": 6,
+            "end_line": 6
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ForgotPasswordViewModel.cs",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-login-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 5,
+            "end_line": 7
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 6,
+            "end_line": 6
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-login-password",
+        "subject_key": "data_item:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 9,
+            "end_line": 11
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 10,
+            "end_line": 10
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/LoginViewModel.cs",
+            "start_line": 11,
+            "end_line": 11
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-register-confirm-password",
+        "subject_key": "data_item:ConfirmPassword",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 16,
+            "end_line": 19
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 16,
+            "end_line": 16
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 17,
+            "end_line": 17
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 18,
+            "end_line": 18
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-register-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 5,
+            "end_line": 8
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 6,
+            "end_line": 6
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 7,
+            "end_line": 7
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 8,
+            "end_line": 8
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-register-password",
+        "subject_key": "data_item:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 10,
+            "end_line": 14
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 12,
+            "end_line": 12
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 13,
+            "end_line": 13
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs",
+            "start_line": 14,
+            "end_line": 14
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-reset-confirm-password",
+        "subject_key": "data_item:ConfirmPassword",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 14,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 14,
+            "end_line": 14
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 15,
+            "end_line": 15
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 16,
+            "end_line": 16
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-reset-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 5,
+            "end_line": 7
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 6,
+            "end_line": 6
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-reset-password",
+        "subject_key": "data_item:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 9,
+            "end_line": 12
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 11,
+            "end_line": 11
+          },
+          {
+            "file_path": "src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs",
+            "start_line": 12,
+            "end_line": 12
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-city",
+        "subject_key": "data_item:City",
+        "labels": [
+          "pd:City"
+        ],
+        "concept": "pd:City",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 8,
+            "end_line": 9
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:City",
+        "concept": "pd:City",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 9,
+            "end_line": 9
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-country",
+        "subject_key": "data_item:Country",
+        "labels": [
+          "pd:Location"
+        ],
+        "concept": "pd:Location",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 12,
+            "end_line": 13
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Location",
+        "concept": "pd:Location",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 13,
+            "end_line": 13
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-last-name",
+        "subject_key": "data_item:LastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "concept": "dpx:LastName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 18,
+            "end_line": 19
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:LastName",
+        "concept": "dpx:LastName",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 19,
+            "end_line": 19
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-state",
+        "subject_key": "data_item:State",
+        "labels": [
+          "pd:Region"
+        ],
+        "concept": "pd:Region",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 10,
+            "end_line": 11
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Region",
+        "concept": "pd:Region",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 11,
+            "end_line": 11
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-street",
+        "subject_key": "data_item:Street",
+        "labels": [
+          "pd:Street"
+        ],
+        "concept": "pd:Street",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Street",
+        "concept": "pd:Street",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ]
+      }
+    },
+    {
+      "packet": "eshop",
+      "label": {
+        "id": "eshop-user-zip-code",
+        "subject_key": "data_item:ZipCode",
+        "labels": [
+          "pd:PostalCode"
+        ],
+        "concept": "pd:PostalCode",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 14,
+            "end_line": 15
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:PostalCode",
+        "concept": "pd:PostalCode",
+        "evidence": [
+          {
+            "file_path": "src/Identity.API/Models/ApplicationUser.cs",
+            "start_line": 15,
+            "end_line": 15
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-login-password",
+        "subject_key": "data_item:password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java",
+            "start_line": 15,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java",
+            "start_line": 15,
+            "end_line": 17
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-login-username",
+        "subject_key": "data_item:username",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java",
+            "start_line": 11,
+            "end_line": 13
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java",
+            "start_line": 11,
+            "end_line": 13
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-managed-user-password",
+        "subject_key": "data_item:password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/ManagedUserVM.java",
+            "start_line": 16,
+            "end_line": 17
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/ManagedUserVM.java",
+            "start_line": 16,
+            "end_line": 17
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-reset-new-password",
+        "subject_key": "data_item:newPassword",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/KeyAndPasswordVM.java",
+            "start_line": 10,
+            "end_line": 10
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/web/rest/vm/KeyAndPasswordVM.java",
+            "start_line": 10,
+            "end_line": 10
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-authority-user-id",
+        "subject_key": "data_item:user_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 97,
+            "end_line": 97
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 97,
+            "end_line": 97
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-email",
+        "subject_key": "data_item:email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 59,
+            "end_line": 62
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 59,
+            "end_line": 59
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 59,
+            "end_line": 62
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 61,
+            "end_line": 61
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-first-name",
+        "subject_key": "data_item:firstName",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "concept": "dpx:FirstName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 51,
+            "end_line": 53
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:FirstName",
+        "concept": "dpx:FirstName",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 51,
+            "end_line": 53
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 52,
+            "end_line": 52
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-last-name",
+        "subject_key": "data_item:lastName",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "concept": "dpx:LastName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 55,
+            "end_line": 57
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:LastName",
+        "concept": "dpx:LastName",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 55,
+            "end_line": 57
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 56,
+            "end_line": 56
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-login",
+        "subject_key": "data_item:login",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 38,
+            "end_line": 42
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 38,
+            "end_line": 42
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 41,
+            "end_line": 41
+          }
+        ]
+      }
+    },
+    {
+      "packet": "jhipster-sample-app",
+      "label": {
+        "id": "jhipster-user-password-hash",
+        "subject_key": "data_item:password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 44,
+            "end_line": 49
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 44,
+            "end_line": 49
+          },
+          {
+            "file_path": "src/main/java/io/github/jhipster/sample/domain/User.java",
+            "start_line": 47,
+            "end_line": 47
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-profile-chat",
+        "subject_key": "data_item:chat",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 59,
+            "end_line": 59
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 59,
+            "end_line": 59
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-profile-contact-email",
+        "subject_key": "data_item:contact_email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 24,
+            "end_line": 24
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 24,
+            "end_line": 24
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-profile-github",
+        "subject_key": "data_item:github",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 60,
+            "end_line": 60
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 60,
+            "end_line": 60
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-profile-username",
+        "subject_key": "data_item:username",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 20,
+            "end_line": 20
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 20,
+            "end_line": 20
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-profile-user",
+        "subject_key": "data_item:user",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 13,
+            "end_line": 15
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user_profile.py",
+            "start_line": 13,
+            "end_line": 13
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-user-contact-email",
+        "subject_key": "data_item:contact_email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 60,
+            "end_line": 62
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 61,
+            "end_line": 61
+          },
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 62,
+            "end_line": 62
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-user-email",
+        "subject_key": "data_item:email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 56,
+            "end_line": 57
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 56,
+            "end_line": 56
+          },
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 57,
+            "end_line": 57
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pontoon",
+      "label": {
+        "id": "pontoon-user-first-name",
+        "subject_key": "data_item:first_name",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "concept": "dpx:FirstName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 56,
+            "end_line": 57
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:FirstName",
+        "concept": "dpx:FirstName",
+        "evidence": [
+          {
+            "file_path": "pontoon/base/models/user.py",
+            "start_line": 57,
+            "end_line": 57
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-servers-owner-id",
+        "subject_key": "data_item:owner_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 139,
+            "end_line": 139
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 139,
+            "end_line": 139
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-subusers-user-id",
+        "subject_key": "data_item:user_id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 190,
+            "end_line": 190
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 190,
+            "end_line": 190
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-email",
+        "subject_key": "data_item:email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 35,
+            "end_line": 35
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 35,
+            "end_line": 35
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-name-first",
+        "subject_key": "data_item:name_first",
+        "labels": [
+          "dpx:FirstName"
+        ],
+        "concept": "dpx:FirstName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 36,
+            "end_line": 36
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:FirstName",
+        "concept": "dpx:FirstName",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 36,
+            "end_line": 36
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-name-last",
+        "subject_key": "data_item:name_last",
+        "labels": [
+          "dpx:LastName"
+        ],
+        "concept": "dpx:LastName",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 37,
+            "end_line": 37
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:LastName",
+        "concept": "dpx:LastName",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 37,
+            "end_line": 37
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-password",
+        "subject_key": "data_item:password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 38,
+            "end_line": 38
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 38,
+            "end_line": 38
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-remember-token",
+        "subject_key": "data_item:remember_token",
+        "labels": [
+          "dpx:SessionToken"
+        ],
+        "concept": "dpx:SessionToken",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 46,
+            "end_line": 46
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:dpx:SessionToken",
+        "concept": "dpx:SessionToken",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 46,
+            "end_line": 46
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-totp-secret",
+        "subject_key": "data_item:totp_secret",
+        "labels": [
+          "pd:SecretText"
+        ],
+        "concept": "pd:SecretText",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 41,
+            "end_line": 41
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:SecretText",
+        "concept": "pd:SecretText",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 41,
+            "end_line": 41
+          }
+        ]
+      }
+    },
+    {
+      "packet": "pterodactyl",
+      "label": {
+        "id": "pterodactyl-user-username",
+        "subject_key": "data_item:username",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 34,
+            "end_line": 34
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "app/Models/User.php",
+            "start_line": 34,
+            "end_line": 34
+          }
+        ]
+      }
+    },
+    {
+      "packet": "supabase-auth",
+      "label": {
+        "id": "supabase-auth-identity-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "internal/models/identity.go",
+            "start_line": 27,
+            "end_line": 27
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "internal/models/identity.go",
+            "start_line": 27,
+            "end_line": 27
+          }
+        ]
+      }
+    },
+    {
+      "packet": "supabase-auth",
+      "label": {
+        "id": "supabase-auth-signup-email",
+        "subject_key": "data_item:Email",
+        "labels": [
+          "pd:EmailAddress"
+        ],
+        "concept": "pd:EmailAddress",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 21,
+            "end_line": 21
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:EmailAddress",
+        "concept": "pd:EmailAddress",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 21,
+            "end_line": 21
+          }
+        ]
+      }
+    },
+    {
+      "packet": "supabase-auth",
+      "label": {
+        "id": "supabase-auth-signup-password",
+        "subject_key": "data_item:Password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 23,
+            "end_line": 23
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 23,
+            "end_line": 23
+          }
+        ]
+      }
+    },
+    {
+      "packet": "supabase-auth",
+      "label": {
+        "id": "supabase-auth-signup-phone",
+        "subject_key": "data_item:Phone",
+        "labels": [
+          "pd:TelephoneNumber"
+        ],
+        "concept": "pd:TelephoneNumber",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 22,
+            "end_line": 22
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:TelephoneNumber",
+        "concept": "pd:TelephoneNumber",
+        "evidence": [
+          {
+            "file_path": "internal/api/signup.go",
+            "start_line": 22,
+            "end_line": 22
+          }
+        ]
+      }
+    },
+    {
+      "packet": "supabase-auth",
+      "label": {
+        "id": "supabase-auth-userid-uid-21",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "internal/models/identity.go",
+            "start_line": 21,
+            "end_line": 21
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "internal/models/identity.go",
+            "start_line": 21,
+            "end_line": 21
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-distinctid-uid-217",
+        "subject_key": "data_item:distinctid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 217,
+            "end_line": 217
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 217,
+            "end_line": 217
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-distinctid-uid-90",
+        "subject_key": "data_item:distinctid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 90,
+            "end_line": 90
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 90,
+            "end_line": 90
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-fbclid",
+        "subject_key": "data_item:fbclid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 151,
+            "end_line": 151
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 151,
+            "end_line": 151
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-gclid",
+        "subject_key": "data_item:gclid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 150,
+            "end_line": 150
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 150,
+            "end_line": 150
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-lifatid",
+        "subject_key": "data_item:lifatid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 154,
+            "end_line": 154
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 154,
+            "end_line": 154
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-msclkid",
+        "subject_key": "data_item:msclkid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 152,
+            "end_line": 152
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 152,
+            "end_line": 152
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-ttclid",
+        "subject_key": "data_item:ttclid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 153,
+            "end_line": 153
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 153,
+            "end_line": 153
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-event-twclid",
+        "subject_key": "data_item:twclid",
+        "labels": [
+          "pd:Tracking"
+        ],
+        "concept": "pd:Tracking",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 155,
+            "end_line": 155
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Tracking",
+        "concept": "pd:Tracking",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 155,
+            "end_line": 155
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-id-uid-13",
+        "subject_key": "data_item:id",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 13,
+            "end_line": 13
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 13,
+            "end_line": 13
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-session-city",
+        "subject_key": "data_item:city",
+        "labels": [
+          "pd:City"
+        ],
+        "concept": "pd:City",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 65,
+            "end_line": 65
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:City",
+        "concept": "pd:City",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 65,
+            "end_line": 65
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-session-country",
+        "subject_key": "data_item:country",
+        "labels": [
+          "pd:Location"
+        ],
+        "concept": "pd:Location",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 63,
+            "end_line": 63
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Location",
+        "concept": "pd:Location",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 63,
+            "end_line": 63
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-session-distinct-id",
+        "subject_key": "data_item:distinctId",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 66,
+            "end_line": 66
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 66,
+            "end_line": 66
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-session-region",
+        "subject_key": "data_item:region",
+        "labels": [
+          "pd:Region"
+        ],
+        "concept": "pd:Region",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 64,
+            "end_line": 64
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Region",
+        "concept": "pd:Region",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 64,
+            "end_line": 64
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-two-factor-secret",
+        "subject_key": "data_item:secret",
+        "labels": [
+          "pd:SecretText"
+        ],
+        "concept": "pd:SecretText",
+        "reviewed_by": "claude-label-pass",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 486,
+            "end_line": 486
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:SecretText",
+        "concept": "pd:SecretText",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 486,
+            "end_line": 486
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-user-password-hash",
+        "subject_key": "data_item:password",
+        "labels": [
+          "pd:Password"
+        ],
+        "concept": "pd:Password",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 15,
+            "end_line": 15
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Password",
+        "concept": "pd:Password",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 15,
+            "end_line": 15
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-user-username",
+        "subject_key": "data_item:username",
+        "labels": [
+          "pd:Username"
+        ],
+        "concept": "pd:Username",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 14,
+            "end_line": 14
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:Username",
+        "concept": "pd:Username",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 14,
+            "end_line": 14
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-103",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 103,
+            "end_line": 103
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 103,
+            "end_line": 103
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-255",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 255,
+            "end_line": 255
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 255,
+            "end_line": 255
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-270",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 270,
+            "end_line": 270
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 270,
+            "end_line": 270
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-292",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 292,
+            "end_line": 292
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 292,
+            "end_line": 292
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-345",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 345,
+            "end_line": 345
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 345,
+            "end_line": 345
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-365",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 365,
+            "end_line": 365
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 365,
+            "end_line": 365
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-387",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 387,
+            "end_line": 387
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 387,
+            "end_line": 387
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-42",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 42,
+            "end_line": 42
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 42,
+            "end_line": 42
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-485",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 485,
+            "end_line": 485
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 485,
+            "end_line": 485
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-497",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 497,
+            "end_line": 497
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 497,
+            "end_line": 497
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-509",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 509,
+            "end_line": 509
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 509,
+            "end_line": 509
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-userid-uid-520",
+        "subject_key": "data_item:userid",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 520,
+            "end_line": 520
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 520,
+            "end_line": 520
+          }
+        ]
+      }
+    },
+    {
+      "packet": "umami",
+      "label": {
+        "id": "umami-website-created-by",
+        "subject_key": "data_item:createdby",
+        "labels": [
+          "pd:UID"
+        ],
+        "concept": "pd:UID",
+        "reviewed_by": "claude-opus-5.5",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 105,
+            "end_line": 105
+          }
+        ]
+      },
+      "scanner": {
+        "key": "data_item:pd:UID",
+        "concept": "pd:UID",
+        "evidence": [
+          {
+            "file_path": "prisma/schema.prisma",
+            "start_line": 105,
+            "end_line": 105
+          }
+        ]
+      }
+    }
+  ]
+}
