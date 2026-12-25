@@ -10,6 +10,7 @@ import { ruleIdField } from "../rules/provenance";
 import { traceRules } from "../rules/trace";
 import { findApplicationHubForFlows } from "./application-hub";
 import { sectionIdForFilePath } from "./cross-section-route-calls";
+import { normalizeProjectPath } from "./import-graph";
 import { signalsOf } from "./rule-signals";
 
 /**
@@ -21,17 +22,25 @@ import { signalsOf } from "./rule-signals";
  * is calling that function. The function whose code folder holds the reading file, or
  * else the hub of its section, gets an edge to the invoked function's node.
  * The template names the target and the code names the variable; neither alone draws it.
+ *
+ * Reading a name is not invoking (DATAP-1086): code can hand the name on to a third function.
+ * Where the function's own policies list what it may invoke, a name outside the list draws no
+ * edge. A function that may invoke another, is not given its name by the environment, and calls
+ * Lambda invoke gets the edge instead: the name reached it some other way, such as in its event.
  */
 
 export const LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON = "lambda-invoke-by-function-name";
+export const LAMBDA_INVOCATION_BY_PERMISSION_REASON = "lambda-invoke-by-permission";
 
 const SOURCE_LANGUAGES_THAT_INVOKE_LAMBDA = new Set(["typescript", "javascript", "python"]);
 // What counts as a test path, a Lambda invoke call and an environment read is in
 // patterns/cloudformation-signals.rules.yaml.
 const ENVIRONMENT_READ_SIGNAL = "environment_variable_read";
+const LAMBDA_INVOKE_SITE_SIGNAL = "lambda_invoke_site";
 
 interface FunctionNameVariable {
   variableName: string;
+  readerFunction: DetectedComponent;
   templateDirectory: string;
   invokedFunction: DetectedComponent;
 }
@@ -51,6 +60,21 @@ function environmentReadsIn(content: string): EnvironmentRead[] {
     .sort((a, b) => a.index - b.index);
 }
 
+/** The places where the text builds a Lambda invocation, in the order of the text. */
+function lambdaInvokeSitesIn(content: string): { index: number; ruleId: string }[] {
+  const pack = getRuleEngine().pack("cloudformation-signals", "span_signal");
+  return pack
+    .matchAll(content, { filter: (rule) => rule.outcome.signal === LAMBDA_INVOKE_SITE_SIGNAL })
+    .map((hit) => ({ index: hit.index, ruleId: hit.rule.id }))
+    .sort((a, b) => a.index - b.index);
+}
+
+/** The functions that this one may invoke, when its template lists them in full. */
+function addressesOfInvocableFunctions(component: DetectedComponent): readonly unknown[] | undefined {
+  const addresses = component.properties?.invocable_functions;
+  return Array.isArray(addresses) ? addresses : undefined;
+}
+
 function isCloudFormationLambdaFunction(component: DetectedComponent): boolean {
   return (
     component.properties?.infrastructure_as_code === CLOUDFORMATION_INFRASTRUCTURE_AS_CODE &&
@@ -58,13 +82,17 @@ function isCloudFormationLambdaFunction(component: DetectedComponent): boolean {
   );
 }
 
-function functionNameVariablesDeclaredInTemplates(components: readonly DetectedComponent[]): FunctionNameVariable[] {
-  const lambdaFunctionByTerraformAddress = new Map<string, DetectedComponent>();
+function cloudFormationLambdaFunctionsByAddress(components: readonly DetectedComponent[]): Map<string, DetectedComponent> {
+  const functions = new Map<string, DetectedComponent>();
   for (const component of components) {
     const address = component.properties?.terraform_address;
-    if (isCloudFormationLambdaFunction(component) && typeof address === "string") lambdaFunctionByTerraformAddress.set(address, component);
+    if (isCloudFormationLambdaFunction(component) && typeof address === "string") functions.set(address, component);
   }
+  return functions;
+}
 
+function functionNameVariablesDeclaredInTemplates(components: readonly DetectedComponent[]): FunctionNameVariable[] {
+  const lambdaFunctionByTerraformAddress = cloudFormationLambdaFunctionsByAddress(components);
   const variables: FunctionNameVariable[] = [];
   for (const component of components) {
     if (component.properties?.infrastructure_as_code !== CLOUDFORMATION_INFRASTRUCTURE_AS_CODE) continue;
@@ -76,7 +104,7 @@ function functionNameVariablesDeclaredInTemplates(components: readonly DetectedC
       if (!Array.isArray(addresses)) continue;
       for (const address of addresses) {
         const invokedFunction = typeof address === "string" ? lambdaFunctionByTerraformAddress.get(address) : undefined;
-        if (invokedFunction && invokedFunction.id !== component.id) variables.push({ variableName, templateDirectory, invokedFunction });
+        if (invokedFunction && invokedFunction.id !== component.id) variables.push({ variableName, readerFunction: component, templateDirectory, invokedFunction });
       }
     }
   }
@@ -117,7 +145,6 @@ export function detectLambdaInvocationsByFunctionName(
   sections: readonly ServiceSection[],
 ): DetectedDataFlow[] {
   const variables = functionNameVariablesDeclaredInTemplates(components);
-  if (variables.length === 0) return [];
 
   const sourceFiles = files.filter(
     (file) => file.content && SOURCE_LANGUAGES_THAT_INVOKE_LAMBDA.has(file.language) && !signalsOf("cloudformation-signals").has(file.path, "test_or_fixture_path"),
@@ -134,6 +161,8 @@ export function detectLambdaInvocationsByFunctionName(
   const environmentReadsByPath = new Map<string, EnvironmentRead[]>();
   for (const variable of variables) {
     if (!lambdaInvokeIsCalledUnder(variable.templateDirectory)) continue;
+    const invocable = addressesOfInvocableFunctions(variable.readerFunction);
+    if (invocable && !invocable.includes(variable.invokedFunction.properties?.terraform_address)) continue;
     for (const file of sourceFiles) {
       const filePath = file.path.replace(/\\/g, "/");
       if (!isInsideDirectory(filePath, variable.templateDirectory)) continue;
@@ -153,33 +182,90 @@ export function detectLambdaInvocationsByFunctionName(
         const line = lineNumberAtOffset(content, read.index);
         callSites.ruleIds.add(read.ruleId);
         callSites.variableNames.add(variable.variableName);
-        callSites.locations.push({ filePath, startLine: line, endLine: line, code: lines[line - 1] });
+        // Two functions can be given the same variable, and both run this file.
+        if (!callSites.locations.some((location) => location.filePath === filePath && location.startLine === line)) {
+          callSites.locations.push({ filePath, startLine: line, endLine: line, code: lines[line - 1] });
+        }
         callSitesByCallerAndFunction.set(key, callSites);
       }
     }
   }
 
-  return [...callSitesByCallerAndFunction.values()].map((callSites) => {
+  const invocationsByName = [...callSitesByCallerAndFunction.values()].map((callSites) => {
     const functionLogicalId = String(callSites.invokedFunction.properties?.cloudformation_logical_id ?? callSites.invokedFunction.name);
     return {
-      id: `flow_lambda_invoke_${callSites.caller.id}_${callSites.invokedFunction.id}`,
-      sourceComponentId: callSites.caller.id,
-      targetComponentId: callSites.invokedFunction.id,
-      type: "rpc",
-      confidence: 0.85,
-      sourceLocation: callSites.locations[0],
-      sourceLocations: callSites.locations,
+      ...lambdaInvocationFlow(callSites.caller, callSites.invokedFunction, callSites.locations),
       description: `Invokes Lambda function ${functionLogicalId} by the name in ${[...callSites.variableNames].sort().join(", ")}`,
-      relationship: "invokes",
-      protocol: "vendor_sdk",
-      transport: "https",
-      client: "aws-sdk",
-      targetScope: "cross_section_internal",
-      targetScopeConfidence: "high",
       targetScopeReason: LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON,
       ...ruleIdField([...callSites.ruleIds]),
     } satisfies DetectedDataFlow;
   });
+  return [...invocationsByName, ...detectLambdaInvocationsByPermission(sourceFiles, components, variables)];
+}
+
+/**
+ * Invocations of a function whose name does not come from the environment of the caller. The
+ * template lets the caller invoke it, and the caller's own code folder calls Lambda invoke.
+ */
+function detectLambdaInvocationsByPermission(
+  sourceFiles: readonly FileInfo[],
+  components: readonly DetectedComponent[],
+  variables: readonly FunctionNameVariable[],
+): DetectedDataFlow[] {
+  const functionsByAddress = cloudFormationLambdaFunctionsByAddress(components);
+  const flows: DetectedDataFlow[] = [];
+  for (const caller of functionsByAddress.values()) {
+    const invokedFunctions = (addressesOfInvocableFunctions(caller) ?? []).flatMap((address) => {
+      const invoked = typeof address === "string" ? functionsByAddress.get(address) : undefined;
+      if (!invoked || invoked.id === caller.id) return [];
+      const nameComesFromEnvironment = variables.some((variable) => variable.readerFunction.id === caller.id && variable.invokedFunction.id === invoked.id);
+      return nameComesFromEnvironment ? [] : [invoked];
+    });
+    if (invokedFunctions.length === 0) continue;
+
+    const locations: SourceLocation[] = [];
+    const ruleIds = new Set<string>();
+    for (const file of sourceFiles) {
+      const filePath = normalizeProjectPath(file.path);
+      if (lambdaFunctionWhoseCodeContainsFile(filePath, components)?.id !== caller.id) continue;
+      const content = file.content ?? "";
+      for (const site of lambdaInvokeSitesIn(content)) {
+        const line = lineNumberAtOffset(content, site.index);
+        locations.push({ filePath, startLine: line, endLine: line, code: content.split("\n")[line - 1]?.trimEnd() });
+        ruleIds.add(site.ruleId);
+      }
+    }
+    if (locations.length === 0) continue;
+
+    for (const invokedFunction of invokedFunctions) {
+      const functionLogicalId = String(invokedFunction.properties?.cloudformation_logical_id ?? invokedFunction.name);
+      flows.push({
+        ...lambdaInvocationFlow(caller, invokedFunction, locations),
+        description: `Invokes Lambda function ${functionLogicalId}, which the template lets it invoke`,
+        targetScopeReason: LAMBDA_INVOCATION_BY_PERMISSION_REASON,
+        ...ruleIdField([...ruleIds]),
+      });
+    }
+  }
+  return flows;
+}
+
+function lambdaInvocationFlow(caller: DetectedComponent, invokedFunction: DetectedComponent, locations: SourceLocation[]): DetectedDataFlow {
+  return {
+    id: `flow_lambda_invoke_${caller.id}_${invokedFunction.id}`,
+    sourceComponentId: caller.id,
+    targetComponentId: invokedFunction.id,
+    type: "rpc",
+    confidence: 0.85,
+    sourceLocation: locations[0],
+    sourceLocations: locations,
+    relationship: "invokes",
+    protocol: "vendor_sdk",
+    transport: "https",
+    client: "aws-sdk",
+    targetScope: "cross_section_internal",
+    targetScopeConfidence: "high",
+  };
 }
 
 const PLACEHOLDER_HUB_LINK_ENRICHMENT_NOTE = "unlinked_asset_hub_link";
