@@ -272,6 +272,10 @@ Applied in data flows label pass 5 (2026-12-25, main set, [root-cause/data-flows
 - **A request made inside a class's own private helper is labelled at the request,** not at the lines that call the helper (the "helper call instead of the HTTP call" case of label pass 4). A request line that serves several callers is one record.
 - **A request whose host depends on a setting or a token has one record per vendor,** as the fixtures already do for two vendors behind one call.
 
+Applied in data flows label pass 6 (2026-12-25, fixture packets, [root-cause/data-flows-label-pass-6/](root-cause/data-flows-label-pass-6/README.md)):
+
+- **A client's constructor or connection is not the flow when the code in scope also makes the call.** The record cites the call, and its rationale names the line that sets the host. Two vendors behind one call are two records on the same lines. When no line in scope sends the data (a tracing exporter, an agent framework that is given a model or a tool connection), the record stays on the line that sets up the connection.
+
 How the scorer applies the precision rule: precision counts predictions in the files a layer's `exhaustive_scope_files` lists, and, for the listed subject keys only, in the files of its `concept_scopes`. A file that was read for a layer but is not fully labelled goes in `partial_scope_files` instead (`layer_scopes.<layer>.partial_scope_files`, a list of paths). It does not count for precision. Run records also carry the read-scope precision, which counts both lists as precision did before this decision, and the closed-world precision cap of each scope (`history/README.md`), so a change of scope can be reported under both definitions.
 
 ## Root-cause loop (occurrences layer)
