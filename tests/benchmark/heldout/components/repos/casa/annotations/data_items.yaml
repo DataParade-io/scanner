@@ -44,14 +44,28 @@ annotations:
     status: positive
     labels:
     - pd:IPAddress
-  rationale: Devise trackable current_sign_in_ip; outside the closed concept map.
+  rationale: Devise trackable current_sign_in_ip.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: agent_review
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data
+      items: the IP address of a person is pd:IPAddress.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:IPAddress
+    proposed_concept_leaf: pd:IPAddress
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:DeviceBased
+    - pd:IPAddress
+    candidate_confidence: high
+    evidence_validation: verified
 - id: casa-user-date-of-birth
   layer: data_items
   subject:
@@ -190,14 +204,28 @@ annotations:
     status: positive
     labels:
     - pd:IPAddress
-  rationale: Devise trackable last_sign_in_ip; outside the closed concept map.
+  rationale: Devise trackable last_sign_in_ip.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: agent_review
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data
+      items: the IP address of a person is pd:IPAddress.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:IPAddress
+    proposed_concept_leaf: pd:IPAddress
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:DeviceBased
+    - pd:IPAddress
+    candidate_confidence: high
+    evidence_validation: verified
 - id: casa-user-old-emails
   layer: data_items
   subject:
@@ -267,17 +295,22 @@ annotations:
     start_line: 225
     end_line: 225
   expected:
-    status: positive
+    status: negative
     labels:
     - dpx:AccessToken
-  rationale: Devise reset_password_token (stored hashed); outside the closed concept map.
+  rationale: Devise reset_password_token (stored hashed).
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: rejected
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied
+      to data items: user.rb:142-144 stores the hashed token, and a hash of a token
+      is not personal.'
 - id: casa-user-unconfirmed-email
   layer: data_items
   subject:
@@ -726,5 +759,111 @@ annotations:
     - pd:External
     - pd:Identifying
     - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-id
+  layer: data_items
+  subject:
+    key: data_item:id
+    name: id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 198
+    end_line: 198
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: users.id, the primary key of the table of people.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Data-item convention 1 and 1a: the key of a person''s record,
+      declared by the annotate line.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-confirmation-token
+  layer: data_items
+  subject:
+    key: data_item:confirmation_token
+    name: confirmation_token
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 201
+    end_line: 201
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: users.confirmation_token, the token Devise confirmable mails to the user.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data
+      items: Devise 5.0.4 confirmable (user.rb:17) stores the raw token, so it is
+      the person''s token.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-case-birth-month-year-youth
+  layer: data_items
+  subject:
+    key: data_item:birth_month_year_youth
+    name: birth_month_year_youth
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 120
+    end_line: 120
+  expected:
+    status: positive
+    labels:
+    - pd:BirthDate
+  rationale: The query reads casa_cases.birth_month_year_youth, the birth month and
+    year of the youth of a case.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: Label pass 1 rule (labels cover what the file handles) and
+      label pass 3 rule (one record at the first use of a column whose table is not
+      declared in scope).
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:BirthDate
+    proposed_concept_leaf: pd:BirthDate
+    proposed_ancestry:
+    - pd:External
+    - pd:PhysicalCharacteristic
+    - pd:Age
+    - pd:BirthDate
     candidate_confidence: high
     evidence_validation: verified

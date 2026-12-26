@@ -81,20 +81,26 @@ The labels were written by reading the code, by `claude-opus-5.5`, before the sc
 
 | Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
 | --- | --- | ---: | ---: |
-| umami | `prisma/schema.prisma` | 22 | 0 |
-| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 10 | 3 |
-| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 15 | 2 |
+| umami | `prisma/schema.prisma` | 45 | 0 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 15 | 0 |
+| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 18 | 0 |
 | supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 6 | 2 |
-| pterodactyl | `app/Models/User.php` | 7 | 1 |
-| casa | `app/models/user.rb`, `app/models/address.rb` | 21 | 3 |
-| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 9 | 1 |
-| **All** | 21 files | **90** | **12** |
+| pterodactyl | `app/Models/User.php` | 12 | 0 |
+| casa | `app/models/user.rb`, `app/models/address.rb` | 26 | 0 |
+| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 12 | 0 |
+| **All** | 21 files | **134** | **2** |
+
+**Label pass 4 (2026-12-25).** All 21 files were read again in full, and each file with stored fields was compared with its accepted stored-field census, which two passes wrote from the code. The pass added 35 records, accepted 9 that were unresolved and rejected 1 (casa `reset_password_token`, stored as a hash): 90 accepted records became 134. The conventions are in the main README ("Applied in data-items label pass 4").
+
+- 15 of the 44 newly accepted records were first seen as scanner findings with no label, in the review of scanner PR 303 and in PR 305. They have `review_method: mismatch_adjudication`. The other 29 have `agent_review`. A label pass reports its numbers with and without the 15.
+- The records at jhipster-sample-app `User.java:97` and pterodactyl `User.php:190`, removed on 2026-12-15 (below), are back. The reason for the removal was their source, not the code: this time they come from the label pass 3 rule applied to the whole file, and the first is also in the stored-field census.
+- 13 of the 44 are the visitor session and visit ids of one packet (umami).
 
 **Two records removed from label pass 3 (2026-12-15, merge steward).** Label pass 3 had added two `pd:UID` records here from lines that scanner round 4 reported as false positives: jhipster-sample-app `User.java:95` (the `jhi_user_authority` join column `user_id`) and pterodactyl `User.php:190` (`subusers.user_id` in a query). A label that comes from scanner output breaks "labels from code", so both are removed, and so is no other record of that pass here: the other dev records of the pass (casa 6, pterodactyl `servers.owner_id`, umami 1) came from the pass's sweep of every association line and annotate line, not from a round 4 report. The removal changes the development numbers (see the PR).
 
 Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
 
-- The data-item conventions decided by the lead on the owner's delegation; the owner can reverse it (2026-12-14, main README, "Data-item conventions") apply: user and provider ids are `pd:UID`, address parts (including a visitor's city and region) are their own concepts, display names are `pd:Name`, a stored password hash is `pd:Password`. Label pass 2 applied them here from the code before any scanner run on the new labels; the counts above are after it. IP addresses, tokens, two-factor secrets, free-text bios and metadata stay `needs_adjudication`.
+- The data-item conventions decided by the lead on the owner's delegation; the owner can reverse it (2026-12-14, main README, "Data-item conventions") apply: user and provider ids are `pd:UID`, address parts (including a visitor's city and region) are their own concepts, display names are `pd:Name`, a stored password hash is `pd:Password`. Label pass 2 applied them here from the code before any scanner run on the new labels; the counts above are after it. Label pass 4 later settled IP addresses, tokens, two-factor secrets and free-text bios; free metadata maps stay `needs_adjudication`.
 - A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa; decision 6).
 - A sign-in name is `pd:Username`. A username at another service (pontoon `chat` and `github`) is `pd:Username` too (judgement call, as the main set's posthog GitHub login).
 - Display names are `pd:Name` (decision 3). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled (decision 4).

@@ -269,7 +269,52 @@ annotations:
     rationale: Guardian.profession is the parent or guardian's occupation.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: the profession describes a person.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Professional
+      proposed_concept_leaf: pd:Professional
+      proposed_ancestry:
+        - pd:Social
+        - pd:Professional
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: easy-school-student-profile-image
+    layer: data_items
+    subject:
+      key: data_item:profile_image
+      name: profile_image
+    evidence:
+      file_path: students/models.py
+      start_line: 28
+      end_line: 28
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. Student.profile_image, the picture of the student.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified

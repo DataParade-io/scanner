@@ -226,13 +226,18 @@ annotations:
       start_line: 55
       end_line: 55
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: User-entered credential label has unconstrained contents
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: a short name of a thing (a credential) is not personal, also when a user types it.'
   - id: keycloak-secret-data
     layer: data_items
     subject:
@@ -249,8 +254,13 @@ annotations:
     rationale: Explicit secret credential payload
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 4 (README, 2026-12-22) applied to data items: the field holds a password hash in some rows and an OTP secret in others. A stored-field label lists several types, a data-item record holds one (the same open case as supabase-auth IdentityData in label pass 4).'
   - id: keycloak-credential-data
     layer: data_items
     subject:
@@ -264,11 +274,25 @@ annotations:
       status: positive
       labels:
         - pd:Authenticating
-    rationale: Explicit credential-data payload
+    rationale: 'Type gap: dpx:PublicKey. Explicit credential-data payload'
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 3 and 27 (README, 2026-12-22) applied to data items: Type gap: dpx:PublicKey. The field holds the public key and credential id of a passkey in some rows, and hash settings in others.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Authenticating
+      proposed_concept_leaf: pd:Authenticating
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+      candidate_confidence: high
+      evidence_validation: verified
   - id: keycloak-credential-priority
     layer: data_items
     subject:

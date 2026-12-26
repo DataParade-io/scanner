@@ -166,16 +166,20 @@ annotations:
       start_line: 292
       end_line: 292
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:SecretText
     rationale: The refresh token inserted into directus_sessions is a credential used to obtain new access tokens, not the access token itself.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): a stored field is labelled at its declaration, not at each use. authentication.ts:292 writes directus_sessions.token, which Session.token declares (types/auth.ts:25, directus-session-token-type).'
   - id: directus-access-token-jwt
     layer: data_items
     subject:
@@ -192,10 +196,24 @@ annotations:
     rationale: jwt.sign produces the short-lived access token returned to clients after login.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. authentication.ts:286-289 signs the token that the client gets.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: directus-user-role-not-pii
     layer: data_items
     subject:
@@ -282,10 +300,24 @@ annotations:
     rationale: Session.token is the session cookie/token string.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. authentication.ts:292 and :439 store the raw refresh token in it.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: directus-share-password
     layer: data_items
     subject:
@@ -315,4 +347,201 @@ annotations:
         - pd:Authenticating
         - pd:Password
       candidate_confidence: low
+      evidence_validation: verified
+  - id: directus-session-ip
+    layer: data_items
+    subject:
+      key: data_item:ip
+      name: ip
+    evidence:
+      file_path: api/src/services/authentication.ts
+      start_line: 295
+      end_line: 295
+    expected:
+      status: positive
+      labels:
+        - pd:IPAddress
+    rationale: directus_sessions.ip, the IP address of the user who signs in.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: directus-session-user-agent
+    layer: data_items
+    subject:
+      key: data_item:user_agent
+      name: user_agent
+    evidence:
+      file_path: api/src/services/authentication.ts
+      start_line: 296
+      end_line: 296
+    expected:
+      status: positive
+      labels:
+        - pd:DeviceBased
+    rationale: directus_sessions.user_agent, the user agent of the user who signs in.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 31 (README, 2026-12-22) applied to data items: a raw user-agent string stored with a person is pd:DeviceBased.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:DeviceBased
+      proposed_concept_leaf: pd:DeviceBased
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: directus-user-tfa-secret
+    layer: data_items
+    subject:
+      key: data_item:tfa_secret
+      name: tfa_secret
+    evidence:
+      file_path: api/src/services/authentication.ts
+      start_line: 109
+      end_line: 109
+    expected:
+      status: positive
+      labels:
+        - pd:SecretText
+    rationale: The query reads directus_users.tfa_secret, the TOTP secret of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data items: a TOTP secret is pd:SecretText. Labelled at the first use because the User type does not declare the column.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:SecretText
+      proposed_concept_leaf: pd:SecretText
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:SecretText
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: directus-invite-token
+    layer: data_items
+    subject:
+      key: data_item:token
+      name: token
+    evidence:
+      file_path: api/src/services/users.ts
+      start_line: 159
+      end_line: 162
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: The signed token in the invitation link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: directus-verification-token
+    layer: data_items
+    subject:
+      key: data_item:token
+      name: token
+    evidence:
+      file_path: api/src/services/users.ts
+      start_line: 558
+      end_line: 561
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: The signed token in the email verification link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: directus-password-reset-token
+    layer: data_items
+    subject:
+      key: data_item:token
+      name: token
+    evidence:
+      file_path: api/src/services/users.ts
+      start_line: 639
+      end_line: 639
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: The signed token in the password reset link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
       evidence_validation: verified

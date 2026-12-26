@@ -434,14 +434,28 @@ annotations:
     status: positive
     labels:
     - dpx:AccessToken
-  rationale: ResetPasswordViewModel.Code is the reset token; outside the closed concept map.
+  rationale: ResetPasswordViewModel.Code is the reset token.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied
+      to data items: the raw password-reset token the user sends back.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
 - id: eshop-forgot-email
   layer: data_items
   subject:
@@ -482,12 +496,63 @@ annotations:
   expected:
     status: positive
     labels:
-    - pd:SecretText
-  rationale: VerifyCodeViewModel.Code is a two-factor code; outside the closed concept map.
+    - dpx:AccessToken
+  rationale: VerifyCodeViewModel.Code is a two-factor code.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data
+      items: a one-time code is dpx:AccessToken, not pd:SecretText (the type of the
+      TOTP secret).'
+    prior_labels:
+    - pd:SecretText
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-user-country
+  layer: data_items
+  subject:
+    key: data_item:Country
+    name: Country
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 12
+    end_line: 13
+  expected:
+    status: positive
+    labels:
+    - pd:Location
+  rationale: 'Type gap: pd:Country. ApplicationUser.Country, the country of the user''s
+    address.'
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data
+      items: a country is pd:Location until the taxonomy has pd:Country.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Location
+    proposed_concept_leaf: pd:Location
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    candidate_confidence: high
+    evidence_validation: verified

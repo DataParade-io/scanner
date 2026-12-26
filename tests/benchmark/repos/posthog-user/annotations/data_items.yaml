@@ -167,13 +167,18 @@ annotations:
       start_line: 254
       end_line: 254
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: JSON may contain user configuration but its contents are not fixed
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: a flag of what a user has seen is a setting of the person''s row, not personal data.'
   - id: posthog-active-flag
     layer: data_items
     subject:
@@ -218,13 +223,18 @@ annotations:
       start_line: 266
       end_line: 266
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: Arbitrary notification JSON has no fixed personal-data semantics
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: notification settings are ordinary settings of the person''s row, not personal data.'
   - id: posthog-anonymize-flag
     layer: data_items
     subject:
@@ -254,12 +264,29 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
+        - dpx:AccessToken
     rationale: Explicit temporary token field is secret-like authentication material
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels:
+        - pd:SecretText
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. user.py:333 declares it on the user row.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: posthog-create-user-first-name
     layer: data_items
     subject:

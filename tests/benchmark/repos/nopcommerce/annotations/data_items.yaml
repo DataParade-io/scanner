@@ -235,10 +235,24 @@ annotations:
     rationale: ExternalAuthenticationRecord.OAuthAccessToken persists the OAuth bearer token from an external login provider.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. ExternalAuthenticationService.cs:369 stores the token of the external login.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: nopcommerce-password-salt-not-credential
     layer: data_items
     subject:
@@ -652,16 +666,20 @@ annotations:
       start_line: 54
       end_line: 54
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:Professional
     rationale: Customer.Company is the organization name on the storefront profile.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: the name of a company is not personal.'
   - id: nopcommerce-customerid-uid-16
     layer: data_items
     subject:
@@ -759,5 +777,169 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: nopcommerce-country-id
+    layer: data_items
+    subject:
+      key: data_item:CountryId
+      name: CountryId
+    evidence:
+      file_path: src/Libraries/Nop.Core/Domain/Customers/Customer.cs
+      start_line: 84
+      end_line: 84
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'Type gap: pd:Country. Customer.CountryId, the country of the customer.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a country is pd:Location until the taxonomy has pd:Country.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: nopcommerce-last-ip-address
+    layer: data_items
+    subject:
+      key: data_item:LastIpAddress
+      name: LastIpAddress
+    evidence:
+      file_path: src/Libraries/Nop.Core/Domain/Customers/Customer.cs
+      start_line: 214
+      end_line: 214
+    expected:
+      status: positive
+      labels:
+        - pd:IPAddress
+    rationale: Customer.LastIpAddress.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: nopcommerce-external-email
+    layer: data_items
+    subject:
+      key: data_item:Email
+      name: Email
+    evidence:
+      file_path: src/Libraries/Nop.Core/Domain/Customers/ExternalAuthenticationRecord.cs
+      start_line: 16
+      end_line: 16
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: ExternalAuthenticationRecord.Email, the address of the customer at the login provider.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: nopcommerce-external-identifier
+    layer: data_items
+    subject:
+      key: data_item:ExternalIdentifier
+      name: ExternalIdentifier
+    evidence:
+      file_path: src/Libraries/Nop.Core/Domain/Customers/ExternalAuthenticationRecord.cs
+      start_line: 21
+      end_line: 21
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: ExternalAuthenticationRecord.ExternalIdentifier, the id of the customer at the login provider.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): the person''s subject id at an identity provider.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: nopcommerce-oauth-token
+    layer: data_items
+    subject:
+      key: data_item:OAuthToken
+      name: OAuthToken
+    evidence:
+      file_path: src/Libraries/Nop.Core/Domain/Customers/ExternalAuthenticationRecord.cs
+      start_line: 31
+      end_line: 31
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: ExternalAuthenticationRecord.OAuthToken, a token of the customer at the login provider.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. '
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
       candidate_confidence: high
       evidence_validation: verified

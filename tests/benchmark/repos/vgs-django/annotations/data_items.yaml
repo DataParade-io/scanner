@@ -43,11 +43,28 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:OfficialID
+        - dpx:DriversLicenseNumber
     rationale: PiiData.driver_license_number stores a driver license identifier.
     provenance:
       proposed_by: grok-4.6-data-item-fill
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:OfficialID
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: The taxonomy has a type for the number of a driving licence, so the more general pd:OfficialID is not used.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:DriversLicenseNumber
+      proposed_concept_leaf: dpx:DriversLicenseNumber
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:OfficialID
+        - dpx:DriversLicenseNumber
+      candidate_confidence: high
+      evidence_validation: verified

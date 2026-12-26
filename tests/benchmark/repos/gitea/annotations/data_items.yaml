@@ -63,8 +63,23 @@ annotations:
     rationale: The comment and token-generation routine identify this as the bearer value of a personal access token.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the field holds the raw token shown to the user once; TokenHash beside it holds the digest.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-token-hash
     layer: data_items
     subject:
@@ -343,13 +358,29 @@ annotations:
       start_line: 29
       end_line: 29
     expected:
-      status: ambiguous
-      labels: []
-    rationale: A link to a user's avatar may expose profile information, but the URL alone has no written taxonomy label.
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. User.AvatarURL, the picture of the user.'
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: rejected
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture. The record was rejected when no type was settled.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-profile-url
     layer: data_items
     subject:
@@ -360,13 +391,18 @@ annotations:
       start_line: 31
       end_line: 31
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: A user profile link can identify a person, but link semantics need a taxonomy policy.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 26 (README, 2026-12-22) applied to data items: a URL that the system builds is not personal.'
   - id: gitea-language
     layer: data_items
     subject:
@@ -411,13 +447,29 @@ annotations:
       start_line: 47
       end_line: 47
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - pd:Location
     rationale: User-entered location may be personal location data, but granularity and taxonomy treatment are unspecified.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: a location the person states in the profile is pd:Location.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-user-website
     layer: data_items
     subject:
@@ -433,8 +485,13 @@ annotations:
     rationale: User-entered website may be personal, organizational, or generic.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 26 (README, 2026-12-22) applied to data items: a URL a user gives as their own is possible, neither personal nor not personal.'
   - id: gitea-user-description
     layer: data_items
     subject:
@@ -445,13 +502,29 @@ annotations:
       start_line: 51
       end_line: 51
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - pd:Identifying
     rationale: Unstructured profile text may contain personal data but the declaration does not require it.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-settings-full-name
     layer: data_items
     subject:
@@ -492,13 +565,29 @@ annotations:
       start_line: 77
       end_line: 77
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - pd:Location
     rationale: Settings preserve the same unconstrained user-entered location semantics.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: a location the person states in the profile is pd:Location.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-settings-full-name-option
     layer: data_items
     subject:
@@ -539,13 +628,29 @@ annotations:
       start_line: 92
       end_line: 92
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - pd:Location
     rationale: This update option accepts an unconstrained user-entered location.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 1 (README, 2026-12-22) applied to data items: a location the person states in the profile is pd:Location.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-new-username
     layer: data_items
     subject:
@@ -589,13 +694,29 @@ annotations:
       start_line: 113
       end_line: 113
     expected:
-      status: ambiguous
-      labels: []
-    rationale: Base64 avatar content may depict a person, but no image-content taxonomy label is defined.
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. Base64 avatar content may depict a person, but no image-content taxonomy label is defined.'
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      prior_labels: []
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-userid-uid-130
     layer: data_items
     subject:
@@ -627,5 +748,69 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: gitea-settings-description
+    layer: data_items
+    subject:
+      key: data_item:description
+      name: description
+    evidence:
+      file_path: modules/structs/user.go
+      start_line: 76
+      end_line: 76
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: UserSettings.Description, the profile text of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: gitea-settings-description-option
+    layer: data_items
+    subject:
+      key: data_item:description
+      name: description
+    evidence:
+      file_path: modules/structs/user.go
+      start_line: 91
+      end_line: 91
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: UserSettingsOptions.Description, the profile text of the user.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data items: a profile text a person writes about themselves is pd:Identifying.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
       candidate_confidence: high
       evidence_validation: verified

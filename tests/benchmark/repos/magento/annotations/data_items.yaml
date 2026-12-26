@@ -300,10 +300,24 @@ annotations:
     rationale: rp_token is the reset-password link token emailed to customers.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: the reset token is stored encrypted, not hashed (ResourceModel/Customer.php:212-214 and :310-312), and is mailed raw.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-login-password
     layer: data_items
     subject:
@@ -345,15 +359,31 @@ annotations:
       start_line: 20
       end_line: 20
     expected:
-      status: negative
-      labels: []
-    rationale: CONFIRMATION is an account-activation key, not a personal data category in the taxonomy.
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: CONFIRMATION is the raw key in the account confirmation link of the customer.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels: []
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: the key that the customer sends back is compared with the stored value as it is (AccountManagement.php:611), so the stored value is raw. The record was rejected before the ruling.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-group-id-not-pii
     layer: data_items
     subject:
@@ -416,15 +446,31 @@ annotations:
       start_line: 30
       end_line: 30
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - pd:Name
     rationale: MIDDLENAME may be part of a person's name but is optional and may be empty.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels: []
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-address-city
     layer: data_items
     subject:
@@ -569,10 +615,24 @@ annotations:
     rationale: Customer prefix is an honorific name part on the account.
     provenance:
       proposed_by: grok-4.6-data-item-fill
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-customer-suffix
     layer: data_items
     subject:
@@ -589,10 +649,24 @@ annotations:
     rationale: Customer suffix is a name suffix on the account.
     provenance:
       proposed_by: grok-4.6-data-item-fill
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-address-company
     layer: data_items
     subject:
@@ -603,16 +677,20 @@ annotations:
       start_line: 135
       end_line: 135
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:Professional
     rationale: AddressInterface::getCompany is the organization name on a customer address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: the name of a company is not personal.'
   - id: magento-address-fax
     layer: data_items
     subject:
@@ -660,10 +738,24 @@ annotations:
     rationale: Address prefix is an honorific name part on the postal address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-address-suffix
     layer: data_items
     subject:
@@ -680,10 +772,24 @@ annotations:
     rationale: Address suffix is a name suffix on the postal address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
   - id: magento-address-vat-id
     layer: data_items
     subject:
@@ -782,5 +888,70 @@ annotations:
         - pd:Tracking
         - pd:Contact
         - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: magento-address-middlename
+    layer: data_items
+    subject:
+      key: data_item:middlename
+      name: middlename
+    evidence:
+      file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
+      start_line: 240
+      end_line: 240
+    expected:
+      status: positive
+      labels:
+        - pd:Name
+    rationale: AddressInterface::getMiddlename.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Lead decision in label pass 7 (README), the owner can reverse it: a middle name, a name prefix and a name suffix are parts of a person''s name, pd:Name.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: magento-address-country
+    layer: data_items
+    subject:
+      key: data_item:country_id
+      name: country_id
+    evidence:
+      file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
+      start_line: 105
+      end_line: 105
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'Type gap: pd:Country. AddressInterface::getCountryId, the two-letter country code of the address.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a country is pd:Location until the taxonomy has pd:Country.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
       candidate_confidence: high
       evidence_validation: verified
