@@ -1,0 +1,128 @@
+# How a Laravel project declares and calls the named queries of its Eloquent models.
+#
+# class_extends        a class and its parent, as `Name:Parent`
+# eloquent_base_class  a parent class of the framework that makes a class a model
+# function_header      a function header; the value is the name
+# static_function      a static function header
+# local_scope          a scope header; the value is the name after `scope`
+# own_static_call      a static call on the class itself; the value is the method
+# static_call          a static call on a class, as `Class:method`
+schema: rules/v1
+pack: eloquent-models
+kind: span_signal
+version: 1
+description: >-
+  Declarations of Eloquent models, their local scopes and static finders, and the static calls that use them, so a query
+  that starts at a method with a name of the project's own is read as a database call.
+rules:
+  - id: eloquent-models/class-extends
+    languages: [php]
+    match:
+      scope: span
+      any: ['\bclass\s+(?<name>\w+)\s+extends\s+\\?(?:\w+\\)*(?<parent>\w+)']
+    outcome: { signal: class_extends, value: '${name}:${parent}' }
+    reason: A class header names the class and its parent.
+    fixtures:
+      positive:
+        - code: 'final class Article extends Model implements Feedable'
+          language: php
+          outcome: { signal: class_extends, value: 'Article:Model' }
+      negative:
+        - code: 'final class ArticlePolicy'
+          language: php
+
+  - id: eloquent-models/base-class
+    languages: [php]
+    match:
+      scope: span
+      any: ['^(Model|Authenticatable|Pivot|MorphPivot|Eloquent)$']
+    outcome: { signal: eloquent_base_class, value: '$1' }
+    reason: Laravel's Model, Pivot and Authenticatable (the alias of its user class) make a class an Eloquent model.
+    fixtures:
+      positive:
+        - code: 'Model'
+          language: php
+          outcome: { signal: eloquent_base_class, value: Model }
+      negative:
+        - code: 'Controller'
+          language: php
+
+  - id: eloquent-models/function-header
+    languages: [php]
+    match:
+      scope: span
+      any: ['\bfunction\s+(\w+)\s*\(']
+    outcome: { signal: function_header, value: '$1' }
+    reason: A named function starts here.
+    fixtures:
+      positive:
+        - code: '    public function author(): User'
+          language: php
+          outcome: { signal: function_header, value: author }
+      negative:
+        - code: '    $ids = array_map(function ($row) { return $row->id; }, $rows);'
+          language: php
+
+  - id: eloquent-models/static-function
+    languages: [php]
+    match:
+      scope: span
+      any: ['\bstatic\s+(?:public\s+)?function\s+(\w+)\s*\(']
+    outcome: { signal: static_function, value: '$1' }
+    reason: A static function can be called on the class.
+    fixtures:
+      positive:
+        - code: '    public static function feedQuery(): Builder'
+          language: php
+          outcome: { signal: static_function, value: feedQuery }
+      negative:
+        - code: '    public function author(): User'
+          language: php
+
+  - id: eloquent-models/local-scope
+    languages: [php]
+    match:
+      scope: span
+      any: ['\bfunction\s+scope([A-Z]\w*)\s*\(']
+    outcome: { signal: local_scope, value: '$1' }
+    reason: Laravel calls the method scopePublished of a model as published() on the class or on a query.
+    fixtures:
+      positive:
+        - code: '    public function scopePublished(Builder $query): Builder'
+          language: php
+          outcome: { signal: local_scope, value: Published }
+      negative:
+        - code: '    public function scopes(): array'
+          language: php
+
+  - id: eloquent-models/own-static-call
+    languages: [php]
+    match:
+      scope: span
+      any: ['\b(?:static|self)::(\w+)\s*\(']
+    outcome: { signal: own_static_call, value: '$1' }
+    reason: 'static:: and self:: call a method of the class itself.'
+    fixtures:
+      positive:
+        - code: '        return static::feedQuery()->paginate($perPage);'
+          language: php
+          outcome: { signal: own_static_call, value: feedQuery }
+      negative:
+        - code: '        return self::DEFAULT_LIMIT;'
+          language: php
+
+  - id: eloquent-models/static-call
+    languages: [php]
+    match:
+      scope: span
+      any: ['\b(?<class>[A-Z]\w*)::(?<method>\w+)\s*\(']
+    outcome: { signal: static_call, value: '${class}:${method}' }
+    reason: A static call names a class and its method.
+    fixtures:
+      positive:
+        - code: '        $articles = Article::published()'
+          language: php
+          outcome: { signal: static_call, value: 'Article:published' }
+      negative:
+        - code: '        return Article::class;'
+          language: php

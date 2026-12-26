@@ -11,6 +11,7 @@ import {
   isExcludedFromMainApplicationHub,
   pickMainApplicationAssetIndex,
   PREFERRED_WEB_APP_FRAMEWORKS,
+  routesBesideControllers,
 } from "./main-application-selection";
 import {
   isConcreteServiceSectionId,
@@ -156,11 +157,12 @@ export function injectApplicationAssetsPerSectionIfMissing(
   const chosenSubType = chooseMainAppSubType(mainAppSubtypes);
 
   const hasCandidateInSection = new Map<string, boolean>();
+  const beside = routesBesideControllers(components);
 
   for (const c of components) {
     if (c.type !== "asset" || c.subType === undefined) continue;
     if (!mainAppSubtypes.has(c.subType)) continue;
-    if (isExcludedFromMainApplicationHub(c)) continue;
+    if (isExcludedFromMainApplicationHub(c) || beside.has(c)) continue;
     const sid = getSectionIdFromProperties(c.properties);
     hasCandidateInSection.set(sid, true);
   }
@@ -213,6 +215,7 @@ function sectionHasMainAppHubCandidate(
   sectionId: string,
   mainAppSubtypes: Set<string>,
 ): boolean {
+  const beside = routesBesideControllers(components);
   for (const c of components) {
     if (c.type !== "asset") continue;
     if (getSectionIdFromProperties(c.properties) !== sectionId) continue;
@@ -223,7 +226,7 @@ function sectionHasMainAppHubCandidate(
       return true;
     }
     if (c.subType === undefined || !mainAppSubtypes.has(c.subType)) continue;
-    if (isExcludedFromMainApplicationHub(c)) continue;
+    if (isExcludedFromMainApplicationHub(c) || beside.has(c)) continue;
     return true;
   }
   return false;
