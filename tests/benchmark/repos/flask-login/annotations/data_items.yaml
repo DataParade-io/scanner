@@ -79,10 +79,24 @@ annotations:
     rationale: encode_cookie(str(session["_user_id"])) is the remember-me cookie payload that re-authenticates the user.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 (README, 2026-12-22) applied to data items: the cookie value holds the user id with a signature (utils.py:28-40) and signs the person in again.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: flask-login-login-message-not-pii
     layer: data_items
     subject:

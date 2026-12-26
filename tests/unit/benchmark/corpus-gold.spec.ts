@@ -119,7 +119,10 @@ describe("imported corpus gold", () => {
     // Data items label pass 2 (owner decisions 2026-12-14): +139 accepted data-item records, mostly pd:UID (972 -> 1111), two of them found by reading the code at false positives (review_method mismatch_adjudication).
     // Data items label pass 3: +60 accepted pd:UID records for person keys declared by association lines or used from tables outside the scope (1111 -> 1171).
     // Data flows label pass 4 (2026-12-15): -7 main-set flow records rejected (6 nopcommerce and 1 strapi calls into a business service, decision 2); the development-set changes are not in this corpus (1171 -> 1164).
-    expect(acceptedEvalCases).toBe(1164);
+    // Data flows label pass 5 (2026-12-25): +14 accepted flow records (1164 -> 1178).
+    // Data flows label pass 6 (2026-12-25): +1 accepted flow record (1178 -> 1179).
+    // Data items label pass 7 (2026-12-25): +101 records added, +66 undecided and +4 rejected records accepted, -2 rejected (1179 -> 1348).
+    expect(acceptedEvalCases).toBe(1348);
   });
 
   it("gives every annotation record an id unique within its packet and layer", () => {

@@ -232,16 +232,20 @@ annotations:
       start_line: 105
       end_line: 105
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:AccountIdentifier
     rationale: response_code is the persisted gateway transaction identifier aliased as transaction_id.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 14 (README, 2026-12-22) applied to data items: the transaction id of one payment is a field of one event, not personal data.'
   - id: spree-credit-card-last-digits
     layer: data_items
     subject:
@@ -258,10 +262,25 @@ annotations:
     rationale: last_digits stores the trailing card digits derived from the PAN on save.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: Guide gap: no rule names a part of a card number; the nearest type is that of the number.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardNumber
+      proposed_concept_leaf: pd:PaymentCardNumber
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardNumber
+      candidate_confidence: high
+      evidence_validation: verified
   - id: spree-oauth-access-token
     layer: data_items
     subject:
@@ -278,10 +297,24 @@ annotations:
     rationale: UserIdentity persists encrypted OAuth access tokens when refreshing provider logins.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. user_identity.rb:52 stores the token of the external login.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: spree-gateway-payment-profile-id
     layer: data_items
     subject:
@@ -294,14 +327,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:AccountIdentifier
+        - pd:PaymentCard
     rationale: gateway_payment_profile_id uniquely identifies a saved payment source at the gateway.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:AccountIdentifier
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a payment token of a person is pd:PaymentCard.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCard
+      proposed_concept_leaf: pd:PaymentCard
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+      candidate_confidence: high
+      evidence_validation: verified
   - id: spree-gateway-customer-profile-id
     layer: data_items
     subject:
@@ -314,14 +363,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:AccountIdentifier
+        - pd:UID
     rationale: profile_id is the gateway customer token linking a buyer to saved payment methods.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:AccountIdentifier
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): the id of the person at an outside service is pd:UID.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
   - id: spree-accepts-email-marketing-not-pii
     layer: data_items
     subject:
@@ -1344,5 +1409,270 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-address-country
+    layer: data_items
+    subject:
+      key: data_item:country
+      name: country
+    evidence:
+      file_path: spree/core/app/models/spree/address.rb
+      start_line: 83
+      end_line: 83
+    expected:
+      status: positive
+      labels:
+        - pd:Location
+    rationale: 'Type gap: pd:Country. The country of the address (validated here; the column list is at :28).'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a country is pd:Location until the taxonomy has pd:Country.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Location
+      proposed_concept_leaf: pd:Location
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-admin-avatar
+    layer: data_items
+    subject:
+      key: data_item:avatar
+      name: avatar
+    evidence:
+      file_path: spree/core/app/models/concerns/spree/admin_user_methods.rb
+      start_line: 54
+      end_line: 54
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. The attached picture of the admin user.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-customer-avatar
+    layer: data_items
+    subject:
+      key: data_item:avatar
+      name: avatar
+    evidence:
+      file_path: spree/core/app/models/concerns/spree/customer_methods.rb
+      start_line: 98
+      end_line: 98
+    expected:
+      status: positive
+      labels:
+        - pd:Identifying
+    rationale: 'Type gap: pd:Picture. The attached picture of the customer.'
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Identifying
+      proposed_concept_leaf: pd:Identifying
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-oauth-refresh-token
+    layer: data_items
+    subject:
+      key: data_item:refresh_token
+      name: refresh_token
+    evidence:
+      file_path: spree/core/app/models/spree/user_identity.rb
+      start_line: 53
+      end_line: 53
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: UserIdentity stores the refresh token of the external login.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. '
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-credit-card-number
+    layer: data_items
+    subject:
+      key: data_item:number
+      name: number
+    evidence:
+      file_path: spree/core/app/models/spree/credit_card.rb
+      start_line: 30
+      end_line: 30
+    expected:
+      status: positive
+      labels:
+        - pd:PaymentCardNumber
+    rationale: CreditCard#number, the card number the customer types.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardNumber
+      proposed_concept_leaf: pd:PaymentCardNumber
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardNumber
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-credit-card-month
+    layer: data_items
+    subject:
+      key: data_item:month
+      name: month
+    evidence:
+      file_path: spree/core/app/models/spree/credit_card.rb
+      start_line: 27
+      end_line: 27
+    expected:
+      status: positive
+      labels:
+        - pd:PaymentCardExpiry
+    rationale: CreditCard month, the expiry month.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardExpiry
+      proposed_concept_leaf: pd:PaymentCardExpiry
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardExpiry
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-credit-card-year
+    layer: data_items
+    subject:
+      key: data_item:year
+      name: year
+    evidence:
+      file_path: spree/core/app/models/spree/credit_card.rb
+      start_line: 28
+      end_line: 28
+    expected:
+      status: positive
+      labels:
+        - pd:PaymentCardExpiry
+    rationale: CreditCard year, the expiry year.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardExpiry
+      proposed_concept_leaf: pd:PaymentCardExpiry
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardExpiry
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-credit-card-name
+    layer: data_items
+    subject:
+      key: data_item:name
+      name: name
+    evidence:
+      file_path: spree/core/app/models/spree/credit_card.rb
+      start_line: 38
+      end_line: 38
+    expected:
+      status: positive
+      labels:
+        - dpx:CardholderName
+    rationale: CreditCard name, the name on the card.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:CardholderName
+      proposed_concept_leaf: dpx:CardholderName
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - dpx:CardholderName
       candidate_confidence: high
       evidence_validation: verified

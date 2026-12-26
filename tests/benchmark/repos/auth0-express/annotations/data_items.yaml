@@ -15,10 +15,24 @@ annotations:
     rationale: session.access_token is persisted after refresh and exposed via req.oidc.accessToken.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. context.js:269-270 writes it into the user session.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: auth0-express-refresh-token-item
     layer: data_items
     subject:
@@ -31,14 +45,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
+        - dpx:AccessToken
     rationale: refresh_token is stored in the session and sent to the token endpoint on refresh; it is a credential secret, not the API access_token.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:SecretText
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. context.js:274 writes it into the user session.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: auth0-express-id-token-item
     layer: data_items
     subject:
@@ -49,15 +79,31 @@ annotations:
       start_line: 1083
       end_line: 1083
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - dpx:AccessToken
     rationale: id_token is an OIDC identity JWT stored at callback; it is not a source-fixed API access_token.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels: []
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 and 19 (README, 2026-12-22) applied to data items: Guide gap: no rule names an ID token; the nearest rule is the token that belongs to a person. context.js:1083 stores the raw token in the user session.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: auth0-express-sub-item
     layer: data_items
     subject:

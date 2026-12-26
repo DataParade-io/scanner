@@ -265,14 +265,16 @@ describe("flow-adjudication", () => {
 
   // DATAP-818: +44 flow rows in the nine raw-HTTP packets (436 -> 480).
   // Data flows label pass 3: +26 rows (22 added flows, 4 records split per call site) (480 -> 506).
-  it("accounts for all 506 corpus flow rows", () => {
+  // Data flows label pass 5: +14 rows (vendor requests with no record) (506 -> 520).
+  // Data flows label pass 6: +1 row (second call to the store in the MCP fixture) (520 -> 521).
+  it("accounts for all 521 corpus flow rows", () => {
     const ledger = buildFlowAdjudicationLedger();
     expect(ledger.task).toBe(FLOW_ADJUDICATION_TASK);
-    expect(ledger.totalRows).toBe(506);
-    expect(ledger.entries).toHaveLength(506);
+    expect(ledger.totalRows).toBe(521);
+    expect(ledger.entries).toHaveLength(521);
     const sum =
       ledger.dispositions.accept + ledger.dispositions.reject + ledger.dispositions.unresolved;
-    expect(sum).toBe(506);
+    expect(sum).toBe(521);
   });
 
   it("never accepts negative components as flow carriers", () => {

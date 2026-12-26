@@ -15,8 +15,24 @@ annotations:
     rationale: CardNumber is the primary account number field of the Card structure.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardNumber
+      proposed_concept_leaf: pd:PaymentCardNumber
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardNumber
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-cardholder-name
     layer: data_items
     subject:
@@ -33,8 +49,24 @@ annotations:
     rationale: Name on card is the cardholder-name value in a payment-card structure.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:CardholderName
+      proposed_concept_leaf: dpx:CardholderName
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - dpx:CardholderName
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-card-expiration-month
     layer: data_items
     subject:
@@ -51,8 +83,24 @@ annotations:
     rationale: Month component of the payment-card expiration date.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardExpiry
+      proposed_concept_leaf: pd:PaymentCardExpiry
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardExpiry
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-card-expiration-year
     layer: data_items
     subject:
@@ -69,8 +117,24 @@ annotations:
     rationale: Year component of the payment-card expiration date.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: card data of a person has its own types in the taxonomy.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCardExpiry
+      proposed_concept_leaf: pd:PaymentCardExpiry
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+        - pd:PaymentCardExpiry
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-card-brand-not-cardholder-data
     layer: data_items
     subject:
@@ -115,13 +179,18 @@ annotations:
       start_line: 20
       end_line: 20
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: A card nickname may contain personal free text, but this declaration does not establish that it does.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: a short name of a thing (a card) is not personal, also when a user types it.'
   - id: hyperswitch-store-card-reference
     layer: data_items
     subject:
@@ -222,8 +291,13 @@ annotations:
     rationale: An opaque payment-card reference requires a written token policy before it can receive a canonical label.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: no code reads the field (types.rs:50 is its only line), so the code leaves open what it refers to.'
   - id: hyperswitch-encrypted-card-data-input
     layer: data_items
     subject:
@@ -240,8 +314,23 @@ annotations:
     rationale: Explicit encrypted card payload remains payment-card data despite its encrypted representation.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: the encrypted card is card data of a person.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCard
+      proposed_concept_leaf: pd:PaymentCard
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-card-container-input
     layer: data_items
     subject:
@@ -252,14 +341,19 @@ annotations:
       start_line: 62
       end_line: 62
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:PaymentCard
     rationale: The Card variant carries the Card structure containing the primary account number and related cardholder data.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 28 (README, 2026-12-22) applied to data items: the keys of Card are declared and labelled one by one (types.rs:13-21); the container and its keys are never both labelled.'
   - id: hyperswitch-store-ttl
     layer: data_items
     subject:
@@ -338,14 +432,19 @@ annotations:
       start_line: 134
       end_line: 134
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:PaymentCard
     rationale: Response field returns the Card structure containing payment-card data.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 28 (README, 2026-12-22) applied to data items: the keys of Card are declared and labelled one by one (types.rs:13-21); the container and its keys are never both labelled.'
   - id: hyperswitch-retrieve-encrypted-card-data
     layer: data_items
     subject:
@@ -362,8 +461,23 @@ annotations:
     rationale: Explicit encrypted card payload remains payment-card data despite its encrypted representation.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: the encrypted card is card data of a person.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCard
+      proposed_concept_leaf: pd:PaymentCard
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-delete-merchant-id
     layer: data_items
     subject:
@@ -430,8 +544,13 @@ annotations:
     rationale: Generic secret input in a fingerprint request has no source-only proof that it is always card data.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 19 (README, 2026-12-22) applied to data items: the caller chooses what to fingerprint, so the code leaves open what the field holds.'
   - id: hyperswitch-fingerprint-key
     layer: data_items
     subject:
@@ -442,13 +561,18 @@ annotations:
       start_line: 153
       end_line: 153
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: Secret-wrapped key material is sensitive, but the data-item taxonomy has not yet decided whether cryptographic keys receive a canonical label.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the key of a hash is a secret of the application, not of a person.'
   - id: hyperswitch-fingerprint-id
     layer: data_items
     subject:
@@ -464,8 +588,13 @@ annotations:
     rationale: Stable fingerprint may be a pseudonymous identifier, but the source does not establish a taxonomy category.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
+      proposed_at: '2026-08-26'
       review_state: needs_adjudication
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 11 (README, 2026-12-22) applied to data items: a value made by hashing other data is possible.'
   - id: hyperswitch-stored-encrypted-data
     layer: data_items
     subject:
@@ -482,8 +611,23 @@ annotations:
     rationale: StoredData variant represents the encrypted card-data form handled by the vault.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data items: the encrypted card is card data of a person.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PaymentCard
+      proposed_concept_leaf: pd:PaymentCard
+      proposed_ancestry:
+        - pd:Financial
+        - pd:FinancialAccount
+        - pd:PaymentCard
+      candidate_confidence: high
+      evidence_validation: verified
   - id: hyperswitch-stored-card-data
     layer: data_items
     subject:
@@ -494,11 +638,16 @@ annotations:
       start_line: 164
       end_line: 164
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:PaymentCard
     rationale: StoredData variant holds the Card structure containing payment-card data.
     provenance:
       proposed_by: corpus-curation-agent
-      proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      proposed_at: '2026-08-26'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 28 (README, 2026-12-22) applied to data items: the keys of Card are declared and labelled one by one (types.rs:13-21); the container and its keys are never both labelled.'

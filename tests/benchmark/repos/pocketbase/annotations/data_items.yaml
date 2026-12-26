@@ -102,10 +102,24 @@ annotations:
     rationale: TokenKey is combined with collection token secrets to sign JWT auth tokens.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data items: a per-user secret from which the person''s tokens are signed (record_tokens.go:56) is treated as the TOTP secret is.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:SecretText
+      proposed_concept_leaf: pd:SecretText
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:SecretText
+      candidate_confidence: high
+      evidence_validation: verified
   - id: pocketbase-jwt-auth-token
     layer: data_items
     subject:
@@ -122,10 +136,24 @@ annotations:
     rationale: NewAuthToken returns a signed JWT bearer credential for authenticated API access.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. record_tokens.go:72 returns the raw token of the record.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: pocketbase-token-claim-email
     layer: data_items
     subject:
@@ -198,16 +226,20 @@ annotations:
       start_line: 74
       end_line: 75
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:SecretText
     rationale: AuthToken.Secret is a random signing key combined with tokenKey to mint JWT credentials.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the signing secret of a collection is a secret of the application.'
   - id: pocketbase-external-provider-id
     layer: data_items
     subject:
@@ -319,15 +351,31 @@ annotations:
       start_line: 91
       end_line: 94
     expected:
-      status: negative
-      labels: []
-    rationale: fingerprint is a device identifier for auth alerts, not a taxonomy identity or credential item.
+      status: positive
+      labels:
+        - pd:UID
+    rationale: fingerprint identifies one device a user signs in from, over time.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels: []
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data items: an id the system keeps for one device over time is pd:UID. The record was rejected before the ruling.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
   - id: pocketbase-collection-ref
     layer: data_items
     subject:
@@ -388,27 +436,20 @@ annotations:
       start_line: 366
       end_line: 366
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:Username
     rationale: SMTP Username is the mailbox/login used to send mail from the app.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
-    candidate:
-      kind: data_item
-      proposed_identity_key: data_item:pd:Username
-      proposed_concept_leaf: pd:Username
-      proposed_ancestry:
-        - pd:External
-        - pd:Identifying
-        - pd:Username
-      candidate_confidence: high
-      candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
-      evidence_validation: verified
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the account the application uses at its mail server is a secret of the application, not of a person (as redmine-auth-source-password). Found in the audit of this pass.'
   - id: pocketbase-smtp-password
     layer: data_items
     subject:
@@ -419,24 +460,149 @@ annotations:
       start_line: 367
       end_line: 367
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:Password
     rationale: SMTP Password is the mail-server credential used to send mail.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the account the application uses at its mail server is a secret of the application, not of a person (as redmine-auth-source-password). Found in the audit of this pass.'
+  - id: pocketbase-verification-token
+    layer: data_items
+    subject:
+      key: data_item:verification_token
+      name: verification_token
+    evidence:
+      file_path: core/record_tokens.go
+      start_line: 86
+      end_line: 95
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: NewVerificationToken returns the token of the email verification link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:pd:Password
-      proposed_concept_leaf: pd:Password
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
       proposed_ancestry:
         - pd:Internal
         - pd:Authenticating
-        - pd:Password
+        - dpx:AccessToken
       candidate_confidence: high
-      candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
+      evidence_validation: verified
+  - id: pocketbase-password-reset-token
+    layer: data_items
+    subject:
+      key: data_item:password_reset_token
+      name: password_reset_token
+    evidence:
+      file_path: core/record_tokens.go
+      start_line: 109
+      end_line: 118
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: NewPasswordResetToken returns the token of the password reset link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: pocketbase-email-change-token
+    layer: data_items
+    subject:
+      key: data_item:email_change_token
+      name: email_change_token
+    evidence:
+      file_path: core/record_tokens.go
+      start_line: 132
+      end_line: 142
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: NewEmailChangeToken returns the token of the email change link.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 35 (README, 2026-12-22) applied to data items: the raw link token that the code mails is dpx:AccessToken.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: pocketbase-file-token
+    layer: data_items
+    subject:
+      key: data_item:file_token
+      name: file_token
+    evidence:
+      file_path: core/record_tokens.go
+      start_line: 156
+      end_line: 164
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: NewFileToken returns the token that opens the private files of the record.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a raw access, refresh or link token of a person is dpx:AccessToken. '
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
       evidence_validation: verified
