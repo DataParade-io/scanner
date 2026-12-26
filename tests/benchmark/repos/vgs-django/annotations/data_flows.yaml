@@ -67,12 +67,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-sonnet-5.5
-      reviewed_at: '2026-12-15'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: the code runs in the app's own checker client and posts to Checkr (requests.post at 44); source is the service, not a third party
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine, claude-sonnet-5.5
+      review_method: mismatch_adjudication
+      adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+      adjudication_note: 'target endpoint_key is the vendor, as in every other vendor flow label [earlier note: the code runs in the app''s own checker client and posts to Checkr (requests.post at 44); source is the service, not a third party]'
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -97,7 +97,7 @@ annotations:
           component_subtype: service
         target:
           component_type: third_party
-          endpoint_key: saas_service
+          endpoint_key: checkr
           component_subtype: saas_service
           vendor: checkr
       flow_type: api_call

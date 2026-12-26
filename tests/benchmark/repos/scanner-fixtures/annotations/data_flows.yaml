@@ -405,3 +405,48 @@ annotations:
     - pd:UID
     - pd:EmailAddress
     - pd:Name
+- id: scanner-fixtures-crisp-profile-flow
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:crisp
+    name: Service to crisp
+  evidence:
+    file_path: raw-http-integrations/python/support_desk.py
+    start_line: 30
+    end_line: 30
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: visitor_profile requests a conversation's metadata from api.crisp.chat and reads back the visitor's
+    email and nickname (line 32; a nickname is a display name, pd:Name).
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:messaging
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: scanner-fixtures::scanner-fixtures-service
+    target_entity_id: scanner-fixtures::scanner-fixtures-crisp
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: crisp
+        component_subtype: messaging
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name

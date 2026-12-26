@@ -21,8 +21,12 @@ annotations:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: target endpoint_key is the vendor, as in every other vendor flow label; it held the vendor's type, which component_subtype already states
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     flow_type: api_call
@@ -36,7 +40,7 @@ annotations:
         component_subtype: service
       target:
         component_type: third_party
-        endpoint_key: saas_service
+        endpoint_key: instagram
         component_subtype: saas_service
         vendor: instagram
     data_categories:
@@ -64,8 +68,12 @@ annotations:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: target endpoint_key is the vendor, as in every other vendor flow label; it held the vendor's type, which component_subtype already states
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     flow_type: api_call
@@ -79,7 +87,7 @@ annotations:
         component_subtype: service
       target:
         component_type: third_party
-        endpoint_key: saas_service
+        endpoint_key: facebook_graph
         component_subtype: saas_service
         vendor: facebook_graph
     data_categories:
@@ -106,8 +114,12 @@ annotations:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: target endpoint_key is the vendor, as in every other vendor flow label; it held the vendor's type, which component_subtype already states
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     flow_type: api_call
@@ -121,7 +133,7 @@ annotations:
         component_subtype: service
       target:
         component_type: third_party
-        endpoint_key: saas_service
+        endpoint_key: linkedin
         component_subtype: saas_service
         vendor: linkedin
     data_categories:
@@ -149,8 +161,12 @@ annotations:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: target endpoint_key is the vendor, as in every other vendor flow label; it held the vendor's type, which component_subtype already states
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     flow_type: api_call
@@ -164,7 +180,617 @@ annotations:
         component_subtype: service
       target:
         component_type: third_party
-        endpoint_key: saas_service
+        endpoint_key: reddit
+        component_subtype: saas_service
+        vendor: reddit
+    data_categories:
+    - dpx:SessionToken
+    - pd:SocialMediaCommunication
+- id: marketmenow-flow-authenticate-instagram
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:instagram
+    name: Service to instagram
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 166
+    end_line: 169
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter.authenticate requests the business account by id with the access token and asks for
+    the id and username fields. The client base URL is graph.instagram.com for IGAA tokens and graph.facebook.com
+    for EAA tokens (lines 22-27), so the call has two possible destinations; this record is the Instagram one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-instagram-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: instagram
+        component_subtype: saas_service
+        vendor: instagram
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:Username
+- id: marketmenow-flow-authenticate-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 166
+    end_line: 169
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter.authenticate requests the business account by id with the access token and asks for
+    the id and username fields. The client base URL is graph.instagram.com for IGAA tokens and graph.facebook.com
+    for EAA tokens (lines 22-27), so the call has two possible destinations; this record is the Facebook Graph one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:Username
+- id: marketmenow-flow-resolve-user-instagram
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:instagram
+    name: Service to instagram
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 176
+    end_line: 176
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter.resolve_user_id requests /me with the access token and reads back the id, username
+    and user_id. It returns early unless the token is an IGAA token (line 174), so the only host is graph.instagram.com.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-instagram-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: instagram
+        component_subtype: saas_service
+        vendor: instagram
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:Username
+- id: marketmenow-flow-post-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 284
+    end_line: 288
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter._post_with_retry posts captions and media URLs to the account path with the access
+    token. The client base URL is graph.instagram.com for IGAA tokens and graph.facebook.com for EAA tokens (lines
+    22-27), so the call has two possible destinations; this record is the Facebook Graph one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Added by a full read of the fully labelled scope: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:SocialMediaCommunication
+- id: marketmenow-flow-post-last-attempt-instagram
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:instagram
+    name: Service to instagram
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 310
+    end_line: 310
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter._post_with_retry makes one last request after the retry loop, with the same path,
+    access token and post data as the call at 284; it is a second call site. The client base URL is graph.instagram.com
+    for IGAA tokens and graph.facebook.com for EAA tokens (lines 22-27), so the call has two possible destinations;
+    this record is the Instagram one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Added by a full read of the fully labelled scope: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-instagram-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: instagram
+        component_subtype: saas_service
+        vendor: instagram
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:SocialMediaCommunication
+- id: marketmenow-flow-post-last-attempt-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 310
+    end_line: 310
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter._post_with_retry makes one last request after the retry loop, with the same path,
+    access token and post data as the call at 284; it is a second call site. The client base URL is graph.instagram.com
+    for IGAA tokens and graph.facebook.com for EAA tokens (lines 22-27), so the call has two possible destinations;
+    this record is the Facebook Graph one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Added by a full read of the fully labelled scope: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+    - pd:SocialMediaCommunication
+- id: marketmenow-flow-container-status-instagram
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:instagram
+    name: Service to instagram
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 315
+    end_line: 318
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter._await_and_publish polls the status of a media container with the access token. The
+    client base URL is graph.instagram.com for IGAA tokens and graph.facebook.com for EAA tokens (lines 22-27),
+    so the call has two possible destinations; this record is the Instagram one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-instagram-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: instagram
+        component_subtype: saas_service
+        vendor: instagram
+    data_categories:
+    - dpx:AccessToken
+- id: marketmenow-flow-container-status-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/adapter.py
+    start_line: 315
+    end_line: 318
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: InstagramAdapter._await_and_publish polls the status of a media container with the access token. The
+    client base URL is graph.instagram.com for IGAA tokens and graph.facebook.com for EAA tokens (lines 22-27),
+    so the call has two possible destinations; this record is the Facebook Graph one.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-adapter
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+- id: marketmenow-flow-token-refresh-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/token_manager.py
+    start_line: 48
+    end_line: 56
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: TokenManager.refresh sends the app id, app secret and long-lived token to graph.facebook.com /oauth/access_token.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-token-manager
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+    - dpx:ClientSecret
+- id: marketmenow-flow-token-debug-facebook-graph
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:facebook_graph
+    name: Service to facebook_graph
+  evidence:
+    file_path: src/adapters/instagram/token_manager.py
+    start_line: 66
+    end_line: 69
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: TokenManager.debug_token sends the token to inspect, and an app token built from the app id and app
+    secret (line 65), to graph.facebook.com /debug_token.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-facebook-graph-token-manager
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: facebook_graph
+        component_subtype: saas_service
+        vendor: facebook_graph
+    data_categories:
+    - dpx:AccessToken
+    - dpx:ClientSecret
+- id: marketmenow-flow-image-upload-init-linkedin
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:linkedin
+    name: Service to linkedin
+  evidence:
+    file_path: src/adapters/linkedin/api_client.py
+    start_line: 44
+    end_line: 47
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: LinkedInAPIClient.upload_image sends the author URN as the owner of a new image to api.linkedin.com
+    /rest/images; the client carries the Bearer token (line 28).
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-linkedin-api-client
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: linkedin
+        component_subtype: saas_service
+        vendor: linkedin
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+- id: marketmenow-flow-image-upload-linkedin
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:linkedin
+    name: Service to linkedin
+  evidence:
+    file_path: src/adapters/linkedin/api_client.py
+    start_line: 55
+    end_line: 62
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: LinkedInAPIClient.upload_image puts the image bytes, with the Bearer token, to the upload URL that
+    LinkedIn returned (line 51).
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Lead from a scanner mismatch, confirmed in the code of a fully labelled file: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-linkedin-api-client
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: linkedin
+        component_subtype: saas_service
+        vendor: linkedin
+    data_categories:
+    - dpx:AccessToken
+- id: marketmenow-flow-read-reddit
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:reddit
+    name: Service to reddit
+  evidence:
+    file_path: src/adapters/reddit/client.py
+    start_line: 160
+    end_line: 160
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: RedditClient._get sends the reddit_session cookie to www.reddit.com and reads back the account and
+    other people's posts. It is the only GET request in the class; get_me, get_subreddit_posts, search_subreddit
+    and get_post_detail call it.
+  dfd3_attributes:
+    dfd3_kind: data_flow
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 5 (vendor call sites)
+    adjudication_note: 'Added by a full read of the fully labelled scope: this vendor request had no flow record
+      (one flow per data-access call site and destination).'
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    flow_type: api_call
+    disposition_candidate: graph_edge
+    source_entity_id: marketmenow::marketmenow-adapter-service
+    target_entity_id: marketmenow::marketmenow-reddit-client
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: reddit
         component_subtype: saas_service
         vendor: reddit
     data_categories:
