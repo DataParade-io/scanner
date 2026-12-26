@@ -138,10 +138,24 @@ annotations:
     rationale: resetPasswordToken is a one-time secret emailed to the user to authorize a password reset.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: services/auth.ts:36-42 stores the raw reset token.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: strapi-registration-token
     layer: data_items
     subject:
@@ -158,10 +172,24 @@ annotations:
     rationale: registrationToken is a private invite token used to complete admin account registration.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: services/user.ts:57 stores the raw registration token.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: strapi-session-id
     layer: data_items
     subject:
@@ -172,15 +200,19 @@ annotations:
       start_line: 32
       end_line: 35
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: sessionId uniquely identifies a session row; whether it is an access_token is not source-fixed.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data items: the id of a sign-in session row is not personal; the user key beside it is the person''s id.'
   - id: strapi-session-user-id
     layer: data_items
     subject:
@@ -273,16 +305,20 @@ annotations:
       start_line: 50
       end_line: 56
     expected:
-      status: positive
+      status: negative
       labels:
         - dpx:AccessToken
     rationale: Api Token accessKey is the stored API credential string.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 (README, 2026-12-22) applied to data items: services/api-token.ts:772 stores a hash of the key, and a hash of a token is not personal.'
   - id: strapi-api-token-encrypted-key
     layer: data_items
     subject:
@@ -295,11 +331,93 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
+        - dpx:AccessToken
     rationale: Api Token encryptedKey is the encrypted form of the API key.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - pd:SecretText
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 3 and 5 (README, 2026-12-22) applied to data items: the key can be decrypted (services/api-token.ts:754, :661); admin tokens belong to a person (adminUserOwner), content tokens have no owner.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: strapi-session-device-id
+    layer: data_items
+    subject:
+      key: data_item:deviceId
+      name: deviceId
+    evidence:
+      file_path: packages/core/admin/server/src/content-types/session.ts
+      start_line: 46
+      end_line: 52
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: deviceId, the id of the device a user signs in from.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 21 (README, 2026-12-22) applied to data items: an id the system keeps for one device over time (shared/utils/session-auth.ts:129-138) is pd:UID.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: strapi-api-token-admin-user-owner
+    layer: data_items
+    subject:
+      key: data_item:adminUserOwner
+      name: adminUserOwner
+    evidence:
+      file_path: packages/core/admin/server/src/content-types/api-token.ts
+      start_line: 85
+      end_line: 92
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: adminUserOwner, the admin user who owns the token.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): a key that points to a person''s record.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

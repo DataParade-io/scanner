@@ -230,16 +230,20 @@ annotations:
       start_line: 457
       end_line: 461
     expected:
-      status: positive
+      status: negative
       labels:
         - dpx:AccessToken
     rationale: api_key returns api_token.value, a bearer credential used to access the API.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 4 (README): the method returns api_token.value, which the Token record already counts (redmine-token-value).'
   - id: redmine-token-value
     layer: data_items
     subject:
@@ -256,10 +260,24 @@ annotations:
     rationale: generate_new_token assigns Token.generate_token_value to value, the stored bearer secret for session and API tokens.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5, 10 and 35 (README, 2026-12-22) applied to data items: token.rb:47-49 stores the raw value. The column holds API, feed, recovery, registration and session tokens by row; dpx:AccessToken is the type of all but the session rows.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: redmine-twofa-totp-key
     layer: data_items
     subject:
@@ -276,10 +294,24 @@ annotations:
     rationale: twofa_totp_key is stored ciphered and backs two-factor authentication secrets.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data items: a TOTP secret is pd:SecretText.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:SecretText
+      proposed_concept_leaf: pd:SecretText
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:SecretText
+      candidate_confidence: high
+      evidence_validation: verified
   - id: redmine-auth-source-password
     layer: data_items
     subject:
@@ -290,16 +322,20 @@ annotations:
       start_line: 63
       end_line: 68
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:SecretText
     rationale: account_password is a ciphered bind credential for external auth source connections.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: the account the application uses to bind to the directory server is a secret of the application (auth_source_ldap.rb:72).'
   - id: redmine-salt
     layer: data_items
     subject:
@@ -373,14 +409,14 @@ annotations:
     rationale: User#remote_ip is the transient client IP used during login.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: claude-opus-5.5
       review_method: agent_review
-      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
-      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 6 (README, 2026-12-22) applied to data items: the IP address of a person is pd:IPAddress.'
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:IPAddress
@@ -389,6 +425,8 @@ annotations:
         - pd:Tracking
         - pd:DeviceBased
         - pd:IPAddress
+      candidate_confidence: high
+      evidence_validation: verified
   - id: redmine-members-user-id
     layer: data_items
     subject:

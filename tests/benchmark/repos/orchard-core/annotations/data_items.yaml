@@ -203,10 +203,24 @@ annotations:
     rationale: ResetToken holds the generated password-reset token for the user.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: UserService.cs:218 stores the raw reset token.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: orchard-forgot-password-username-or-email
     layer: data_items
     subject:
@@ -248,16 +262,20 @@ annotations:
       start_line: 34
       end_line: 34
     expected:
-      status: positive
+      status: negative
       labels:
         - dpx:ClientSecret
     rationale: ClientSecret is the confidential credential for an OpenId client application.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a client secret is a secret of the application, not of a person.'
   - id: orchard-openid-token-subject
     layer: data_items
     subject:
@@ -306,10 +324,24 @@ annotations:
     rationale: Payload stores reference-token data that may be encrypted at rest.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 3 and 5 (README, 2026-12-22) applied to data items: the payload is the token itself, issued to a subject (Subject at :78); a row can also belong to an application.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
   - id: orchard-user-token-value
     layer: data_items
     subject:
@@ -325,10 +357,14 @@ annotations:
     rationale: UserToken.Value has no source-fixed token type; treat as unconstrained like Gitea free text.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
+      proposed_at: '2026-08-30'
       review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 4 (README, 2026-12-22) applied to data items: the value is a recovery code, an authenticator key or a login provider token by row (UserStore.cs:28-31, :827-835), so it has several types. A data-item record holds one.'
   - id: orchard-remember-me-not-pii
     layer: data_items
     subject:
@@ -441,14 +477,30 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:AccessToken
+        - pd:SecretText
     rationale: User.SecurityStamp is the identity stamp used to invalidate sessions.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_labels:
+        - dpx:AccessToken
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 27 (README, 2026-12-22) applied to data items: Guide gap: no rule names a security stamp; the nearest rule is the secret from which a person''s codes and tokens are made. ASP.NET Core Identity uses the stamp of the user for that.'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:SecretText
+      proposed_concept_leaf: pd:SecretText
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:SecretText
+      candidate_confidence: high
+      evidence_validation: verified
   - id: orchard-core-id-uid-8
     layer: data_items
     subject:
@@ -480,5 +532,71 @@ annotations:
         - pd:External
         - pd:Identifying
         - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: orchard-reset-form-token
+    layer: data_items
+    subject:
+      key: data_item:ResetToken
+      name: ResetToken
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs
+      start_line: 11
+      end_line: 11
+    expected:
+      status: positive
+      labels:
+        - dpx:AccessToken
+    rationale: ResetPasswordForm.ResetToken, the token the user sends back.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied to data items: a field in a form takes the type of the stored field (label pass 4).'
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:AccessToken
+      proposed_concept_leaf: dpx:AccessToken
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - dpx:AccessToken
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: orchard-reset-form-new-password
+    layer: data_items
+    subject:
+      key: data_item:NewPassword
+      name: NewPassword
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs
+      start_line: 9
+      end_line: 9
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: ResetPasswordForm.NewPassword.
+    provenance:
+      proposed_by: claude-label-pass
+      proposed_at: '2026-12-25'
+      review_state: accepted
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: A stored field of a kind that the conventions already settle, with no record in a file the scope claims in full.
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       evidence_validation: verified

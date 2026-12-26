@@ -9,15 +9,19 @@ annotations:
       start_line: 20
       end_line: 29
     expected:
-      status: ambiguous
+      status: negative
       labels: []
     rationale: EntityID.value is a generic identity wrapper with no source-fixed person or credential type.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Data-item convention 1 (README): a primary key shared by every model is not a user identifier.'
   - id: exposed-database-url
     layer: data_items
     subject:
@@ -28,16 +32,20 @@ annotations:
       start_line: 23
       end_line: 24
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:SecretText
     rationale: DatabaseApi.url is the JDBC connection URL, which may embed database credentials.
     provenance:
       proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      proposed_at: '2026-08-30'
+      review_state: rejected
+      reviewed_by: claude-label-pass
+      reviewed_at: '2026-12-25'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-7 (main set, stored-field rulings 2026-12-22)
+      adjudication_note: 'Stored-field ruling 5 (README, 2026-12-22) applied to data items: a database connection string is a setting or secret of the application.'
   - id: exposed-no-email-field
     layer: data_items
     subject:
