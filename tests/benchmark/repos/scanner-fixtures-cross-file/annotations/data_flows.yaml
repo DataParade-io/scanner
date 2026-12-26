@@ -6,20 +6,23 @@ annotations:
     name: Service to cerebras
   evidence:
     file_path: raw-http-integrations/python/cross_file/llm.py
-    start_line: 7
-    end_line: 7
+    start_line: 12
+    end_line: 15
   expected:
     status: positive
     labels:
     - data_flow
-  rationale: fast is an OpenAI client whose base_url is Settings.FAST_LLM_BASE_URL, default api.cerebras.ai (settings.py
-    line 7); summarize sends the transcript (line 12).
+  rationale: summarize sends the transcript through fast, an OpenAI client (line 7) whose base_url is Settings.FAST_LLM_BASE_URL, default api.cerebras.ai (settings.py line 7).
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 6 (fixture sending lines)
+    adjudication_note: cited at the call that sends the data; it cited line 7, where the client is set up
   flow_canonical:
     identity_key: flow:asset:service->third_party:ai_provider
     disposition_candidate: graph_edge
@@ -43,20 +46,23 @@ annotations:
     name: Service to openrouter
   evidence:
     file_path: raw-http-integrations/python/cross_file/llm.py
-    start_line: 8
-    end_line: 8
+    start_line: 20
+    end_line: 23
   expected:
     status: positive
     labels:
     - data_flow
-  rationale: router is an OpenAI client whose base_url is Settings.ROUTER_BASE_URL, default openrouter.ai (settings.py
-    line 9); draft_reply sends the customer message (line 20).
+  rationale: draft_reply sends the customer message through router, an OpenAI client (line 8) whose base_url is Settings.ROUTER_BASE_URL, default openrouter.ai (settings.py line 9).
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-29'
     review_state: accepted
-    reviewed_by: ryan-porter
-    reviewed_at: '2026-10-29'
+    prior_reviewed_by: ryan-porter
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: full_read
+    adjudicated_in_run: data-flows label pass 6 (fixture sending lines)
+    adjudication_note: cited at the call that sends the data; it cited line 8, where the client is set up
   flow_canonical:
     identity_key: flow:asset:service->third_party:ai_provider
     disposition_candidate: graph_edge
