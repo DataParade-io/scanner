@@ -169,14 +169,28 @@ annotations:
     status: positive
     labels:
     - dpx:AccessToken
-  rationale: User.activationKey is the account activation token; outside the closed concept map.
+  rationale: User.activationKey is the account activation token.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied
+      to data items: RegistrationService.java:89 stores the raw activation key.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
 - id: jhipster-user-reset-key
   layer: data_items
   subject:
@@ -190,14 +204,28 @@ annotations:
     status: positive
     labels:
     - dpx:AccessToken
-  rationale: User.resetKey is the password reset token; outside the closed concept map.
+  rationale: User.resetKey is the password reset token.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied
+      to data items: UserService.java:78 and :101 store the raw reset key.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
 - id: jhipster-managed-user-password
   layer: data_items
   subject:
@@ -298,14 +326,28 @@ annotations:
     status: positive
     labels:
     - dpx:AccessToken
-  rationale: KeyAndPasswordVM.key is the reset key sent with the new password; outside the closed concept map.
+  rationale: KeyAndPasswordVM.key is the reset key sent with the new password.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 10 and 35 (README, 2026-12-22) applied
+      to data items: the raw reset key the user sends back.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:AccessToken
+    proposed_concept_leaf: dpx:AccessToken
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - dpx:AccessToken
+    candidate_confidence: high
+    evidence_validation: verified
 - id: jhipster-reset-new-password
   layer: data_items
   subject:
@@ -357,6 +399,74 @@ annotations:
     review_method: agent_review
     adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
     adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. User.java:33 declares User.id (@Id, column id, 33-36), the user primary key"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-image-url
+  layer: data_items
+  subject:
+    key: data_item:imageUrl
+    name: imageUrl
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 72
+    end_line: 75
+  expected:
+    status: positive
+    labels:
+    - pd:Identifying
+  rationale: 'Type gap: pd:Picture. User.imageUrl, the picture URL of the user.'
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 15 (README, 2026-12-22) applied to data
+      items: a picture of a person is pd:Identifying until the taxonomy has pd:Picture.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Identifying
+    proposed_concept_leaf: pd:Identifying
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-authority-user-id
+  layer: data_items
+  subject:
+    key: data_item:user_id
+    name: user_id
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 97
+    end_line: 97
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: jhi_user_authority.user_id, the key of the user in the join table.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Label pass 3 rule: @JoinTable join columns declare the column.
+      A record of this column was removed on 2026-12-15 because it came from a scanner
+      report; it is labelled again here from the declaration in the code.'
   candidate:
     kind: data_item
     proposed_identity_key: data_item:pd:UID

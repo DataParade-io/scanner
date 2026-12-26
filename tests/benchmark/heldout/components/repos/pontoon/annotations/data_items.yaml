@@ -165,14 +165,28 @@ annotations:
     status: positive
     labels:
     - pd:Identifying
-  rationale: UserProfile.bio, free text the user writes about themself; contents not fixed.
+  rationale: UserProfile.bio, free text the user writes about themself; contents not
+    fixed.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
     review_method: agent_review
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Stored-field ruling 24 (README, 2026-12-22) applied to data
+      items: a profile text a person writes about themselves is pd:Identifying.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Identifying
+    proposed_concept_leaf: pd:Identifying
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    candidate_confidence: high
+    evidence_validation: verified
 - id: pontoon-profile-contact-email
   layer: data_items
   subject:
@@ -283,5 +297,74 @@ annotations:
     proposed_identity_key: data_item:pd:EmailAddress
     proposed_concept_leaf: pd:EmailAddress
     proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pontoon-profile-user
+  layer: data_items
+  subject:
+    key: data_item:user
+    name: user
+  evidence:
+    file_path: pontoon/base/models/user_profile.py
+    start_line: 13
+    end_line: 15
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: UserProfile.user, a one-to-one key to the Django user and the primary
+    key of the profile.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: mismatch_adjudication
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Data-item convention 1: a key that points to a person''s record.'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: pontoon-action-log-performed-by
+  layer: data_items
+  subject:
+    key: data_item:performed_by
+    name: performed_by
+  evidence:
+    file_path: pontoon/base/models/user.py
+    start_line: 82
+    end_line: 82
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: The query filters ActionLog.performed_by, the foreign key to the user
+    who acted.
+  provenance:
+    proposed_by: claude-label-pass
+    proposed_at: '2026-12-25'
+    review_state: accepted
+    reviewed_by: claude-label-pass
+    reviewed_at: '2026-12-25'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-4 (file census, stored-field rulings 2026-12-22)
+    adjudication_note: 'Label pass 3 rule: one record at the first use of a person''s
+      key whose table is not declared in scope (pontoon/actionlog/models.py:76).'
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
     candidate_confidence: high
     evidence_validation: verified
