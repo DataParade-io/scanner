@@ -127,6 +127,8 @@ export interface DetectedDataFlow extends RuleProvenance {
    * adds them to the categories that the call site names.
    */
   inheritedDataCategories?: string[];
+  /** Calls of the helper that makes this request. The data that they pass goes out with it. */
+  callerLocations?: SourceLocation[];
   dataSubjectCategories?: string[];
   processingPurpose?: string[];
   actions?: string[];

@@ -134,87 +134,35 @@ export function findTargetThirdPartyComponent(
   finding: RawFinding,
   components: DetectedComponent[],
 ): DetectedComponent | undefined {
-  const serviceName =
-    typeof finding.properties?.serviceName === "string"
-      ? normalizeKey(finding.properties.serviceName as string)
-      : "";
-  const client =
-    typeof finding.properties?.client === "string"
-      ? normalizeKey(finding.properties.client as string)
-      : "";
-  const findingName = normalizeKey(finding.name);
-  const findingUrlKeys = externalFindingUrlMatchKeys(finding);
+  const text = (value: unknown): string => (typeof value === "string" ? normalizeKey(value) : "");
   const findingSectionId = getSectionIdFromFinding(finding);
+  const findingUrlKeys = externalFindingUrlMatchKeys(finding);
+  // In the order of the evidence: the service that the finding names comes before its client and its name.
+  const findingNames = [text(finding.properties?.serviceName), text(finding.properties?.client), normalizeKey(finding.name)].filter(Boolean);
 
-  if (findingSectionId) {
-    for (const c of components) {
-      if (c.type !== "third_party") continue;
-      if (getSectionIdFromComponent(c) !== findingSectionId) continue;
-
-      const compServiceName =
-        typeof c.properties?.serviceName === "string"
-          ? normalizeKey(c.properties.serviceName as string)
-          : "";
-      const compName = normalizeKey(c.name);
-
-      if (serviceName && (compServiceName === serviceName || compName === serviceName)) {
-        return c;
-      }
-      if (client && (compServiceName === client || compName === client)) return c;
-      if (findingName && (compName === findingName || compServiceName === findingName)) {
-        return c;
-      }
-
-      if (findingUrlKeys.size > 0) {
-        const compUrlKeys = thirdPartyComponentUrlMatchKeys(c);
-        for (const fk of findingUrlKeys) {
-          if (compUrlKeys.has(fk)) return c;
-        }
-        if (compServiceName.length >= 4) {
-          for (const fk of findingUrlKeys) {
-            if (fk.includes(compServiceName) || compServiceName.includes(fk)) {
-              return c;
-            }
-          }
-        }
-      }
+  const bestOf = (candidates: DetectedComponent[]): DetectedComponent | undefined => {
+    // A vendor of the same name is the target. An address can fit several vendors of one company
+    // (`www.googleapis.com` serves many Google products), so it decides only when no name does.
+    for (const name of findingNames) {
+      const named = candidates.find((c) => text(c.properties?.serviceName) === name || normalizeKey(c.name) === name);
+      if (named) return named;
     }
-  }
-
-  if (isConcreteServiceSectionId(findingSectionId)) {
-    return undefined;
-  }
-
-  for (const c of components) {
-    if (c.type !== "third_party") continue;
-    const compServiceName =
-      typeof c.properties?.serviceName === "string"
-        ? normalizeKey(c.properties.serviceName as string)
-        : "";
-    const compName = normalizeKey(c.name);
-    if (serviceName && (compServiceName === serviceName || compName === serviceName)) {
-      return c;
-    }
-    if (client && (compServiceName === client || compName === client)) return c;
-    if (findingName && (compName === findingName || compServiceName === findingName)) {
-      return c;
-    }
-
-    if (findingUrlKeys.size > 0) {
+    if (findingUrlKeys.size === 0) return undefined;
+    return candidates.find((c) => {
       const compUrlKeys = thirdPartyComponentUrlMatchKeys(c);
-      for (const fk of findingUrlKeys) {
-        if (compUrlKeys.has(fk)) return c;
-      }
-      if (compServiceName.length >= 4) {
-        for (const fk of findingUrlKeys) {
-          if (fk.includes(compServiceName) || compServiceName.includes(fk)) {
-            return c;
-          }
-        }
-      }
-    }
+      const compServiceName = text(c.properties?.serviceName);
+      return [...findingUrlKeys].some(
+        (key) => compUrlKeys.has(key) || (compServiceName.length >= 4 && (key.includes(compServiceName) || compServiceName.includes(key))),
+      );
+    });
+  };
+
+  const thirdParties = components.filter((c) => c.type === "third_party");
+  if (findingSectionId) {
+    const inSection = bestOf(thirdParties.filter((c) => getSectionIdFromComponent(c) === findingSectionId));
+    if (inSection) return inSection;
   }
-  return undefined;
+  return isConcreteServiceSectionId(findingSectionId) ? undefined : bestOf(thirdParties);
 }
 
 /**

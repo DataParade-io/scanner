@@ -1,0 +1,53 @@
+schema: rules/v1
+pack: payment-payload-category
+kind: data_category
+version: 1
+description: >-
+  Data that a call to a payment provider carries, beyond the categories that personal-data names
+  give. These rules are read only for a flow into a payment provider, because words such as
+  subscription and price mean other things elsewhere (a cloud account, a message queue).
+rules:
+  - id: payment-payload-category/purchase
+    languages: [any]
+    match:
+      any:
+        - '(?:^|[^a-z])(?:line|subscription)[_ -]?items?\b'
+        - 'LineItems?\b'
+        - '\bsubscriptions?\b'
+        - '\w_subscription(?:_id)?\b'
+        - 'Subscription(?:s|ID|Id)?\b'
+        - '\bcheckout\.sessions\.create\b'
+    outcome: { category: 'pd:Purchase' }
+    reason: The subscription or the items of a checkout that the code sends to a payment provider say what the person buys.
+    fixtures:
+      positive:
+        - code: 'sub, err := s.stripe.GetSubscription(u.Billing.StripeSubscriptionID)'
+          outcome: { category: 'pd:Purchase' }
+        - code: 'const plan = await stripe.subscriptions.retrieve(id);'
+          outcome: { category: 'pd:Purchase' }
+        - code: '    line_items: ['
+          outcome: { category: 'pd:Purchase' }
+      negative:
+        - code: 'const customer = await stripe.customers.retrieve(id);'
+
+  - id: payment-payload-category/transaction
+    languages: [any]
+    match:
+      any:
+        - '\b(?:charges|invoices|payment_?intents|refunds|payouts|transactions|transfers)\s*(?:\.|->)\s*\w+\s*\('
+        - '\b(?:out_)?trade_no\b'
+        - '\b(?:total|order|pay|payment|paid|refund|transaction)_?amount\b'
+        - '\b(?:total|order|pay|payment|paid|refund|transaction)Amount\b'
+        - '\bamount\s*[:=]'
+    outcome: { category: 'pd:Transaction' }
+    reason: The number, the amount or the resource of a payment that the code sends to a payment provider is transaction data.
+    fixtures:
+      positive:
+        - code: '        bizContent.put("out_trade_no", order.getSn());'
+          outcome: { category: 'pd:Transaction' }
+        - code: 'await stripe.refunds.create({ charge });'
+          outcome: { category: 'pd:Transaction' }
+        - code: '  amount: 1200,'
+          outcome: { category: 'pd:Transaction' }
+      negative:
+        - code: 'const customer = await stripe.customers.retrieve(id);'

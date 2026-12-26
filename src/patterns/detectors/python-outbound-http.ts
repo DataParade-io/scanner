@@ -152,6 +152,10 @@ class Resolver {
     return this.moduleOf(scope).model;
   }
 
+  modulePathOf(scope: PyScope): string {
+    return this.moduleOf(scope).path;
+  }
+
   private text(scope: PyScope, expr: PyExpr): string {
     return exprText(this.moduleOf(scope).model, expr);
   }
@@ -612,6 +616,21 @@ function positionalParams(fn: PyScope): string[] {
   return isMethod && !isStatic && (names[0] === "self" || names[0] === "cls") ? names.slice(1) : names;
 }
 
+/** True when the code names `name` as a whole word more than once: its definition and a use. */
+function isNamedAgain(content: string, name: string): boolean {
+  const isWord = (char: string | undefined): boolean => char !== undefined && (char === "_" || char.toLowerCase() !== char.toUpperCase() || (char >= "0" && char <= "9"));
+  let count = 0;
+  for (let at = content.indexOf(name); at >= 0; at = content.indexOf(name, at + name.length)) {
+    if (!isWord(content[at - 1]) && !isWord(content[at + name.length])) count += 1;
+    if (count > 1) return true;
+  }
+  return false;
+}
+
+function destinationName(d: Destination): string {
+  return d.subType ? `${d.serviceName} ${d.subType}` : d.serviceName;
+}
+
 function product(left: Val[], right: Val[]): Val[] {
   const out: Val[] = [];
   for (const l of left) {
@@ -990,6 +1009,19 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return names.join(" ").toLowerCase();
   };
 
+  /** The finding of each vendor and line, by the key of `emitted`. */
+  const reported = new Map<string, RawFinding>();
+  /**
+   * Records on the finding of a line that calls a helper where the helper makes the request. The flow is
+   * at the request; the line that calls the helper adds the data that it passes.
+   */
+  const addRequestPlace = (key: string, place: string): void => {
+    const properties = reported.get(key)?.properties;
+    if (!properties) return;
+    const places = Array.isArray(properties.requestAt) ? properties.requestAt.map(String) : [];
+    if (!places.includes(place)) properties.requestAt = [...places, place];
+  };
+
   const emit = (
     call: PyCall,
     destinations: Destination[],
@@ -1002,11 +1034,14 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
         emitRemoteService(call, d, extra, patternId, confidence);
         continue;
       }
-      const name = d.subType ? `${d.serviceName} ${d.subType}` : d.serviceName;
+      const name = destinationName(d);
       const sites = [{ startLine: call.startLine, endLine: call.endLine }, ...d.sites];
-      for (const site of sites) {
+      for (const [index, site] of sites.entries()) {
         const dedupe = `${name}|${site.startLine}|${site.endLine}`;
-        if (emitted.has(dedupe)) continue;
+        if (emitted.has(dedupe)) {
+          if (index > 0) addRequestPlace(dedupe, `${filePath}:${call.startLine}`);
+          continue;
+        }
         emitted.add(dedupe);
         findings.push({
           pattern: patternId,
@@ -1021,6 +1056,8 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
             ...extra,
           },
         });
+        reported.set(dedupe, findings[findings.length - 1]!);
+        if (index > 0) addRequestPlace(dedupe, `${filePath}:${call.startLine}`);
       }
     }
   };
@@ -1265,6 +1302,18 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return value;
   };
 
+  /**
+   * True for a call in a local function that nothing in the file names again: it never runs. Generated
+   * clients carry a set of such helpers (one for each HTTP method) and use one.
+   */
+  const inUnusedLocalFunction = (call: PyCall): boolean => {
+    for (let scope: PyScope | undefined = call.scope; scope?.parent; scope = scope.parent) {
+      if (scope.kind !== "function" || scope.parent.kind !== "function" || scope.decorators.length > 0) continue;
+      if (!isNamedAgain(content, scope.name)) return true;
+    }
+    return false;
+  };
+
   const outgoingLines = new Set<number>();
   const recordOutgoing = (call: PyCall): void => {
     for (let l = call.startLine; l <= call.endLine; l += 1) outgoingLines.add(l);
@@ -1283,7 +1332,12 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const ctx = ctxFor(call, 0);
     const callee = call.callee ?? "";
     if (mainInfo.constructorLibrary(callee)) recordOutgoing(call);
-    if (handleTraced(call, mainInfo, ctx, call, false)) {
+    const first = findings.length;
+    const isOutbound = handleTraced(call, mainInfo, ctx, call, false);
+    if (findings.length > first && inUnusedLocalFunction(call)) {
+      for (const finding of findings.slice(first)) finding.properties = { ...finding.properties, partOfRequest: true };
+    }
+    if (isOutbound) {
       recordOutgoing(call);
       continue;
     }
@@ -1312,7 +1366,10 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const innerInfo = owner === model ? mainInfo : moduleInfoFor(owner, libraries);
     for (const inner of owner.calls) {
       if (!isWithin(inner.scope, fn)) continue;
-      handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
+      if (!handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true)) continue;
+      for (const key of reported.keys()) {
+        if (key.endsWith(`|${call.startLine}|${call.endLine}`)) addRequestPlace(key, `${resolver.modulePathOf(fn)}:${inner.startLine}`);
+      }
     }
   }
 

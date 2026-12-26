@@ -1,6 +1,6 @@
 import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
-import { dedupeDataFlows } from "./dedupe";
+import { dedupeDataFlows, THIRD_PARTY_CALL_REASON } from "./dedupe";
 import { rewireFlowsThroughApplication } from "./rewire";
 import { dropCrossSectionServiceFlows } from "./drop-cross-section-flows";
 import {
@@ -50,6 +50,7 @@ function collapseSectionApiDuplicateOutboundFlows(
   }
 
   return flows.filter((flow) => {
+    if (flow.targetScopeReason === THIRD_PARTY_CALL_REASON) return true;
     const source = componentById.get(flow.sourceComponentId);
     if (!isSectionApiNode(source) || isMainApp(source)) return true;
     const sid = getSectionId(source);
