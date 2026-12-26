@@ -13,7 +13,7 @@ describe("analyzers/typescript/pattern-config - built from the rule packs", () =
   it("gives each framework the regexes of its rules", () => {
     const config = loadTypeScriptPatternConfig();
     const nest = config.routes.frameworks.find((f) => f.id === "nest");
-    expect(nest?.controllerDecoratorRegexes).toHaveLength(1);
+    expect(nest?.controllerDecoratorRegexes).toHaveLength(2);
     expect(nest?.routeDecoratorRegexes).toHaveLength(1);
     const grpc = config.routes.frameworks.find((f) => f.id === "grpc");
     expect(grpc?.routeRegexes.map((r) => r.defaultMethod)).toEqual(["RPC", "RPC"]);

@@ -737,3 +737,21 @@ rules:
       negative:
         - code: 'src/app/users/route.tsx'
         - code: 'api/models.py'
+
+  - id: detector-signals/route-table-framework
+    languages: [any]
+    match:
+      words: [laravel, symfony, rails, django_urls, spring_mvc, nest, aspnet_core_mvc]
+    outcome: { signal: route_table_framework }
+    reason: >-
+      These frameworks declare routes in a route table or in controller classes. No object in the code stands for the application
+      and holds routes, as app does in Express or Flask, so a route that no controller claims is a part of the application.
+    fixtures:
+      positive:
+        - code: laravel
+          outcome: { signal: route_table_framework }
+        - code: spring_mvc
+          outcome: { signal: route_table_framework }
+      negative:
+        - code: express
+        - code: flask

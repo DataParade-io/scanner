@@ -121,7 +121,7 @@ function storedRecordCategories(text: string): string[] {
 /**
  * Observed data categories for one flow, or undefined when the flow is not checked. A flow into
  * a third party (`toThirdParty`) also reads the payload rules, and one into a payment provider the rules for payments.
- * A flow into a database (`toDatabase`) also reads the rules for stored records, on the call and its objects only.
+ * A flow into a database or a message broker (`toDatabase`) also reads the rules for stored records, on the call and its objects only.
  */
 export function flowDataCategories(
   flow: DetectedDataFlow,
@@ -189,7 +189,7 @@ export function annotateFlowDataCategories(
   const paymentProviderIds = new Set(
     components.filter((component) => component.type === "third_party" && component.subType === "payment_processor").map((component) => component.id),
   );
-  const databaseIds = new Set(components.filter((component) => component.type === "asset" && component.subType === "database").map((component) => component.id));
+  const databaseIds = new Set(components.filter((component) => component.type === "asset" && (component.subType === "database" || component.subType === "message_queue")).map((component) => component.id));
   const linesByPath = new Map<string, string[]>();
   const languages = new Map<string, string>();
   for (const file of files) {
