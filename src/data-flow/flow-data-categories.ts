@@ -26,7 +26,7 @@ import {
   type FlowAuthenticationRules,
 } from "./flow-authentication";
 import { docstringLines, importedNames } from "./flow-controls";
-import { argumentObjectText, typeIndexOf, type TypeIndex } from "./argument-object-categories";
+import { argumentObjectText, chainedCallText, typeIndexOf, type TypeIndex } from "./argument-object-categories";
 import { collectDataCategories, isCommentLine, withArgumentObjectCategories } from "./intra-component-lineage";
 import { carriedCredentialLines, isCredentialCategory } from "./carried-credentials";
 import { linesListingRemovedFields } from "./removed-field-lists";
@@ -110,9 +110,18 @@ function payloadCategories(line: string, toPaymentProvider: boolean): string[] {
   );
 }
 
+/** Categories that a database call carries because of the record that it reads or writes (patterns/stored-record.rules.yaml). */
+function storedRecordCategories(text: string): string[] {
+  return getRuleEngine()
+    .pack("stored-record", "data_category")
+    .matchAll(text)
+    .map((match) => match.outcome.category);
+}
+
 /**
  * Observed data categories for one flow, or undefined when the flow is not checked. A flow into
  * a third party (`toThirdParty`) also reads the payload rules, and one into a payment provider the rules for payments.
+ * A flow into a database (`toDatabase`) also reads the rules for stored records, on the call and its objects only.
  */
 export function flowDataCategories(
   flow: DetectedDataFlow,
@@ -121,6 +130,7 @@ export function flowDataCategories(
   toThirdParty = false,
   repo?: ObjectRepo,
   toPaymentProvider = false,
+  toDatabase = false,
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
   const locations = [...locationsOf(flow), ...(flow.callerLocations ?? [])];
@@ -153,6 +163,10 @@ export function flowDataCategories(
       const language = repo.languages.get(location.filePath) ?? "";
       const objectText = calls.map((i) => argumentObjectText(lines, i, language, repo.types)).join("\n");
       for (const category of withArgumentObjectCategories([], objectText)) categories.add(category);
+      if (toDatabase) {
+        const callText = calls.map((i) => chainedCallText(lines, i)).join("\n");
+        for (const category of storedRecordCategories(`${callText}\n${objectText}`)) categories.add(category);
+      }
     }
   }
   for (const category of flow.inheritedDataCategories ?? []) categories.add(category);
@@ -175,6 +189,7 @@ export function annotateFlowDataCategories(
   const paymentProviderIds = new Set(
     components.filter((component) => component.type === "third_party" && component.subType === "payment_processor").map((component) => component.id),
   );
+  const databaseIds = new Set(components.filter((component) => component.type === "asset" && component.subType === "database").map((component) => component.id));
   const linesByPath = new Map<string, string[]>();
   const languages = new Map<string, string>();
   for (const file of files) {
@@ -184,7 +199,7 @@ export function annotateFlowDataCategories(
   const repo: ObjectRepo = { types: typeIndexOf(files), languages };
   for (const flow of flows) {
     const toThirdParty = thirdPartyIds.has(flow.targetComponentId);
-    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty, repo, paymentProviderIds.has(flow.targetComponentId)));
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty, repo, paymentProviderIds.has(flow.targetComponentId), databaseIds.has(flow.targetComponentId)));
     if (categories) {
       flow.dataCategories = categories;
       addRuleIds(flow, ruleIds);

@@ -610,6 +610,28 @@ rules:
         - code: '    puts "created"'
           language: ruby
 
+  - id: flow-structure/orm-query-active-record-update
+    languages: [ruby]
+    match:
+      any:
+        - '(?<![\w:.])@?[a-z_]\w*\.update\(\s*(?:\w*params\b|[a-z_]\w*:\s)'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      `record.update(params)` or `record.update(field: value)` on an instance writes the attributes to the database.
+    fixtures:
+      positive:
+        - code: '    if child.update(child_params)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    @order.update(status: "paid")'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    digest.update(chunk)'
+          language: ruby
+        - code: '    options.update(defaults)'
+          language: ruby
+
   - id: flow-structure/orm-query-active-record-association
     languages: [ruby]
     match:

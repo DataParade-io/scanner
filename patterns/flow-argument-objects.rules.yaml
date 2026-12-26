@@ -39,7 +39,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '^[ \t]*(?:(?:const|let|var|val|final|my|auto|static)\s+)*(?:[A-Za-z_][\w<>\[\],.?*&]*\s+)?\$?([A-Za-z_]\w*)\s*(?::=|=|<-)(?![=~>])'
+        - '^[ \t]*(?:(?:const|let|var|val|final|my|auto|static)\s+)*(?:[A-Za-z_][\w<>\[\],.?*&]*\s+)?\$?([A-Za-z_]\w*)(?:\s*:\s*[A-Z][\w.<>\[\]| ]{0,60})?\s*(?::=|=|<-)(?![=~>])'
       scope: span
       flags: m
     outcome: { signal: assigned_name, value: '$1' }
@@ -47,6 +47,8 @@ rules:
       A line that assigns to a name builds the object that the name holds, in `x = ...`, `const x = ...`, `x := ...`, `$x = ...` and `Type x = ...`.
     fixtures:
       positive:
+        - code: '  const newActivity: NewActivityLog = {'
+          outcome: { signal: assigned_name, value: 'newActivity' }
         - code: '  const params = { email, name }'
           outcome: { signal: assigned_name, value: 'params' }
         - code: '    u := &User{Email: email}'
@@ -116,6 +118,85 @@ rules:
       negative:
         - code: '    save(user)'
         - code: '    User.create(attrs)'
+
+  - id: flow-argument-objects/receiver-name-ruby
+    languages: [ruby]
+    match:
+      any:
+        - '^[ \t]*(?:(?:return|if|unless|elsif)[ \t]+)?(?:@?[a-z_]\w*[ \t]*=[ \t]*)?@?([a-z_]\w*)\.[a-z_]\w*[!?]?(?=[ \t]*(?:$|\(|\)|&&|;))'
+      scope: span
+      flags: m
+    outcome: { signal: receiver_name, value: '$1' }
+    reason: >-
+      Ruby calls a method without parentheses and on an instance variable (`if child.save`, `@family.save`).
+    fixtures:
+      positive:
+        - code: '      if child.save'
+          language: ruby
+          outcome: { signal: receiver_name, value: 'child' }
+        - code: '      if @family.save'
+          language: ruby
+          outcome: { signal: receiver_name, value: 'family' }
+      negative:
+        - code: '      Family.first'
+          language: ruby
+
+  - id: flow-argument-objects/constructed-receiver
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:(?:const|let|var|val|final)[ \t]+)?(?:[A-Z][\w<>]*[ \t]+)?[$@]?([a-z_]\w*)[ \t]*(?::=|=)[ \t]*(?:&|new[ \t]+)\\?(?:\w+[.\\])*[A-Z]\w*[ \t]*[({]'
+      scope: span
+      flags: m
+    outcome: { signal: constructed_receiver, value: '$1' }
+    reason: >-
+      A name that a statement sets to a new record (`user = new User(data)`, `u := &User{...}`) holds what the constructor gets.
+    fixtures:
+      positive:
+        - code: '    const user = new User({ email });'
+          outcome: { signal: constructed_receiver, value: 'user' }
+        - code: '    u := &model.User{Name: name}'
+          outcome: { signal: constructed_receiver, value: 'u' }
+      negative:
+        - code: '    const user = await User.findById(id);'
+
+  - id: flow-argument-objects/constructed-receiver-python
+    languages: [python, kotlin]
+    match:
+      any:
+        - '^[ \t]*(?:(?:val|var)[ \t]+)?([a-z_]\w*)[ \t]*=[ \t]*(?:\w+\.)*[A-Z]\w*\('
+      scope: span
+      flags: m
+    outcome: { signal: constructed_receiver, value: '$1' }
+    reason: >-
+      Python and Kotlin build a record by calling its class (`project = Project(owner=request.user)`).
+    fixtures:
+      positive:
+        - code: '    project = Project(owner=request.user)'
+          language: python
+          outcome: { signal: constructed_receiver, value: 'project' }
+      negative:
+        - code: '    project = Project.objects.get(code=code)'
+          language: python
+
+  - id: flow-argument-objects/constructed-receiver-ruby
+    languages: [ruby]
+    match:
+      any:
+        - '^[ \t]*@?([a-z_]\w*)[ \t]*=[ \t]*@?[\w.:]+\.(?:new|build)\('
+      scope: span
+      flags: m
+    outcome: { signal: constructed_receiver, value: '$1' }
+    reason: >-
+      Ruby builds a record with `new` or `build`, on a class or on an association (`child = family.children.new(child_params)`).
+    fixtures:
+      positive:
+        - code: '      child = family.children.new(child_params)'
+          language: ruby
+          outcome: { signal: constructed_receiver, value: 'child' }
+      negative:
+        - code: '      child = family.children.find(params[:id])'
+          language: ruby
 
   - id: flow-argument-objects/typed-name-colon
     languages: [any]
@@ -228,6 +309,29 @@ rules:
       negative:
         - code: 'const klass = getClass()'
         - code: '    return new User();'
+
+  - id: flow-argument-objects/function-declaration-assigned
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '^[ \t]*(?:module\.)?exports\.([A-Za-z_]\w*)[ \t]*=[ \t]*(?:async[ \t]*)?(?:function\b|\()'
+        - '^[ \t]*(?:export[ \t]+)?(?:const|let|var)[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*(?:async[ \t]*)?(?:function\b|\([^()]{0,200}\)[ \t]*=>)'
+      scope: span
+      flags: m
+    outcome: { signal: function_declaration, value: '$1' }
+    reason: >-
+      A function that a module assigns to an export or to a constant declares the function under that name.
+    fixtures:
+      positive:
+        - code: 'exports.postUpdateProfile = async (req, res, next) => {'
+          language: javascript
+          outcome: { signal: function_declaration, value: 'postUpdateProfile' }
+        - code: 'export const saveUser = async (data) => {'
+          language: typescript
+          outcome: { signal: function_declaration, value: 'saveUser' }
+      negative:
+        - code: 'exports.limit = 20;'
+          language: javascript
 
   - id: flow-argument-objects/function-declaration
     languages: [any]
