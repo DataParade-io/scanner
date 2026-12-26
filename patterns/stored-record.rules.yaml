@@ -1,0 +1,244 @@
+# Personal data that a call into a database carries because of the record that it reads or writes.
+#
+# A call such as `user.save()` or `Project(owner=request.user)` names no field, and it still moves the
+# key of a person: the row is the person's record, or it points to one. These rules read only the text of a
+# database call and of the object that the call passes or acts on, never the lines around the call.
+# `src/data-flow/flow-data-categories.ts` applies them to the flows into a database.
+schema: rules/v1
+pack: stored-record
+kind: data_category
+version: 1
+description: >-
+  Personal-data types that a database call moves because of the record that it reads or writes: the record of a
+  person, a reference to a person, and the fields of a person's record whose names are too general elsewhere.
+rules:
+  - id: stored-record/person-receiver
+    languages: [any]
+    match:
+      any:
+        - '(?<![\w$@>.])[$@]?(?:\w{1,40}_)?(?:user|member|customer|person|employee|patient|student|subscriber)(?:\?\.|\.|->)(?:save|update|delete|destroy|remove|refresh|reload|touch|restore|increment|decrement)\w{0,30}[!?]?(?![\w:])'
+        - '(?<![\w$@>.])[$@]?[a-z]\w{0,40}(?:User|Member|Customer|Person|Employee|Patient|Student|Subscriber)(?:\?\.|\.|->)(?:save|update|delete|destroy|remove|refresh|reload|touch|restore|increment|decrement)\w{0,30}[!?]?(?![\w:])'
+        - '[$@](?:\w{1,40}_|[a-z]\w{0,40}(?=[A-Z]))?(?:[Uu]ser|[Mm]ember|[Cc]ustomer|[Ee]mployee|[Pp]atient|[Ss]tudent)->\w{1,40}\(\)->\w'
+      scope: span
+    outcome: { category: 'pd:UID' }
+    reason: The call writes, reloads or deletes the record of a person, or follows a relation of that record, so it carries the key of the person.
+    fixtures:
+      positive:
+        - code: '    await user.save();'
+          outcome: { category: 'pd:UID' }
+        - code: '    $currentUser->socialAccounts()->save($account);'
+          outcome: { category: 'pd:UID' }
+        - code: '    if @customer.destroy'
+          outcome: { category: 'pd:UID' }
+      negative:
+        - code: '    project.save()'
+        - code: '    user_agent.update(value)'
+        - code: '    $image->tags()->sync($tags);'
+
+  - id: stored-record/person-model
+    languages: [any]
+    match:
+      any:
+        - '(?<![\w.])(?:[A-Z]\w{0,40})?(?:User|Member|Customer|Person|Employee|Patient|Student|Subscriber)s?(?:\.|::)(?:objects|query|where|find|get|first|create|update|delete|destroy|insert|upsert|exists|count)\w{0,30}'
+        - '\b(?:from|into|insert|update|delete|get_object_or_404|get_list_or_404)\s*\(\s*(?:[a-z]\w{0,20}\.)?(?:[Uu]sers?|[Mm]embers?|[Cc]ustomers?|[Ee]mployees?|[Pp]atients?|[Ss]tudents?|[Ss]ubscribers?)\s*[,)]'
+        - '\b(?:prisma|db|tx)\.(?:query\.)?(?:users?|members?|customers?|employees?|patients?|students?|subscribers?)\.\w'
+        - '\b(?:FROM|INTO|UPDATE|JOIN)\s{1,8}[\x22\x60]?(?:\w{1,30}\.)?(?:users?|members?|customers?|employees?|patients?|students?|subscribers?)\b'
+      scope: span
+    outcome: { category: 'pd:UID' }
+    reason: The call reads or writes the table of people, whose rows have the key of a person.
+    fixtures:
+      positive:
+        - code: '    return User::query()->findOrFail($id);'
+          outcome: { category: 'pd:UID' }
+        - code: '    Member.objects.filter(project=project).delete()'
+          outcome: { category: 'pd:UID' }
+        - code: '    await db.update(users).set({ role })'
+          outcome: { category: 'pd:UID' }
+        - code: '    rows, err := db.Query("SELECT id FROM users WHERE active")'
+          outcome: { category: 'pd:UID' }
+      negative:
+        - code: '    UserAgent.objects.count()'
+        - code: '    await db.update(orders).set({ state })'
+        - code: '    Project.objects.get(code=code)'
+
+  - id: stored-record/person-reference
+    languages: [any]
+    match:
+      any:
+        - '[(,{]\s*[\x27\x22]?(?:\w{1,40}__)?(?:user|owner|member|customer|employee|patient|student|author|assignee)[\x27\x22]?\s*(?:=(?!=)|:(?!:)|=>)\s*(?!true\b|false\b|none\b|null\b|nil\b|[\x27\x22{\[\d])[$@&*]?[a-z]'
+        - '(?:\.|->)(?:user|owner|member|customer|employee|patient|student|author|assignee)\s*=(?![=>])\s*(?!true\b|false\b|none\b|null\b|nil\b|[\x27\x22{\[\d])[$@&*]?[a-z]'
+        - '(?:\.|->)set(?:User|Owner|Member|Customer|Employee|Patient|Student|Author)(?:Id)?\s*\('
+      scope: span
+      flags: i
+    outcome: { category: 'pd:UID' }
+    reason: The record points to a person (`owner=request.user`, `project.owner = user`, `setMemberId(...)`), and that reference is the key of the person.
+    fixtures:
+      positive:
+        - code: '    project = Project(owner=request.user)'
+          outcome: { category: 'pd:UID' }
+        - code: '    project.owner = request.user'
+          outcome: { category: 'pd:UID' }
+        - code: '    history.setMemberId(member.getId());'
+          outcome: { category: 'pd:UID' }
+      negative:
+        - code: '    project = Project(name=name)'
+        - code: '    const options = { owner: true };'
+        - code: '    if (task.owner == null) return;'
+
+  - id: stored-record/person-name
+    languages: [any]
+    match:
+      any:
+        - '(?<![\w])[$@]?(?:\w{1,40}_)?(?:user|member|customer|person|employee|patient|student|subscriber|profile)(?:\?\.|\.|->)(?:profile\.)?(?:name|display_?name|full_?name)\b(?!\s*\()'
+        - '(?<![\w])[$@]?(?:\w{1,40}_)?(?:user|member|customer|person|employee|patient|student|subscriber|profile)(?:\.|->)set(?:_?display|_?full)?_?name\s*\('
+        - '\{[^{}()]{0,160}\bname\b[^{}()]{0,160}\be-?mail\b'
+        - '\{[^{}()]{0,160}\be-?mail\b[^{}()]{0,160}\bname\b'
+      scope: span
+      flags: i
+    outcome: { category: 'pd:Name' }
+    reason: The field `name` of a person's record, or a `name` that is stored in one object with an email address, is the name of a person.
+    fixtures:
+      positive:
+        - code: "    $user->name = $data['name'];"
+          outcome: { category: 'pd:Name' }
+        - code: '    db.update(users).set({ name, email })'
+          outcome: { category: 'pd:Name' }
+        - code: '    user.profile.name = providerProfile.name;'
+          outcome: { category: 'pd:Name' }
+      negative:
+        - code: '    project.name = form.cleaned_data["name"]'
+        - code: '    await db.insert(products).values({ name, price })'
+
+  - id: stored-record/person-location
+    languages: [any]
+    match:
+      any: ['(?<![\w])[$@]?(?:\w{1,40}_)?(?:user|member|customer|person|employee|patient|student|profile)(?:\?\.|\.|->)(?:profile\.)?location\b(?!\s*\()']
+      scope: span
+      flags: i
+    outcome: { category: 'pd:Location' }
+    reason: The field `location` of a person's record says where the person is.
+    fixtures:
+      positive:
+        - code: '    user.profile.location = providerProfile.location;'
+          outcome: { category: 'pd:Location' }
+      negative:
+        - code: '    warehouse.location = params.location;'
+
+  - id: stored-record/ip-address
+    languages: [any]
+    match:
+      any:
+        - '\b(?:client|remote|user|visitor|customer)_?ip(?:_?address)?\b'
+        - '\bip_?addr(?:ess)?\b'
+        - '\bremote_?addr(?:ess)?\b'
+        - '\b(?:req|request|ctx|c|v)(?:\.|->)(?:client|real)?ip\b'
+      scope: span
+      flags: i
+    outcome: { category: 'pd:IPAddress' }
+    reason: The call stores or reads the IP address of a visitor.
+    fixtures:
+      positive:
+        - code: "    ipAddress: ipAddress || ''"
+          outcome: { category: 'pd:IPAddress' }
+        - code: '    token, err := manager.CreateToken(u.ID, label, expires, v.IP(), false)'
+          outcome: { category: 'pd:IPAddress' }
+      negative:
+        - code: '    zip_address = archive.path'
+        - code: '    description: text'
+
+  - id: stored-record/prefixed-first-name
+    languages: [any]
+    match:
+      any: ['(?<![A-Za-z0-9])[a-z][a-z0-9_]{0,40}_(?:first|given)_name\b', '(?<![A-Za-z0-9])[a-z][a-z0-9]{0,40}(?:First|Given)Name\b']
+      scope: span
+    outcome: { category: 'dpx:FirstName' }
+    reason: A stored field that ends in "first name" holds the first name of the person that the prefix names (a guardian, a contact, a recipient).
+    fixtures:
+      positive:
+        - code: '        :guardian_first_name,'
+          outcome: { category: 'dpx:FirstName' }
+        - code: '    contactFirstName: form.contactFirstName,'
+          outcome: { category: 'dpx:FirstName' }
+      negative:
+        - code: '    first_name_length = 40'
+        - code: '    file_name = path.name'
+
+  - id: stored-record/prefixed-last-name
+    languages: [any]
+    match:
+      any: ['(?<![A-Za-z0-9])[a-z][a-z0-9_]{0,40}_(?:last|family)_name\b', '(?<![A-Za-z0-9])[a-z][a-z0-9]{0,40}(?:Last|Family)Name\b']
+      scope: span
+    outcome: { category: 'dpx:LastName' }
+    reason: A stored field that ends in "last name" holds the last name of the person that the prefix names.
+    fixtures:
+      positive:
+        - code: '        :guardian_last_name,'
+          outcome: { category: 'dpx:LastName' }
+      negative:
+        - code: '    table_name = model.table'
+
+  - id: stored-record/prefixed-postal-code
+    languages: [any]
+    match:
+      any: ['(?<![A-Za-z0-9])[a-z][a-z0-9_]{0,40}_(?:zip|postal|post)_?code\b', '(?<![A-Za-z0-9])[a-z][a-z0-9]{0,40}(?:Zip|Postal|Post)Code\b']
+      scope: span
+    outcome: { category: 'pd:PostalCode' }
+    reason: A stored field that ends in "zip code" or "postal code" holds the postal code of the person or address that the prefix names.
+    fixtures:
+      positive:
+        - code: '        :guardian_zip_code,'
+          outcome: { category: 'pd:PostalCode' }
+        - code: '    order.setReceiverPostCode(address.getPostCode());'
+          outcome: { category: 'pd:PostalCode' }
+      negative:
+        - code: '    status_code = response.status'
+
+  - id: stored-record/salary
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:salary|(?:monthly|hourly|annual|yearly)_?(?:pay|income|wage|salary))(?![a-z])']
+      scope: span
+      flags: i
+    outcome: { category: 'pd:Salary' }
+    reason: The stored field holds what a person earns.
+    fixtures:
+      positive:
+        - code: '        :guardian_monthly_pay,'
+          outcome: { category: 'pd:Salary' }
+      negative:
+        - code: '    monthly_payment_total = invoice.total'
+
+  - id: stored-record/employment
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:employment_?(?:type|status)|job_?title|occupation|employer_?name)(?![a-z])']
+      scope: span
+      flags: i
+    outcome: { category: 'pd:Professional' }
+    reason: The stored field says which work a person does.
+    fixtures:
+      positive:
+        - code: '        :guardian_employment_type,'
+          outcome: { category: 'pd:Professional' }
+        - code: '    jobTitle: input.jobTitle,'
+          outcome: { category: 'pd:Professional' }
+      negative:
+        - code: '    job_type = queue.type'
+
+  - id: stored-record/subscription
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:(?:stripe|paddle|paypal)_?subscription_?id|subscription_?status)(?![a-z])']
+      scope: span
+      flags: i
+    outcome: { category: 'pd:Purchase' }
+    reason: The stored field says which subscription a customer bought and whether it runs.
+    fixtures:
+      positive:
+        - code: '      stripeSubscriptionId: subscriptionId,'
+          outcome: { category: 'pd:Purchase' }
+        - code: '      subscriptionStatus: status,'
+          outcome: { category: 'pd:Purchase' }
+      negative:
+        - code: '    subscription_url = settings.url'
+        - code: "    .select('id', 'stripe_product_id', 'interval')"

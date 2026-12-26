@@ -42,6 +42,8 @@ const MAX_CALL_LINES = 8;
 /** Declarations of one type name that are read; a name declared in more files is too common to follow. */
 const MAX_DECLARATIONS_PER_TYPE = 3;
 
+/** What a line starts with when it continues the call above it. */
+const CHAIN_STARTS = [".", "->", "?."];
 const OPENERS = "([{";
 const CLOSERS = ")]}";
 
@@ -198,6 +200,21 @@ function callText(lines: readonly string[], index: number): string {
   return out.join("\n");
 }
 
+/**
+ * The text of the call that starts on a line, with the calls chained to it on the next lines
+ * (`await db` / `.update(users)` / `.set({ name })`).
+ */
+export function chainedCallText(lines: readonly string[], index: number): string {
+  let text = callText(lines, index);
+  let next = index + text.split("\n").length;
+  while (next < Math.min(lines.length, index + MAX_BLOCK_LINES) && CHAIN_STARTS.some((start) => lines[next]!.trimStart().startsWith(start))) {
+    const link = callText(lines, next);
+    text += `\n${link}`;
+    next += link.split("\n").length;
+  }
+  return text;
+}
+
 /** Where the declarations of the types of a repository are. Built once per list of files, on first use. */
 export interface TypeIndex {
   declarations(typeName: string): Array<{ lines: string[]; line: number }>;
@@ -292,8 +309,9 @@ export function argumentObjectText(
   }
   const scope = findScope(callIndex);
   let scopeStart = scope.startLine - 1;
-  const scopeEnd = Math.min(scope.endLine, lines.length);
-  if (scopeStart === callIndex) scopeStart = openFunctionStart(pack, lines, callIndex, language) ?? scopeStart;
+  const scopeEnd = Math.min(Math.max(scope.endLine, callIndex + 1), lines.length);
+  // The scope finder names the nearest header above the call, which can be a function that already ended.
+  if (scopeStart === callIndex || scope.endLine <= callIndex) scopeStart = openFunctionStart(pack, lines, callIndex, language) ?? scopeStart;
   // The lines of the function that come before the call, and the call's own line (a statement can build and pass).
   const before = lines.slice(scopeStart, callIndex + 1);
   const beforeText = before.join("\n");
@@ -311,6 +329,17 @@ export function argumentObjectText(
 
   for (const name of receivers) {
     if (names.has(name)) continue;
+    // The record was built here (`child = family.children.new(child_params)`): what its constructor gets is in it.
+    for (const hit of hitsOf(pack, beforeText, "constructed_receiver", language)) {
+      const line = scopeStart + hit.line;
+      if (hit.value !== name || line === callIndex) continue;
+      const construction = blockText(lines, line, scopeEnd, false);
+      add(`s:${line}`, construction);
+      for (const arg of callArguments(construction)) {
+        const passed = hitsOf(pack, arg, "argument_name", language)[0];
+        if (passed && passed.value !== name) names.add(passed.value);
+      }
+    }
     for (const hit of fieldAssigned) {
       if (hit.value !== name || scopeStart + hit.line === callIndex) continue;
       add(`s:${scopeStart + hit.line}`, blockText(lines, scopeStart + hit.line, scopeEnd, false));

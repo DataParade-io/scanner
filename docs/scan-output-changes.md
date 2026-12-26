@@ -4,6 +4,17 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data flows: a call into a database carries the data of its record
+
+A flow into a database now also names the personal data that the call moves because of the record that it reads or writes. The rules are in
+`patterns/stored-record.rules.yaml`. They read the call and the object that it saves, not the lines around it.
+
+- `pd:UID` for the record of a person (`user.save()`, `User.find(id)`) and for a record that points to a person (`Project(owner=user)`).
+- `pd:Name`, `pd:Location`, `pd:IPAddress`, `pd:Salary`, `pd:Professional`, `pd:Purchase`, and name and postal code fields with a prefix
+  (`guardian_first_name`).
+- A saved record carries what its constructor got (`children.new(child_params)`, then `child.save`).
+- `record.update(params)` in Ruby is a database call, so Rails projects have more flows.
+
 ## Data flows: one flow for each call to an outside service
 
 - Each call to a third party is its own data flow, at the line of the call, as data-access calls already are. Before, all calls from one
