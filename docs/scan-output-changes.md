@@ -4,6 +4,15 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data flows: personal data that a person sends in a request
+
+- A handler that reads personal data from the body, the form or the query of a request is a data flow from the customer to the API, of the
+  type `api_call`. `targetScopeReason` is `request-input`. One handler is one flow; `sourceLocations` lists each statement that reads.
+- Read in JavaScript and TypeScript, Python, Ruby, PHP, Java, Kotlin, Go and C# (`patterns/request-input.rules.yaml`). The fields come from
+  the statement, from the schema or type that it reads into, and from what the handler passes on.
+- Input without personal data gives no flow. A project without a customer or without an API component gives no such flow.
+- A Kafka, BullMQ, AMQP or GraphQL subscription client in JavaScript is also reported at the line that builds it.
+
 ## Data flows: injected clients, Laravel model queries and published messages
 
 - A Prisma call on a class field (`this.prisma.user.update(...)`) is a database flow, also when the file does not import Prisma.

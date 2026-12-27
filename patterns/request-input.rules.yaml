@@ -1,0 +1,217 @@
+# Lines where the server reads what a person sent: the body, the form or the query of a request.
+#
+# `src/data-flow/request-input-flows.ts` makes one flow for each handler that reads personal data, from the
+# person to the API. The rules only say that a line reads the request; the categories come from the fields.
+# Not here: a path parameter (`req.params.id`), the session, and the signed-in user (`request.user`).
+schema: rules/v1
+pack: request-input
+kind: span_signal
+version: 1
+description: >-
+  Code that reads the body, form or query of a request on the server, in each language, so the data that a person sends to
+  the application is a data flow.
+rules:
+  - id: request-input/js
+    languages: [javascript, typescript]
+    match:
+      scope: span
+      any:
+        - '\b(?:req|request|ctx\.request|ctx\.req|event\.req)\.(?:body|query)\b'
+        - '\bawait\s+(?:req|request|c\.req|ctx\.req)\.(?:json|formData|parseBody)\s*\('
+        - '\bawait\s+readBody\s*\('
+        - '\bformData\.get\s*\('
+        - '@Body\s*\('
+    outcome: { signal: request_input }
+    reason: Express, Koa, Next.js, Hono, Nuxt and Nest read the body, the form or the query of a request this way.
+    fixtures:
+      positive:
+        - code: '  const { name, password } = req.body;'
+          language: typescript
+          outcome: { signal: request_input }
+        - code: '  const body = await request.json();'
+          language: typescript
+          outcome: { signal: request_input }
+        - code: '  signIn(@Body() dto: SignInDto) {'
+          language: typescript
+          outcome: { signal: request_input }
+      negative:
+        - code: '  const response = await fetch(url, { body });'
+          language: typescript
+        - code: '  const id = req.params.id;'
+          language: javascript
+
+  - id: request-input/python
+    languages: [python]
+    match:
+      scope: span
+      any:
+        - '\brequest\.(?:POST|GET|data|query_params|form|json|args|values|body)\b(?!\s*=[^=])'
+        - '\brequest\.get_json\s*\('
+        - '\bawait\s+request\.(?:json|form)\s*\('
+        - '\bheaders(?:\.get\(|\[)\s*[\x27\x22](?:HTTP_X_FORWARDED_FOR|REMOTE_ADDR)[\x27\x22]'
+    outcome: { signal: request_input }
+    reason: Django, Django REST framework, Flask and Starlette read the form, the body, the query or the caller's address this way.
+    fixtures:
+      positive:
+        - code: '    form = forms.PasswordLoginForm(request.POST)'
+          language: python
+          outcome: { signal: request_input }
+        - code: '    email = request.form["email"]'
+          language: python
+          outcome: { signal: request_input }
+      negative:
+        - code: '    user = request.user'
+          language: python
+        - code: '    response = requests.post(url, json=payload)'
+          language: python
+
+  - id: request-input/ruby
+    languages: [ruby]
+    match:
+      scope: span
+      any:
+        - '\bparams(?:\.(?:require|permit|expect|fetch|dig|slice)\s*\(|\s*\[)'
+    outcome: { signal: request_input }
+    reason: A Rails or Sinatra action reads the submitted form and the query from params.
+    fixtures:
+      positive:
+        - code: '    params.require(:child).permit(:first_name, :last_name)'
+          language: ruby
+          outcome: { signal: request_input }
+        - code: '    email = params[:email]'
+          language: ruby
+          outcome: { signal: request_input }
+      negative:
+        - code: '    params = { email: email }'
+          language: ruby
+
+  - id: request-input/php
+    languages: [php]
+    match:
+      scope: span
+      any:
+        - '\$request->(?:input|get|post|query|all|only|validated|validate|string|json|request->get)\s*\('
+        - '\$request->(?!user\b|session\b|route\b|headers?\b|method\b|path\b|url\b|ip\b)[a-z]\w*\b(?!\s*\()'
+        - '\$_(?:POST|GET|REQUEST)\s*\['
+        - '\w::fromRequest\s*\('
+    outcome: { signal: request_input }
+    reason: Laravel and Symfony read the submitted form from the request object, and plain PHP from $_POST and $_GET.
+    fixtures:
+      positive:
+        - code: "    $email = $request->input('email');"
+          language: php
+          outcome: { signal: request_input }
+        - code: "    $email = sanitize_email($_POST['email']);"
+          language: php
+          outcome: { signal: request_input }
+      negative:
+        - code: '    $user = $request->user();'
+          language: php
+
+  - id: request-input/jvm
+    languages: [java, kotlin]
+    match:
+      scope: span
+      any:
+        - '@(?:RequestParam|RequestBody|ModelAttribute|FormParam|BeanParam)\b'
+        - '\b(?:request|req)\.getParameter\s*\('
+        - '\bcall\.receive(?:Parameters|<)'
+    outcome: { signal: request_input }
+    reason: Spring, JAX-RS, the servlet API and Ktor bind the body, the form or the query of a request this way.
+    fixtures:
+      positive:
+        - code: '    public CommonResult register(@RequestParam String username,'
+          language: java
+          outcome: { signal: request_input }
+      negative:
+        - code: '    public CommonResult info(Principal principal) {'
+          language: java
+
+  - id: request-input/go
+    languages: [go]
+    match:
+      scope: span
+      any:
+        - '\b(?:r|req|request)\.(?:FormValue|PostFormValue)\s*\('
+        - '\((?:[^()]{0,80}[\s,(])?(?:r|req|request)\.Body\b'
+        - '\b(?:c|ctx|e)\.(?:Bind|BindJSON|BindBody|ShouldBind|ShouldBindJSON|BodyParser|PostForm|FormValue)\s*\('
+    outcome: { signal: request_input }
+    reason: net/http, Gin, Echo and Fiber read the form or decode the body of a request this way.
+    fixtures:
+      positive:
+        - code: '	email := r.FormValue("email")'
+          language: go
+          outcome: { signal: request_input }
+        - code: '	account, err := readJSON[createRequest](r.Body, limit)'
+          language: go
+          outcome: { signal: request_input }
+      negative:
+        - code: '	defer resp.Body.Close()'
+          language: go
+
+  - id: request-input/csharp
+    languages: [csharp]
+    match:
+      scope: span
+      any:
+        - '\[From(?:Body|Form|Query)\b'
+        - '\bRequest\.(?:Form|Query)\s*\['
+    outcome: { signal: request_input }
+    reason: ASP.NET Core binds the body, the form or the query of a request this way.
+    fixtures:
+      positive:
+        - code: '    public async Task<IActionResult> Register([FromBody] RegisterModel model)'
+          language: csharp
+          outcome: { signal: request_input }
+      negative:
+        - code: '    public IActionResult Index()'
+          language: csharp
+
+  # ---- The declared shape of the input ----------------------------------------------------
+  - id: request-input/shape-js
+    languages: [javascript, typescript]
+    match:
+      scope: span
+      any: ['\b(\w+[sS]chema)\b(?!\s*[(=:])']
+    outcome: { signal: input_shape, value: '$1' }
+    reason: A schema that validates the input (Zod, Yup, Valibot) names the fields that the person sends.
+    fixtures:
+      positive:
+        - code: 'const data = validateWithSchema(updateAccountSchema, req.body);'
+          language: typescript
+          outcome: { signal: input_shape, value: updateAccountSchema }
+      negative:
+        - code: 'const data = req.body;'
+          language: typescript
+
+  - id: request-input/shape-go
+    languages: [go]
+    match:
+      scope: span
+      any: ['\w\[(\w+)\]\((?:r|req|request)\.Body\b']
+    outcome: { signal: input_shape, value: '$1' }
+    reason: A generic decoder names the type of the request body.
+    fixtures:
+      positive:
+        - code: 'req, err := readJSON[createRequest](r.Body, limit)'
+          language: go
+          outcome: { signal: input_shape, value: createRequest }
+      negative:
+        - code: 'body, err := io.ReadAll(r.Body)'
+          language: go
+
+  - id: request-input/schema-declaration
+    languages: [javascript, typescript]
+    match:
+      scope: span
+      any: ['\b(?:const|let|var)\s+(\w+[sS]chema)\s*=\s*\w+(?:\s*\.\s*\w+)?\s*\(']
+    outcome: { signal: schema_declaration, value: '$1' }
+    reason: A constant whose name ends in Schema and that a call builds is the declaration of a schema.
+    fixtures:
+      positive:
+        - code: 'export const updateAccountSchema = z.object({'
+          language: typescript
+          outcome: { signal: schema_declaration, value: updateAccountSchema }
+      negative:
+        - code: 'const schemaName = "account";'
+          language: typescript

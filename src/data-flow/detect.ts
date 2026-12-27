@@ -37,6 +37,7 @@ import { detectIntraComponentLineage, isCommentLine, isTestFile } from "./intra-
 import { resolveDataAccessCaller } from "./data-access-endpoints";
 import { THIRD_PARTY_CALL_REASON } from "./dedupe";
 import { detectVendorClientCalls, isImportFinding, isPartOfAnotherRequest, isRequestFinding } from "./vendor-client-calls";
+import { detectRequestInputFlows } from "./request-input-flows";
 import { signalsOf } from "./rule-signals";
 import { appendTerraformDataFlows } from "./terraform-flows";
 import { resolveAuthMiddlewareTarget } from "./auth-middleware-target";
@@ -437,6 +438,11 @@ export function detectDataFlows(
   const intra = detectIntraComponentLineage(files, components, flowIndex, sections);
   flows.push(...intra.flows);
   flowIndex = intra.nextIndex;
+
+  // Personal data that a person sends in a request.
+  const requestInput = detectRequestInputFlows(files, components, flowIndex, { sections, isTestFile, isCommentLine });
+  flows.push(...requestInput.flows);
+  flowIndex = requestInput.nextIndex;
 
   // Provider → Terraform resource edges (and managed-service topology) are
   // applied in applyDeterministicInferenceFallbacks (same pass as TS SDK).

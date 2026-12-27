@@ -209,6 +209,17 @@ export function resolveDataAccessCaller(components: DetectedComponent[], site: D
   return undefined;
 }
 
+/**
+ * The API that receives a request at the call site: the one inside the handler, then the closest one of the
+ * section, then of the project. Code without an API near it does not receive requests: a library or a service
+ * object can also have a hash with the name `params`.
+ */
+export function resolveRequestReceiver(components: DetectedComponent[], site: DataAccessCallSite): DetectedComponent | undefined {
+  const enclosed = enclosedCaller(components, site);
+  if (enclosed?.subType === "api") return enclosed;
+  return (site.sectionId ? closestOfSubType(components, site, "api", true) : undefined) ?? closestOfSubType(components, site, "api");
+}
+
 /** The store that the call reaches: a database first, then a cache or storage. */
 export function resolveDataAccessStore(components: DetectedComponent[], site: DataAccessCallSite): DetectedComponent | undefined {
   const order = site.store ? [site.store] : STORE_SUBTYPES;

@@ -252,6 +252,11 @@ export function typeIndexOf(files: readonly FileInfo[]): TypeIndex {
   return index;
 }
 
+/** The declaration of a type or schema that starts on line `line` (0-based), with its fields. */
+export function declarationText(lines: readonly string[], line: number): string {
+  return blockText(lines, line, lines.length, true);
+}
+
 const functionDeclarationCache = new WeakMap<readonly string[], Hit[]>();
 
 function functionDeclarations(pack: Pack, lines: string[], language: string): Hit[] {
