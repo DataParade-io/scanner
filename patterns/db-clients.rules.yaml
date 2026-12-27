@@ -25,6 +25,11 @@ settings:
     - { id: knex, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [knex] }
     - { id: typeorm, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [typeorm, '@nestjs/typeorm'] }
     - { id: elasticsearch_js, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: elasticsearch, imports: ['@elastic/elasticsearch'] }
+    # Message brokers and publish/subscribe engines.
+    - { id: graphql_subscriptions, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [graphql-subscriptions, graphql-redis-subscriptions, graphql-postgres-subscriptions] }
+    - { id: bullmq, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [bullmq, bull, '@nestjs/bull', '@nestjs/bullmq'] }
+    - { id: amqplib, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [amqplib] }
+    - { id: kafkajs, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [kafkajs] }
     - { id: sql_keyword, language: typescript, pattern_id: database_connection, confidence: 0.6, database_type: sql }
     # python
     - { id: psycopg2, language: python, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [psycopg2, psycopg] }
@@ -74,6 +79,8 @@ settings:
     - { id: elasticsearch_java, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: elasticsearch, imports: [co.elastic.clients, org.elasticsearch.client, org.opensearch.client], packages: ['co.elastic.clients:elasticsearch-java', org.elasticsearch.client] }
     - { id: dynamodb_java, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: dynamodb, imports: [software.amazon.awssdk.services.dynamodb, com.amazonaws.services.dynamodbv2], packages: ['software.amazon.awssdk:dynamodb', 'software.amazon.awssdk:dynamodb-enhanced'] }
     - { id: neo4j_java, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: neo4j, imports: [org.neo4j.driver, org.springframework.data.neo4j], packages: ['org.neo4j.driver:neo4j-java-driver'], call_names: [GraphDatabase.driver] }
+    - { id: spring_amqp, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [org.springframework.amqp, com.rabbitmq.client], packages: ['org.springframework.boot:spring-boot-starter-amqp', 'com.rabbitmq:amqp-client'] }
+    - { id: spring_kafka, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [org.springframework.kafka, org.apache.kafka.clients], packages: ['org.springframework.kafka:spring-kafka', 'org.apache.kafka:kafka-clients'] }
     - { id: jdbc_url, language: jvm, pattern_id: database_connection, confidence: 0.9, database_type: sql, default_database_type: sql, drivers: { postgresql: postgres, postgres: postgres, mysql: mysql, mariadb: mariadb, sqlite: sqlite, sqlserver: mssql, jtds: mssql, oracle: oracle, h2: h2, hsqldb: hsqldb, db2: db2, clickhouse: clickhouse, snowflake: snowflake, redshift: redshift, presto: presto, trino: trino, mongodb: mongodb, redis: redis, rediss: redis, cassandra: cassandra, elasticsearch: elasticsearch, opensearch: elasticsearch, neo4j: neo4j, bolt: neo4j }, name: jdbc }
     # go
     - { id: lib_pq, language: go, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [github.com/lib/pq] }

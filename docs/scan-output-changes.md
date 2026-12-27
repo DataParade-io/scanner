@@ -4,6 +4,19 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data flows: injected clients, Laravel model queries and published messages
+
+- A Prisma call on a class field (`this.prisma.user.update(...)`) is a database flow, also when the file does not import Prisma.
+- A Laravel query that starts at a method of the project's own model is a database flow: a local scope (`Article::published()`) or a static
+  finder (`Thread::feed()`). `patterns/eloquent-models.rules.yaml` reads the declarations.
+- A message broker or publish/subscribe engine that the code uses through a client library (GraphQL subscriptions, BullMQ, Kafka, AMQP,
+  Spring AMQP and Kafka) is a new component of the kind `message_queue`. Each publish call is a flow of the type `message_queue` into it.
+- In a Laravel, Symfony, Rails, Django, Spring or Nest project, an API that holds only a few routes that no controller claims is no longer
+  taken for the whole application. The project gets an application component, and the flows of jobs, commands and services start there.
+- A Nest controller that is declared with an object (`@Controller({ path: 'auth', version: '1' })`) is its own API.
+- `pd:UID` is also read from the names of a person's unique id (`userUid`, `owner_uuid`), and `pd:Name` from a display name in a call on a
+  person's record.
+
 ## Data flows: a call into a database carries the data of its record
 
 A flow into a database now also names the personal data that the call moves because of the record that it reads or writes. The rules are in

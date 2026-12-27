@@ -81,6 +81,9 @@ export function isTerraformUtilityInfrastructureAsset(
 }
 
 /** Exact Terraform resource types that must never win "main application" in IaC scans. */
+/** Frameworks (ids of patterns/routes.rules.yaml) without an application object that holds routes. */
+const ROUTE_TABLE_FRAMEWORKS = wordList("detector-signals", "route_table_framework");
+
 const TERRAFORM_STRUCTURAL_RESOURCE_TYPES = wordList("terraform-signals", "structural_resource_type");
 
 const TERRAFORM_STRUCTURAL_RESOURCE_PREFIXES = [
@@ -149,6 +152,31 @@ export function isExcludedFromMainApplicationHub(
   );
 }
 
+/**
+ * APIs that hold only the routes that no controller claims, in a section whose controllers have more
+ * routes. Such a rest is a part of the application, not the application (a page component among fifty
+ * controller routes). This holds only for frameworks without an application object: in Express or Flask,
+ * the routes outside a router are on the application itself.
+ */
+export function routesBesideControllers(components: DetectedComponent[]): ReadonlySet<DetectedComponent> {
+  const routes = (component: DetectedComponent): number => component.detectedFrom.filter((ref) => ref.pattern === "express_route").length;
+  const sectionOf = (component: DetectedComponent): string => String(component.properties?.section_id ?? "");
+  const inControllers = new Map<string, number>();
+  for (const component of components) {
+    if (!isApiGroupComponent(component)) continue;
+    inControllers.set(sectionOf(component), (inControllers.get(sectionOf(component)) ?? 0) + routes(component));
+  }
+  const rest = new Set<DetectedComponent>();
+  for (const component of components) {
+    if (component.type !== "asset" || component.subType !== "api" || isApiGroupComponent(component)) continue;
+    if (!ROUTE_TABLE_FRAMEWORKS.has(String(component.properties?.framework ?? ""))) continue;
+    const own = routes(component);
+    if (own === 0 || own !== component.detectedFrom.length) continue;
+    if ((inControllers.get(sectionOf(component)) ?? 0) > own) rest.add(component);
+  }
+  return rest;
+}
+
 function getFrameworkPriorityForMainSelection(
   component: DetectedComponent,
 ): number {
@@ -193,6 +221,7 @@ export function pickMainApplicationAssetIndex(
   const { mainAppSubtypes } = loadPropertyDetectionConfig().enhance;
 
   const candidates: { index: number; frameworkPriority: number }[] = [];
+  const beside = routesBesideControllers(components);
 
   for (let i = 0; i < components.length; i++) {
     const c = components[i];
@@ -200,7 +229,8 @@ export function pickMainApplicationAssetIndex(
       c.type === "asset" &&
       c.subType !== undefined &&
       mainAppSubtypes.has(c.subType) &&
-      !isExcludedFromMainApplicationHub(c)
+      !isExcludedFromMainApplicationHub(c) &&
+      !beside.has(c)
     ) {
       candidates.push({
         index: i,

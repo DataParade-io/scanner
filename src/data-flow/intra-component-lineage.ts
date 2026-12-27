@@ -10,6 +10,7 @@ import { resolveDataAccessEndpoints } from "./data-access-endpoints";
 import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
 import { argumentObjectText, typeIndexOf } from "./argument-object-categories";
+import { buildEloquentModelCalls } from "./eloquent-model-calls";
 import { frameworkLookup } from "./framework-detection";
 import { buildWrapperCallIndex, type MethodRegion } from "./repository-wrapper-calls";
 import { sectionIdForFile } from "./source-resolution";
@@ -508,6 +509,8 @@ export function detectIntraComponentLineage(
     isCommentLine,
   });
 
+  const modelCalls = buildEloquentModelCalls(files, { frameworksOf, isTestFile, isCommentLine });
+
   // Wrapper call flows, with the data-access methods that they call (key of `bestByKey`).
   const wrapperRegionsByKey = new Map<string, MethodRegion[]>();
 
@@ -528,6 +531,12 @@ export function detectIntraComponentLineage(
     // Calls that read or write a cache end at the cache and move data in the process, not by a query.
     const cacheCalls = flowStructure().linesWith(lines, "cache_call", file.language, frameworks);
     for (const index of cacheCalls.keys()) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
+    // Messages that the code publishes end at the message broker.
+    for (const [index, broker] of flowStructure().linesWith(lines, "queue_call", file.language, frameworks)) {
+      queryCalls.set(index, "database_query");
+      cacheCalls.set(index, broker ?? "message_queue");
+    }
+    for (const index of modelCalls(file.path)) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
     const wrapperCallsHere = wrapperCalls.callsIn(file.path);
     for (const [index, regions] of wrapperCallsHere) {
       if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
@@ -603,7 +612,7 @@ export function detectIntraComponentLineage(
 
       const storeKind = queryCall ? cacheCalls.get(lineIndex) : undefined;
       const flowType = storeKind
-        ? "data_transfer"
+        ? storeKind === "message_queue" ? "message_queue" : "data_transfer"
         : intraComponentFlowType(flowSpan, flowContextSpan, queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined);
       let evidenceStartLine = spanLine;
       let evidenceEndLine = spanLine;

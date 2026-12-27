@@ -100,6 +100,7 @@ rules:
     match:
       any:
         - '@Controller\(\s*(?:["''`]([^"''`]*)["''`])?\s*\)'
+        - '@Controller\(\s*\{[^{}]{0,200}?\bpath\s*:\s*["''`]([^"''`]*)["''`][^{}]{0,200}\}\s*\)'
     outcome: { entry: nest, role: controller_decorator }
     reason: 'A @Controller decorator with a literal prefix (or none) starts a NestJS controller.'
     fixtures:
@@ -107,6 +108,10 @@ rules:
         - code: |
             @Controller('orders')
             export class OrdersController {}
+          outcome: { entry: nest, role: controller_decorator }
+        - code: |
+            @Controller({ path: 'auth', version: '1' })
+            export class AuthController {}
           outcome: { entry: nest, role: controller_decorator }
         - code: |
             @Controller()

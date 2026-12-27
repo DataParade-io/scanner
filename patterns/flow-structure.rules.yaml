@@ -9,7 +9,7 @@ description: >-
   a framework or library API, never one project's own identifiers.
 # The caller reads a signal by name. Signals that make up transformation evidence:
 # orm_model, crypto_auth, persistence, route_declaration, model_association, lookup,
-# password_handling, orm_persistence, session_cookie, auth_function, orm_query_call.
+# password_handling, orm_persistence, session_cookie, auth_function, orm_query_call, cache_call, queue_call.
 # Signals that exclude a line: schema_declaration (a model declaration is not a flow).
 # A signal with a `value` also asserts something: orm_query_call says the flow type
 # (database_query: a real database call, not an in-process link), cache_call the store kind
@@ -368,7 +368,7 @@ rules:
     languages: [javascript, typescript]
     match:
       any:
-        - '\b(?:prisma|db|client|tx)\.\w+\.(?:findMany|findUnique|findUniqueOrThrow|findFirst|create|createMany|update|updateMany|upsert|delete|deleteMany|count|aggregate)\s*\('
+        - '\b(?:prisma|db|client|tx)\.\w+\.(?:findMany|findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\('
     requires:
       file_has: ['@prisma/client|\bPrismaClient\b']
     outcome: { signal: orm_query_call, value: database_query }
@@ -383,6 +383,29 @@ rules:
           outcome: { signal: orm_query_call, value: database_query }
       negative:
         - code: 'const account = await cache.account.findUnique({ where: { id } });'
+          language: typescript
+
+  - id: flow-structure/orm-query-prisma-name
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b(?:\w*Prisma(?:Service|Client)?|prisma(?:Service|Client|Db)?)\.\w+\.(?:findMany|findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A model call on a name that says Prisma reads or writes the database. The client is often created in another file and
+      reaches the class through its constructor (this.prisma), so this file need not import Prisma.
+    fixtures:
+      positive:
+        - code: '    const user = await this.prisma.user.findUniqueOrThrow({ where: { uid } });'
+          language: typescript
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    await prismaService.invitation.delete({ where: { id } });'
+          language: typescript
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    const account = await this.cache.account.findUnique({ where: { id } });'
+          language: typescript
+        - code: '    await this.prisma.$connect();'
           language: typescript
 
   - id: flow-structure/orm-query-active-record
@@ -526,6 +549,73 @@ rules:
           language: python
         - code: '	tokenizer := NewTokenizer(input)'
           language: go
+
+  - id: flow-structure/queue-call-pubsub
+    languages: [javascript, typescript]
+    match:
+      any: ['\b(?:pub_?[sS]ub|PubSub)(?:Service|Client|Engine)?\.publish\s*\(']
+    outcome: { signal: queue_call, value: message_queue }
+    reason: publish on a publish/subscribe engine sends a message to every subscriber of the topic.
+    fixtures:
+      positive:
+        - code: '    await this.pubsub.publish(`user/${user.uid}/updated`, user);'
+          language: typescript
+          outcome: { signal: queue_call, value: message_queue }
+        - code: "    pubSub.publish('ORDER_CREATED', { order });"
+          language: javascript
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '    await this.articles.publish(id);'
+          language: typescript
+
+  - id: flow-structure/queue-call-broker-js
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b\w*[qQ]ueue\.(?:add|addBulk)\s*\('
+        - '\b\w*[pP]roducer\.(?:send|sendBatch)\s*\('
+        - '\b\w*[cC]hannel\.(?:sendToQueue|publish)\s*\('
+    requires:
+      file_has: ['[\x22\x27](?:bullmq|bull|@nestjs/bull|@nestjs/bullmq|kafkajs|amqplib)[\x22\x27/]']
+    outcome: { signal: queue_call, value: message_queue }
+    reason: A Bull queue, a Kafka producer or an AMQP channel sends a message to the broker.
+    fixtures:
+      positive:
+        - code: |-
+            import { Queue } from 'bullmq';
+            await mailQueue.add('welcome', { email });
+          language: typescript
+          line: 2
+          outcome: { signal: queue_call, value: message_queue }
+        - code: |-
+            import { Kafka } from 'kafkajs';
+            await producer.send({ topic, messages });
+          language: typescript
+          line: 2
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '    queue.add(item);'
+          language: typescript
+
+  - id: flow-structure/queue-call-spring
+    languages: [java, kotlin]
+    match:
+      any:
+        - '\b\w*(?:[aA]mqp|[rR]abbit)Template\.(?:convertAndSend|send|convertSendAndReceive)\s*\('
+        - '\b\w*[kK]afkaTemplate\.send\s*\('
+    outcome: { signal: queue_call, value: message_queue }
+    reason: A Spring AMQP or Kafka template sends a message to the broker.
+    fixtures:
+      positive:
+        - code: '        amqpTemplate.convertAndSend(exchange, routeKey, orderId, message -> message);'
+          language: java
+          outcome: { signal: queue_call, value: message_queue }
+        - code: '        kafkaTemplate.send("orders", order);'
+          language: java
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        restTemplate.send(request);'
+          language: java
 
   - id: flow-structure/cache-call-spring-redis
     languages: [java, kotlin]
@@ -931,6 +1021,10 @@ rules:
         - '(?:\$\w+(?:->\w+)*|\b\w+\(\))->\w+\(\)->(?:update|delete|sync|syncWithoutDetaching|attach|detach|associate|dissociate|save|create|firstOrCreate|updateOrCreate|toggle|forceDelete|restore|increment|decrement|where|whereIn|whereNull|whereHas|orderBy|withCount)\s*\('
         - '\$\w+(?:->\w+)*->(?:save|saveQuietly|saveOrFail|forceDelete|restore|updateQuietly|touch|increment|decrement|push)\s*\('
         - '\$\w+(?:->\w+)*->delete\(\)'
+        - '\b(?:static|self)::(?:query|find|findOrFail|firstOrCreate|firstWhere|updateOrCreate|where|whereIn|whereHas|whereNull|with|withTrashed|withCount|latest|oldest|orderBy)\s*\('
+        - '\$\w+->(?:paginate|simplePaginate|cursorPaginate)\s*\('
+        - '\$\w+->get\(\)'
+        - '\$\w+(?:->\w+)*->\w+\(\)->(?:pluck|paginate|simplePaginate|exists|firstOrFail)\s*\('
         - '\$\w+(?:->\w+)*->update\(\s*(?:\[|\$)'
     outcome: { signal: orm_query_call, value: database_query }
     reason: >-
@@ -971,7 +1065,22 @@ rules:
           language: php
           frameworks: [laravel]
           outcome: { signal: orm_query_call, value: database_query }
+        - code: "        'articles' => $articles->paginate(10),"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: "    $selected = $thread->tags()->pluck('id')->toArray();"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: "    return static::where('uuid', $uuid->toString())->firstOrFail();"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
       negative:
+        - code: "    $name = $request->get('name');"
+          language: php
+          frameworks: [laravel]
         - code: '    $user->delete();'
           language: php
           frameworks: []

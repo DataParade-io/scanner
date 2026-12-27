@@ -63,8 +63,11 @@ function collectPropertyEnhanceSubtypes(raw: unknown): Set<string> {
   return out;
 }
 
-/** Subtypes that come from code classification but are not modeled as Terraform resource hints. */
-const EXCLUDED_FROM_RESOURCE_HINT_PARITY = new Set<string>(["cloud_provider"]);
+/**
+ * Subtypes that come from code classification but are not modeled as Terraform resource hints. A broker that
+ * Terraform declares has the subtype `queue`; `message_queue` is a broker that the code uses through a client.
+ */
+const EXCLUDED_FROM_RESOURCE_HINT_PARITY = new Set<string>(["cloud_provider", "message_queue"]);
 
 describe("Terraform resource_type_hints vs classifier/property subTypes", () => {
   it("every TS/Python asset subType used in classifier or enhance config has at least one terraform hint", () => {

@@ -3,7 +3,7 @@
 # A call such as `user.save()` or `Project(owner=request.user)` names no field, and it still moves the
 # key of a person: the row is the person's record, or it points to one. These rules read only the text of a
 # database call and of the object that the call passes or acts on, never the lines around the call.
-# `src/data-flow/flow-data-categories.ts` applies them to the flows into a database.
+# `src/data-flow/flow-data-categories.ts` applies them to the flows into a database or a message broker.
 schema: rules/v1
 pack: stored-record
 kind: data_category
@@ -84,6 +84,44 @@ rules:
         - code: '    project = Project(name=name)'
         - code: '    const options = { owner: true };'
         - code: '    if (task.owner == null) return;'
+
+  - id: stored-record/person-key-name
+    languages: [any]
+    match:
+      any:
+        - '(?<![A-Za-z0-9])(?:[a-z][a-z0-9]{0,40})?(?:[uU]ser|[mM]ember|[oO]wner|[aA]uthor|[cC]reator|[cC]ustomer|[eE]mployee|[pP]atient|[sS]tudent|[iI]nvitee)(?:Uid|UID|Uuid|UUID)s?(?![a-zA-Z0-9])'
+        - '(?<![A-Za-z0-9])(?:user|member|owner|author|creator|customer|employee|patient|student|invitee)_uu?ids?(?![a-zA-Z0-9])'
+        - '(?<![A-Za-z0-9])(?:[a-z][a-zA-Z0-9]{0,40}(?=[A-Z]))?(?:[uU]ser|[mM]ember|[oO]wner|[aA]uthor|[cC]reator|[cC]ustomer|[eE]mployee|[pP]atient|[sS]tudent|[iI]nvitee)(?:\?\.|\.|->)uu?id(?![A-Za-z0-9_(])'
+      scope: span
+    outcome: { category: 'pd:UID' }
+    reason: The field is the unique id of a person (`userUid`, `owner_uuid`, `user.uid`), so the call carries the key of the person.
+    fixtures:
+      positive:
+        - code: '      where: { userUid: uid },'
+          outcome: { category: 'pd:UID' }
+        - code: '    await this.pubsub.publish(`user/${user.uid}/deleted`, payload);'
+          outcome: { category: 'pd:UID' }
+        - code: "    ->where('owner_uuid', $uuid)"
+          outcome: { category: 'pd:UID' }
+      negative:
+        - code: '    const id = uid();'
+        - code: '    await strapi.db.query(uid).findOne({ where: { id } });'
+        - code: '    where: { teamUid: team },'
+        - code: '    fluid: true'
+
+  - id: stored-record/person-display-name
+    languages: [any]
+    match:
+      any: ['(?<![A-Za-z0-9])(?:[a-z][a-zA-Z]{0,30}U|[uU])sers?\b[^;]{0,400}?(?<![A-Za-z0-9])[a-z]{0,20}(?:[dD]isplayName|display_name)\b', '(?<![A-Za-z0-9])(?:members?|customers?|profiles?)\b[^;]{0,400}?(?<![A-Za-z0-9])[a-z]{0,20}(?:[dD]isplayName|display_name)\b']
+      scope: span
+    outcome: { category: 'pd:Name' }
+    reason: The display name in a call on the record of a person is the name of the person.
+    fixtures:
+      positive:
+        - code: 'await this.prisma.user.update({ where: { id }, data: { displayName } });'
+          outcome: { category: 'pd:Name' }
+      negative:
+        - code: 'await this.prisma.product.update({ where: { id }, data: { displayName } });'
 
   - id: stored-record/person-name
     languages: [any]
