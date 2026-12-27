@@ -4,6 +4,11 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components: an application with an admin also has its user
+
+An application whose code names only a staff user, for example in an admin check, now also gets the default user (a customer, or an API
+consumer for a backend). Before, the staff user took that place, and the project had no data flow from a customer.
+
 ## Data flows: personal data that a person sends in a request
 
 - A handler that reads personal data from the body, the form or the query of a request is a data flow from the customer to the API, of the

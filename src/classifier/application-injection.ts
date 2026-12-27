@@ -410,9 +410,11 @@ export function injectActorIfMissing(
     return [];
   }
 
+  // A staff user says nothing about the people whom the application serves. Code that checks for an admin
+  // has other users too, so a section with only staff still gets its user.
   const actorsBySection = new Set(
     components
-      .filter((c) => c.type === "actor")
+      .filter((c) => c.type === "actor" && c.subType !== "employee")
       .map((c) => getSectionIdFromProperties(c.properties)),
   );
 

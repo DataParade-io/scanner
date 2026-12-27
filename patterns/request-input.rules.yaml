@@ -215,3 +215,20 @@ rules:
       negative:
         - code: 'const schemaName = "account";'
           language: typescript
+
+  # ---- Files that hold no handler ----------------------------------------------------------
+  - id: request-input/no-handler-file
+    languages: [ruby]
+    match:
+      scope: span
+      any: ['(?:^|/)(?:models|services|lib|mailers|jobs|workers|serializers|db)/']
+    outcome: { signal: no_handler_file }
+    reason: Ruby code outside a controller often has a hash with the name params that is not the request. The fixtures are paths.
+    fixtures:
+      positive:
+        - code: 'app/models/principal.rb'
+          language: ruby
+          outcome: { signal: no_handler_file }
+      negative:
+        - code: 'app/controllers/families_controller.rb'
+          language: ruby
