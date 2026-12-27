@@ -153,6 +153,70 @@ fragments:
   create_connection: '\bcreateConnection\s*\('
 
 rules:
+  - id: db-clients/typescript-kafkajs-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bnew\s+Kafka\s*\('
+    outcome: { entry: kafkajs, role: creation }
+    reason: 'new Kafka from the kafkajs package opens the connection to the Kafka brokers.'
+    fixtures:
+      positive:
+        - code: |
+            const client = new Kafka({ clientId, brokers });
+          outcome: { entry: kafkajs, role: creation }
+      negative:
+        - code: |
+            const topic = new KafkaTopic(name);
+
+  - id: db-clients/typescript-bullmq-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bnew\s+(?:Bull|Queue)\s*[<(]'
+    outcome: { entry: bullmq, role: creation }
+    reason: 'new Queue from the bullmq package, or new Bull, opens a job queue.'
+    fixtures:
+      positive:
+        - code: |
+            const mails = new Queue('mails', { connection });
+          outcome: { entry: bullmq, role: creation }
+      negative:
+        - code: |
+            const worker = new Worker(name);
+
+  - id: db-clients/typescript-amqplib-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bamqp(?:lib)?\.connect\s*\('
+    outcome: { entry: amqplib, role: creation }
+    reason: 'amqp.connect opens the connection to a RabbitMQ broker.'
+    fixtures:
+      positive:
+        - code: |
+            const connection = await amqp.connect(url);
+          outcome: { entry: amqplib, role: creation }
+      negative:
+        - code: |
+            const socket = io.connect(url);
+
+  - id: db-clients/typescript-graphql-subscriptions-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bnew\s+(?:Redis|Postgres)?PubSub\s*\('
+    outcome: { entry: graphql_subscriptions, role: creation }
+    reason: 'new PubSub, or RedisPubSub, builds the engine that sends GraphQL subscription messages.'
+    fixtures:
+      positive:
+        - code: |
+            const pubsub = new RedisPubSub({ publisher, subscriber });
+          outcome: { entry: graphql_subscriptions, role: creation }
+      negative:
+        - code: |
+            const pub = new Publisher();
+
   - id: db-clients/typescript-pg-creation
     languages: [typescript]
     match:

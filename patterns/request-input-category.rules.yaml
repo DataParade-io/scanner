@@ -1,0 +1,66 @@
+# Fields of a submitted form that are personal only because of the fields next to them.
+#
+# `name` alone can be the name of a product. In the same input as an email address, a phone number or a password
+# it is the name of the person. Read by `src/data-flow/request-input-flows.ts` on the input of one handler.
+schema: rules/v1
+pack: request-input-category
+kind: data_category
+version: 1
+description: >-
+  Personal data in the input of one handler that a general field name shows only together with the contact or account fields
+  beside it.
+rules:
+  - id: request-input-category/person-name
+    languages: [any]
+    match:
+      scope: span
+      flags: i
+      any:
+        - '(?<![\w-])name(?![\w-])[\s\S]{0,400}?(?<![a-z])(?:e-?mail|password|phone)'
+        - '(?<![a-z])(?:e-?mail|password|phone)[\s\S]{0,400}?(?<![\w-])name(?![\w-])'
+    outcome: { category: 'pd:Name' }
+    reason: A name that is sent with an email address, a phone number or a password is the name of the person.
+    fixtures:
+      positive:
+        - code: 'const { name, password, inviteToken } = req.body;'
+          outcome: { category: 'pd:Name' }
+        - code: 'params.require(:user).permit(:email, :name)'
+          outcome: { category: 'pd:Name' }
+      negative:
+        - code: 'const { name, price } = req.body;'
+
+  - id: request-input-category/message
+    languages: [any]
+    match:
+      scope: span
+      flags: i
+      any:
+        - '(?<![\w-])(?:message|comment)(?![\w-])[\s\S]{0,400}?(?<![a-z])e-?mail'
+        - '(?<![a-z])e-?mail[\s\S]{0,400}?(?<![\w-])(?:message|comment)(?![\w-])'
+    outcome: { category: 'pd:Communication' }
+    reason: A message or comment that is sent with an email address is what the person writes to the application.
+    fixtures:
+      positive:
+        - code: 'const { email, message } = req.body;'
+          outcome: { category: 'pd:Communication' }
+      negative:
+        - code: 'const { message } = req.body;'
+
+  - id: request-input-category/account-token
+    languages: [any]
+    match:
+      scope: span
+      any:
+        - '(?<![A-Za-z0-9])(?:invite|invitation|reset|verification|confirmation|magic)_?(?:password_?)?[tT]oken\b'
+        - '(?<![\w-])token(?![\w-])[\s\S]{0,120}?(?<![a-z])password'
+        - '(?<![a-z])password[\s\S]{0,120}?(?<![\w-])token(?![\w-])'
+    outcome: { category: 'dpx:AccessToken' }
+    reason: The token of an invitation or a password reset lets the person who sends it into an account.
+    fixtures:
+      positive:
+        - code: 'const { token, password } = req.body;'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: 'const { name, inviteToken } = req.body;'
+          outcome: { category: 'dpx:AccessToken' }
+      negative:
+        - code: 'const { email, recaptchaToken } = req.body;'

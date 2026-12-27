@@ -15,7 +15,10 @@ export const DATA_ACCESS_CALL_REASON = "data-access-call";
  */
 export const THIRD_PARTY_CALL_REASON = "third-party-call";
 
-const ONE_FLOW_PER_CALL: ReadonlySet<string | undefined> = new Set([DATA_ACCESS_CALL_REASON, THIRD_PARTY_CALL_REASON]);
+/** `targetScopeReason` of a flow that stands for the personal data that one handler reads from a request. */
+export const REQUEST_INPUT_REASON = "request-input";
+
+const ONE_FLOW_PER_CALL: ReadonlySet<string | undefined> = new Set([DATA_ACCESS_CALL_REASON, THIRD_PARTY_CALL_REASON, REQUEST_INPUT_REASON]);
 
 function makeKey(flow: DetectedDataFlow): string {
   if (ONE_FLOW_PER_CALL.has(flow.targetScopeReason) && flow.sourceLocation) {

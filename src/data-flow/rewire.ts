@@ -1,3 +1,4 @@
+import { REQUEST_INPUT_REASON } from "./dedupe";
 import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { findTerraformProviderForResourceAsset } from "./terraform-flows";
@@ -61,7 +62,7 @@ export function rewireFlowsThroughApplication(
     const isInfraTarget =
       targetComp.type === "asset" || targetComp.type === "third_party";
 
-    if (isActorSource && isInfraTarget) {
+    if (isActorSource && isInfraTarget && flow.targetScopeReason !== REQUEST_INPUT_REASON) {
       // This branch becomes reachable only when actor→infra edges exist.
       // Choose the right app for the actor's section.
       const actorSectionId = String(sourceComp.properties?.section_id ?? "");
