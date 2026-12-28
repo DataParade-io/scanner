@@ -99,4 +99,32 @@ describe("personal data that a person sends in a request", () => {
     expect(flows).toHaveLength(1);
     expect(flows[0]!.categories).toEqual(expect.arrayContaining(["dpx:FirstName", "pd:PostalCode"]));
   });
+
+  it("finds the customer of an application whose code names only an admin", async () => {
+    const flows = await requestInputs({
+      "composer.json": ['{ "name": "acme/forum", "require": { "laravel/framework": "^11.0" } }'],
+      "routes/web.php": ["<?php", "use Illuminate\\Support\\Facades\\Route;", "Route::post('register', [RegisterController::class, 'store']);"],
+      "app/Http/Middleware/VerifyAdmins.php": ["<?php", "class VerifyAdmins", "{", "    public function handle($request, $next)", "    {", "        if ($user->isAdmin()) { return $next($request); }", "    }", "}"],
+      "app/Http/Controllers/RegisterController.php": [
+        "<?php",
+        "class RegisterController",
+        "{",
+        "    public function store(Request $request)",
+        "    {",
+        "        $email = $request->input('email');",
+        "    }",
+        "}",
+      ],
+    });
+    expect(flows).toEqual([expect.objectContaining({ at: "app/Http/Controllers/RegisterController.php:6", from: "customer", to: "api", categories: ["pd:EmailAddress"] })]);
+  });
+
+  it("does not take a hash with the name params in a Rails model for a request", async () => {
+    const flows = await requestInputs({
+      Gemfile: ["source 'https://rubygems.org'", "gem 'rails'"],
+      "config/routes.rb": ["Rails.application.routes.draw do", "  resources :users", "end"],
+      "app/models/search.rb": ["class Search", "  def self.run(term)", "    params = {}", "    params[:email] = term", "    where('email = :email', params)", "  end", "end"],
+    });
+    expect(flows).toEqual([]);
+  });
 });

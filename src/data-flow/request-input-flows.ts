@@ -146,6 +146,7 @@ export function detectRequestInputFlows(
 
   for (const file of files) {
     if (options.isTestFile(file.path) || typeof file.content !== "string") continue;
+    if (pack.matchAll(file.path, { language: file.language, filter: (rule) => rule.outcome.signal === "no_handler_file" }).length > 0) continue;
     const lines = file.content.split("\n");
     const reads = lines.flatMap((line, index) =>
       !options.isCommentLine(line) && pack.matchAll(line, { language: file.language, filter: (rule) => rule.outcome.signal === "request_input" }).length > 0 ? [index] : [],
