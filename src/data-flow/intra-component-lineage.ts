@@ -488,6 +488,44 @@ function dedupeKey(
   return `${componentId}\t${type}\t${normalizeProjectPath(filePath)}\t${anchorLine}`;
 }
 
+/** Lines of a chain to look back through for the start of its statement. */
+const CHAIN_LOOK_BACK_LINES = 40;
+
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length;
+}
+
+function continuesChain(line: string): boolean {
+  const text = line.trimStart();
+  return (text.startsWith(".") && !text.startsWith("..")) || text.startsWith("->") || text.startsWith("?.");
+}
+
+/**
+ * The line that starts the statement of a chained call. A query written over several lines is one
+ * call: the lines that begin with a member access continue the line above them that is indented less.
+ */
+function chainStart(lines: string[], index: number): number {
+  const line = lines[index] ?? "";
+  if (!continuesChain(line)) return index;
+  const indent = indentOf(line);
+  for (let above = index - 1; above >= Math.max(0, index - CHAIN_LOOK_BACK_LINES); above -= 1) {
+    const candidate = lines[above] ?? "";
+    if (candidate.trim() === "" || isCommentLine(candidate)) continue;
+    if (indentOf(candidate) < indent) return continuesChain(candidate) ? chainStart(lines, above) : above;
+  }
+  return index;
+}
+
+/** Moves each call that a chained line makes to the start of its statement, so one query is one flow. */
+function collapseChains<T>(calls: Map<number, T>, lines: string[]): void {
+  for (const [index, value] of [...calls]) {
+    const start = chainStart(lines, index);
+    if (start === index) continue;
+    calls.delete(index);
+    if (!calls.has(start)) calls.set(start, value);
+  }
+}
+
 export function detectIntraComponentLineage(
   files: FileInfo[],
   components: DetectedComponent[],
@@ -542,6 +580,8 @@ export function detectIntraComponentLineage(
       if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
       if (regions.length > 0 && regions.every((region) => region.store === "cache")) cacheCalls.set(index, "cache");
     }
+    collapseChains(queryCalls, lines);
+    collapseChains(cacheCalls, lines);
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;

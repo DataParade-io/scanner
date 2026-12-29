@@ -15,10 +15,11 @@ rules:
     match:
       any:
         - '(?:^|/)[^/]*(?:auth|login|passport|signin|sign_in|signup|sign_up|regist(?:er|ration)|session|oidc|saml)[^/]*\.\w+$'
-        - '(?:^|/)(?:auth|authentication)/'
+        - '(?:^|/)(?:auth|authentication|oauth|oauth2|sso)/'
+        - '(?:^|/)(?:\w+_)?(?:sessions?|login|registration)/(?:service|repository|manager)\.\w+$'
       flags: i
     outcome: { prefer: auth_service, on: path }
-    reason: A file that is about signing in, sessions or registration is the auth service.
+    reason: A file that is about signing in, sessions or registration is the auth service. A file with a general name (service.py) is about what its folder names.
     fixtures:
       positive:
         - code: 'app/Access/LoginService.php'
@@ -68,7 +69,7 @@ rules:
         - '(?:^|/)(?:services?|crud)/'
         - '(?:^|/)[^/]*(?:Service|Manager|Repository|Repo|Dao)(?:Impl)?\.\w+$'
         - '(?:^|/)[^/]*[._](?:service|manager|repository|repo|dao)\.\w+$'
-        - '(?:^|/)crud\.\w+$'
+        - '(?:^|/)(?:crud|services?|manager|repository|repositories|dao)\.\w+$'
     outcome: { prefer: service, on: path }
     reason: A service, manager, repository or crud file is a service component.
     fixtures:
@@ -82,6 +83,8 @@ rules:
         - code: 'src/users/users.service.ts'
           outcome: { prefer: service, on: path }
         - code: 'app/crud.py'
+          outcome: { prefer: service, on: path }
+        - code: 'shop/orders/service.py'
           outcome: { prefer: service, on: path }
       negative:
         - code: 'app/controllers/orders_controller.rb'

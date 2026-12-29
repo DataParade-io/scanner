@@ -819,9 +819,9 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '(?:^|/)config/database\.ya?ml(?:\.example)?$'
+        - '(?:^|/)config/database\.ya?ml(?:\.(?:example|sample|template|dist|default))?$'
     outcome: { entry: database_yml, role: file_path }
-    reason: 'config/database.yml (or its .example copy) declares the Rails database connection.'
+    reason: 'config/database.yml (or its example, sample or template copy) declares the Rails database connection.'
     fixtures:
       positive:
         - code: |
@@ -829,6 +829,9 @@ rules:
           outcome: { entry: database_yml, role: file_path }
         - code: |
             app/config/database.yml.example
+          outcome: { entry: database_yml, role: file_path }
+        - code: |
+            config/database.yml.sample
           outcome: { entry: database_yml, role: file_path }
       negative:
         - code: |

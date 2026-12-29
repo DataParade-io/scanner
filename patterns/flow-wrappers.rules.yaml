@@ -12,6 +12,8 @@
 # typed_member       a field, parameter or assignment that gives a name a type; the value is
 #                    `name:Type`. Read with matchAll.
 # member_call        a call on a named receiver; the value is `receiver.method`. Read with matchAll.
+# own_call           a call with no receiver, which runs on the object itself; the value is the
+#                    method name. Read with matchAll.
 # self_reference     the word that a language uses for the object whose method runs (this, self)
 # store_role_name    a type name that names a data-access role (Store, Repository, Dao, Manager,
 #                    Cache, Storage, Redis). Layered code has many classes that call a store
@@ -112,7 +114,7 @@ rules:
   - id: flow-wrappers/method-jvm-dotnet
     languages: [java, csharp]
     match:
-      any: ['^\s*(?!return\b|new\b|else\b|throw\b|case\b)(?:(?:public|private|protected|internal|static|final|abstract|synchronized|override|virtual|async|default)\s+)*[\w.]+(?:<[^>(]*>)?(?:\[\])?\s+(?<name>\w+)\s*\([^;]*$']
+      any: ['^\s*(?!return\b|new\b|else\b|throw\b|case\b)(?:(?:public|private|protected|internal|static|final|abstract|synchronized|override|virtual|async|default)\s+)*(?:<[^()]*>\s+)?[\w.]+(?:<[^(]*>)?(?:\[\])?\s+(?<name>\w+)\s*\([^;]*$']
     outcome: { signal: method_declaration, value: '${name}' }
     reason: A return type followed by a name and a parameter list, with no semicolon, is a method header.
     fixtures:
@@ -123,6 +125,9 @@ rules:
         - code: '    public async Task<User> FindAsync(int id)'
           language: csharp
           outcome: { signal: method_declaration, value: FindAsync }
+        - code: '    public <T> List<T> getObjects(Class<T> type, Request request) throws StorageException {'
+          language: java
+          outcome: { signal: method_declaration, value: getObjects }
       negative:
         - code: '        return repository.find(id);'
           language: java
@@ -270,6 +275,22 @@ rules:
       negative:
         - code: 'const total = count;'
           language: typescript
+
+  - id: flow-wrappers/own-call
+    languages: [java, kotlin, csharp]
+    match:
+      scope: span
+      any: ['(?<![\w.])(?!(?:if|for|while|switch|catch|return|synchronized|super|this|try|using|lock|foreach|when|fun|new)\b)(?<method>[A-Za-z_]\w*)\s*\(']
+    outcome: { signal: own_call, value: '${method}' }
+    reason: A method called with no receiver runs on the object itself, so it calls a method of its own class or of a base class.
+    fixtures:
+      positive:
+        - code: '        try (var objects = getObjectsStream(type, request)) {'
+          language: java
+          outcome: { signal: own_call, value: getObjectsStream }
+      negative:
+        - code: '        return storage.getObjects(type, request);'
+          language: java
 
   - id: flow-wrappers/self-reference
     languages: [any]

@@ -4,6 +4,17 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data flows: calls into data-access classes, Doctrine, JDBC, Rails and caches
+
+- A call with a data verb (find, get, save, delete) on a receiver that is named as a repository, DAO or DAL is a database flow at the line of
+  the call. The name says so, whatever library is behind the class.
+- New database calls: Doctrine managers, query builders and connections in PHP, JDBC statements in Java and Kotlin, ActiveRecord finders and
+  calls without a receiver in a Rails model, and SQLAlchemy statements that a repository runs through its base class.
+- New cache calls: `Rails.cache`, the Laravel `Cache` facade, a receiver named as a cache or a key-value store, and Redis clients.
+- A query that is written over several lines is one flow, at the line that starts it. Before, each line of the chain could be a flow.
+- `config/database.yml.sample` and similar template names also declare the database of a Rails project.
+- A file named only `service.py` or `repository.py` is the service layer. In a session or login folder it is the auth service.
+
 ## Components: an application with an admin also has its user
 
 An application whose code names only a staff user, for example in an admin check, now also gets the default user (a customer, or an API

@@ -232,6 +232,15 @@ export function buildWrapperCallIndex(
   // A method that calls a data-access method of its own class, through the receiver of the
   // method or through this or self, makes data-access calls too. Repeat until no method is added.
   const selfWord = (word: string) => signalsOf("flow-wrappers").has(word, "self_reference");
+  const calledOwnMethods = (line: string, fact: FileFacts, wrapper: StoreWrapper): string[] => {
+    const called = valuesOnLine(line, fact.language, "own_call");
+    for (const call of valuesOnLine(line, fact.language, "member_call")) {
+      const split = call.indexOf(".");
+      const receiver = call.slice(0, split);
+      if (selfWord(receiver) || receiversFor(fact, receiver)?.has(wrapper)) called.push(call.slice(split + 1));
+    }
+    return called;
+  };
   for (let added = true; added; ) {
     added = false;
     for (const fact of facts) {
@@ -249,29 +258,26 @@ export function buildWrapperCallIndex(
         const dot = method.indexOf(".");
         const owner = dot > 0 ? method.slice(0, dot) : enclosingTypeAt(typeLines, fact.types, header);
         const methodName = dot > 0 ? method.slice(dot + 1) : method;
-        const wrapper = owner ? wrappers.get(owner) : undefined;
-        if (!wrapper) continue;
-        const own = wrapper.methods.get(methodName)?.some((region) => region.startLine === header + 1);
-        if (own) continue;
-        for (const call of valuesOnLine(line, fact.language, "member_call")) {
-          const split = call.indexOf(".");
-          const receiver = call.slice(0, split);
-          const called = call.slice(split + 1);
-          if (!wrapper.methods.has(called)) continue;
-          const onOwn = selfWord(receiver) || receiversFor(fact, receiver)?.has(wrapper);
-          if (!onOwn) continue;
+        if (!owner) continue;
+        // A base class shares its methods with the wrapper that extends it, so a method of the base
+        // that calls a data-access method of the wrapper is a method of the wrapper too.
+        const own = wrappers.get(owner);
+        for (const wrapper of own ? [own] : wrappersByName.get(owner) ?? []) {
+          if (wrapper.methods.get(methodName)?.some((region) => region.filePath === fact.file.path && region.startLine === header + 1)) continue;
+          const called = calledOwnMethods(line, fact, wrapper).find((name) => wrapper.methods.has(name));
+          if (called === undefined) continue;
           const regions = wrapper.methods.get(methodName) ?? [];
           const next = [...methodLines, ...typeLines].filter((candidate) => candidate > header).sort((a, b) => a - b)[0];
+          const store = wrapper.methods.get(called)?.[0]?.store;
           regions.push({
             filePath: fact.file.path,
             startLine: header + 1,
             endLine: next ?? fact.lines.length,
             callees: new Set([`${wrapper.typeName}.${called}`]),
-            ...(wrapper.methods.get(called)?.[0]?.store ? { store: wrapper.methods.get(called)![0]!.store } : {}),
+            ...(store ? { store } : {}),
           });
           wrapper.methods.set(methodName, regions);
           added = true;
-          break;
         }
       }
     }

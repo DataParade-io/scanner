@@ -1110,11 +1110,73 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows.find((flow) => flow.sourceLocation?.filePath === "src/RedisServiceImpl.java" && flow.sourceLocation.startLine === 4)?.targetComponentId).toBe("cache");
     });
 
+    it("a method that the base class of a wrapper builds on a method of the wrapper is a data-access method (Java generics)", () => {
+      const base = {
+        path: "src/storage/Storage.java",
+        language: "java" as const,
+        lines: [
+          "public abstract class Storage {",
+          "    public abstract <T> List<T> getObjects(Class<T> type, Request request);",
+          "    public <T> T getObject(Class<T> type, Request request) {",
+          "        var objects = getObjects(type, request);",
+          "        return objects.get(0);",
+          "    }",
+          "}",
+        ],
+      };
+      const wrapper = {
+        path: "src/storage/DatabaseStorage.java",
+        language: "java" as const,
+        lines: [
+          "import java.sql.SQLException;",
+          "public class DatabaseStorage extends Storage {",
+          "    public <T> List<T> getObjects(Class<T> type, Request request) {",
+          "        return builder.executeQuery(type);",
+          "    }",
+          "}",
+        ],
+      };
+      const caller = {
+        path: "src/api/LoginResource.java",
+        language: "java" as const,
+        lines: [
+          "public class LoginResource {",
+          "    private Storage storage;",
+          "    public User login(String email) {",
+          "        return storage.getObject(User.class, byEmail(email));",
+          "    }",
+          "}",
+        ],
+      };
+      expect(at(wrapperFlows([base, wrapper, caller]), "src/api/LoginResource.java", 4)).toBeDefined();
+    });
+
+    it("a query written over several lines is one flow at the line that starts it", () => {
+      const file = {
+        path: "src/services/users.ts",
+        language: "typescript" as const,
+        lines: [
+          'import { Knex } from "knex";',
+          "export async function load(db: Knex, id: string) {",
+          "  const user = await db(\"users\")",
+          "    .where({ id })",
+          "    // only the first",
+          "    .select(\"email\")",
+          "    .first();",
+          "  return user;",
+          "}",
+        ],
+      };
+      const flows = wrapperFlows([file]);
+      expect(at(flows, "src/services/users.ts", 3)).toBeDefined();
+      for (const line of [4, 6, 7]) expect(at(flows, "src/services/users.ts", line)).toBeUndefined();
+    });
+
     it("a name that the code does not declare with the store type is not a store call", () => {
       const caller = {
         path: "src/Other.java",
         language: "java" as const,
-        lines: ["public class Other {", "    public User run(Thing userRepository, String name) {", "        return userRepository.findByName(name);", "    }", "}"],
+        lines: ["public class Other {", "    public User run(Thing lookup, String name) {", "        return lookup.findByName(name);", "    }", "}"],
       };
       const repository = {
         path: "src/UserRepository.java",
