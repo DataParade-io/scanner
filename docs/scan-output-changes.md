@@ -12,6 +12,7 @@ results.
   `$bus->dispatch`) is a flow of the type `message_queue` into it.
 - More calls on the client of a vendor are cited at the call: a client that is built on the line below its declaration or in a condition,
   a mail transport, a client typed with a type of the project (`SvixClient`), and a profile that an analytics client sets.
+- A file that only imports a queue library no longer gives a flow into the queue. It can be the worker.
 
 ## Data flows: calls into data-access classes, Doctrine, JDBC, Rails and caches
 

@@ -970,6 +970,22 @@ rules:
         - code: |
             config.cache_store = :memory_store
 
+  - id: db-clients/php-laravel-queue-content
+    languages: [php]
+    match:
+      any:
+        - '\benv\(\s*[\x22\x27]\w*QUEUE\w*[\x22\x27]'
+    outcome: { entry: laravel_queue, role: content }
+    reason: 'The queue configuration of Laravel reads the connection and the name of the queue from the environment.'
+    fixtures:
+      positive:
+        - code: |
+            'default' => env('QUEUE_CONNECTION', 'redis'),
+          outcome: { entry: laravel_queue, role: content }
+      negative:
+        - code: |
+            'default' => env('DB_CONNECTION', 'mysql'),
+
   - id: db-clients/ruby-active-job-queue-content
     languages: [ruby]
     match:

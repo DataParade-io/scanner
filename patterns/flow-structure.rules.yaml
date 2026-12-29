@@ -679,6 +679,21 @@ rules:
         - code: '        $this->eventDispatcher->dispatch($event);'
           language: php
 
+  - id: flow-structure/queue-call-named-job
+    languages: [php]
+    match:
+      any: ['(?<![>\w:])dispatch\s*\(\s*new\s+\\?(?:\w+\\)*\w+Job\b', '(?<![\w\\])[A-Z]\w*Job::dispatch(?:If|Unless|AfterResponse)?\s*\(']
+    outcome: { signal: queue_call, value: message_queue }
+    reason: Laravel puts a class named as a job on its queue with dispatch.
+    fixtures:
+      positive:
+        - code: '            dispatch(new DispatchWebhookJob($webhook, $type));'
+          language: php
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        Theme::dispatch($event, $user);'
+          language: php
+
   - id: flow-structure/queue-call-laravel-job
     languages: [php]
     match:

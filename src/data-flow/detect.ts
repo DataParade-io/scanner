@@ -248,7 +248,10 @@ export function detectDataFlows(
 
     if (finding.pattern === "database_connection") {
       const target = findTargetDatabaseComponent(finding, components);
-      if (target) {
+      // A file that imports a job queue can be the worker that the queue calls. The lines that put work
+      // on the queue are flows of their own (`queue_call`), so the import alone is not one.
+      const isQueueImport = target?.subType === "message_queue" && isImportFinding(finding, fileByPath.get(normalizeProjectPath(finding.location?.filePath ?? "")));
+      if (target && !isQueueImport) {
         const flow = buildFlow(
           sourceComponent.id,
           target.id,
