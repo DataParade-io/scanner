@@ -97,6 +97,20 @@ function moduleNamesFile(module: string, path: string, language: string): boolea
   return parts.every((part, index) => full[full.length - parts.length + index] === part);
 }
 
+/** Lines below a declaration that ends at its equals sign where its value can still start. */
+const OPEN_ASSIGNMENT_LINES = 3;
+
+/** The client types of the repository that a file imports by name. */
+function importedOwnTypes(source: SourceFile, types: ReadonlyMap<string, RawFinding>): Set<string> {
+  const found = new Set<string>();
+  for (const line of source.lines) {
+    for (const value of valuesOn(PACK, line, source.language, "named_import")) {
+      for (const name of value.slice(0, value.lastIndexOf("|")).split(",")) if (types.has(name.trim())) found.add(name.trim());
+    }
+  }
+  return found;
+}
+
 /** The names that the import line of a finding binds. Empty when the finding is not on an import line. */
 function boundNames(finding: RawFinding, lines: readonly string[], language: string): string[] {
   const start = (finding.location?.startLine ?? 1) - 1;
@@ -189,33 +203,43 @@ export function detectVendorClientCalls(
 
   // A type of the repository that is named for the vendor and as a client (`stripeAPI`) stands for the vendor.
   const ownClientTypes = new Map<string, RawFinding>();
+  const ownClientTypesByName = new Map<string, RawFinding>();
   for (const [path, bound] of boundByFile) {
     const source = sources.get(path)!;
     for (const line of source.lines) {
-      const typeName = signalsOf("flow-wrappers").value(line, "type_declaration");
+      const typeName = signalsOf("flow-wrappers").value(line, "type_declaration") ?? signalsOf(PACK).value(line, "type_alias");
       if (!typeName || !signalsOf(PACK).has(typeName, "client_type_name")) continue;
       const finding = [...bound.values()].find((candidate) => plainName(typeName).includes(vendorName(candidate)));
-      if (finding) ownClientTypes.set(`${directoryOf(path)}\t${typeName}`, finding);
+      if (!finding) continue;
+      ownClientTypes.set(`${directoryOf(path)}\t${typeName}`, finding);
+      ownClientTypesByName.set(typeName, finding);
     }
   }
 
   for (const source of sources.values()) {
     const bound = boundByFile.get(source.path);
     const ownTypesHere = [...ownClientTypes.keys()].some((key) => key.startsWith(`${directoryOf(source.path)}\t`));
-    if (!bound && !ownTypesHere) continue;
-    for (const line of source.lines) {
+    // Such a type can also come from another file, by its name.
+    const importedTypes = ownClientTypesByName.size > 0 ? importedOwnTypes(source, ownClientTypesByName) : new Set<string>();
+    if (!bound && !ownTypesHere && importedTypes.size === 0) continue;
+    let openName: { name: string; line: number } | undefined;
+    for (const [index, line] of source.lines.entries()) {
       if (options.isCommentLine(line)) continue;
       const isMethodHeader = signalsOf("flow-wrappers").value(line, "method_declaration") !== undefined;
       for (const member of valuesOn("flow-wrappers", line, source.language, "typed_member")) {
         const [name, typeName] = splitPair(member);
         // In a method of the type, the receiver stands for the type's own fields, not for the vendor.
-        const own = isMethodHeader ? undefined : ownClientTypes.get(`${directoryOf(source.path)}\t${typeName}`);
+        const own = isMethodHeader ? undefined : ownClientTypes.get(`${directoryOf(source.path)}\t${typeName}`) ?? (importedTypes.has(typeName) ? ownClientTypesByName.get(typeName) : undefined);
         const imported = bound?.get(typeName);
         const finding = own ?? (imported && isClientType(typeName, imported) ? imported : undefined);
         if (finding) addReceiver(source, name, finding);
       }
       if (!bound) continue;
+      const opened = signalsOf(PACK).value(line, "open_assignment");
+      if (opened) openName = { name: opened, line: index };
+      const continued = openName && index > openName.line && index - openName.line <= OPEN_ASSIGNMENT_LINES ? openName.name : undefined;
       for (const member of [
+        ...(continued ? valuesOn(PACK, line, source.language, "bare_construction").map((callee) => `${continued}:${callee}`) : []),
         ...valuesOn(PACK, line, source.language, "client_construction"),
         ...valuesOn(PACK, line, source.language, "packaged_member"),
       ]) {
@@ -268,7 +292,7 @@ export function detectVendorClientCalls(
         const receiver = names.map((name) => inFile?.get(name) ?? inDirectory?.get(name)).find((found) => found !== undefined);
         const viaModule = bound?.get(names[0]!);
         const vendor =
-          receiver && !signals.has(method, "local_operation")
+          receiver && (!signals.has(method, "local_operation") || signals.has([...names, method].join("."), "profile_write"))
             ? receiver
             : viaModule && signals.has(method, "remote_operation")
               ? viaModule
