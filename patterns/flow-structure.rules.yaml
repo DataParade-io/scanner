@@ -1100,6 +1100,319 @@ rules:
           language: php
           frameworks: [laravel]
 
+  # ---- The naming convention of data-access classes: Repository, DAO, DAL ---------------------
+  - id: flow-structure/store-role-call
+    languages: [javascript, typescript, java, kotlin, csharp, python]
+    match:
+      any:
+        - '\b(?!git|Git|local|remote)(?:\w+(?:Repository|Repo|Dao|DAO|Dal|DAL)|dao|dal)\??\.(?!\w*(?:[sS]tatement|[qQ]uery_?[bB]uilder|[cC]lass_?[nN]ame|[tT]able_?[nN]ame|[eE]ntity_?[mM]anager)\s*\()(?:find|get|fetch|load|list|search|count|exists|has|is|create|insert|add|save|store|persist|update|upsert|set|delete|remove|destroy|revoke|expire|stream|query|select|paginate|lock|mark|increment|decrement|bulk|batch|soft|merge|flush)\w*(?:<[^<>()]*>)?\s*\('
+        - '\b(?!git_|local_|remote_)\w+_(?:repository|repo|dao|dal)\.(?!\w*(?:[sS]tatement|[qQ]uery_?[bB]uilder|[cC]lass_?[nN]ame|[tT]able_?[nN]ame|[eE]ntity_?[mM]anager)\s*\()(?:find|get|fetch|load|list|search|count|exists|has|is|create|insert|add|save|store|persist|update|upsert|set|delete|remove|destroy|revoke|expire|stream|query|select|paginate|lock|mark|increment|decrement|bulk|batch|soft|merge|flush)\w*\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A method with a data verb (find, get, save, delete) on a receiver named Repository, DAO or DAL calls the data-access layer. The naming convention says so, whatever library is behind the class.
+    fixtures:
+      positive:
+        - code: '    const user = await this.userRepository.findByEmail(email);'
+          language: typescript
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    const webhook = await webhookDAL.findById(id);'
+          language: typescript
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        existing_user = await user_repository.get_by_email(email)'
+          language: python
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        User user = userDao.findByLogin(login);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        var order = await _orderRepository.getByIdAsync(id);'
+          language: csharp
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    const url = this.gitRepository.getRemoteUrl();'
+          language: typescript
+        - code: '    const name = this.userRepository.toString();'
+          language: typescript
+        - code: '        statement = user_repository.get_base_statement()'
+          language: python
+        - code: '    const user = await this.userService.findByEmail(email);'
+          language: typescript
+
+  - id: flow-structure/store-role-call-constructed
+    languages: [javascript, typescript, java, kotlin, csharp, python]
+    match:
+      any: ['\b(?!Git|Local|Remote)[A-Z]\w*Repository(?:\.\w+)?\([^()]*\)\s*\.(?:find|get|fetch|load|list|search|count|exists|create|insert|add|save|update|upsert|delete|remove|stream|paginate)\w*\s*\(']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A method with a data verb on a repository that the same line builds (UserRepository.from_session(session).get_by_id) calls the data-access layer.
+    fixtures:
+      positive:
+        - code: '    ids = await AuthzRepository.from_session(session).get_accessible_org_ids(subject)'
+          language: python
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    repository = UserRepository.from_session(session)'
+          language: python
+
+  - id: flow-structure/orm-query-sqlalchemy-own-statement
+    languages: [python]
+    match:
+      any: ['\b(?:await|return|=|in)\s+self\.\w+\(\s*(?:statement|stmt)\b']
+    requires:
+      file_has: ['\bsqlalchemy\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A repository method that passes a SQLAlchemy statement to a method of its base class runs the statement on the database.
+    fixtures:
+      positive:
+        - code: |-
+            from sqlalchemy import select
+            return await self.get_one_or_none(statement)
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    return self.format(statement)'
+          language: python
+
+  - id: flow-structure/store-role-call-bare
+    languages: [javascript, typescript, java, kotlin, csharp, python]
+    match:
+      any:
+        - '\brepository\??\.(?!\w*(?:[sS]tatement|[qQ]uery_?[bB]uilder|[cC]lass_?[nN]ame|[tT]able_?[nN]ame|[eE]ntity_?[mM]anager)\s*\()(?:find|get|fetch|load|list|search|count|exists|has|is|create|insert|add|save|store|persist|update|upsert|set|delete|remove|destroy|revoke|expire|stream|query|select|paginate|lock|mark|increment|decrement|bulk|batch|soft|merge|flush)\w*\s*\('
+    requires:
+      file_has: ['\b(?!Git|Local|Remote)[A-Z]\w+Repository\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A method with a data verb on a variable named repository calls the data-access layer when the file names a class whose name ends in Repository. Without that class the word can mean a source code repository.
+    fixtures:
+      positive:
+        - code: |-
+            repository = UserRepository.from_session(session)
+            user = await repository.get_by_id(user_id)
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    branch = repository.get_branch("main")'
+          language: python
+
+  - id: flow-structure/store-role-call-dotnet
+    languages: [csharp]
+    match:
+      any:
+        - '\b_?\w*(?:Repository|Repo|Dao)\.(?:Find|Get|Fetch|Load|List|Search|Count|Exists|Any|Create|Insert|Add|Save|Update|Upsert|Delete|Remove|Query)\w*(?:<[^<>()]*>)?\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A C# method with a data verb on a receiver named Repository or Dao calls the data-access layer.
+    fixtures:
+      positive:
+        - code: '        var order = await _orderRepository.GetByIdAsync(id);'
+          language: csharp
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        var order = await _orderService.GetByIdAsync(id);'
+          language: csharp
+
+  - id: flow-structure/store-role-call-php
+    languages: [php]
+    match:
+      any:
+        - '\$(?:this->)?(?!git)\w*(?:[rR]epository|Repo|Dao)->(?!\w*(?:[sS]tatement|[qQ]uery_?[bB]uilder|[cC]lass_?[nN]ame|[tT]able_?[nN]ame|[eE]ntity_?[mM]anager)\s*\()(?:find|get|fetch|load|list|search|count|exists|has|is|create|insert|add|save|store|persist|update|upsert|set|delete|remove|destroy|revoke|expire|stream|query|select|paginate|lock|mark|increment|decrement|bulk|batch|soft|merge|flush)\w*\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A PHP method with a data verb on a property or variable named repository calls the data-access layer (a Doctrine repository or a class of the project).
+    fixtures:
+      positive:
+        - code: '        $user = $this->userRepository->findOneByEmail($email);'
+          language: php
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        $user = $this->repository->findOneBy([$field => $token]);'
+          language: php
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        $class = $this->userRepository->getClassName();'
+          language: php
+        - code: '        $user = $this->userProvider->findOneByEmail($email);'
+          language: php
+
+  - id: flow-structure/orm-query-doctrine
+    languages: [php]
+    match:
+      any:
+        - '\$(?:this->)?(?:\w*[mM]anager|em|entityManager)->(?:persist|flush|remove|refresh|find|createQuery|createNativeQuery)\s*\('
+        - '\$this->createQueryBuilder\s*\('
+        - '\$(?:this->)?(?:connection|conn)->(?:executeQuery|executeStatement|fetchAssociative|fetchAllAssociative|fetchOne|insert|update|delete)\s*\('
+    requires:
+      file_has: ['\bDoctrine\\', '\bObjectManager\b', '\bEntityManagerInterface\b', '\bEntityRepository\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A Doctrine manager call (persist, flush, remove), a query builder of a repository or a DBAL connection call reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            use Doctrine\ORM\EntityManagerInterface;
+            $this->entityManager->persist($user);
+          language: php
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            use Doctrine\ORM\EntityRepository;
+            return $this->createQueryBuilder($alias)
+          language: php
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        $this->themeManager->find($name);'
+          language: php
+
+  - id: flow-structure/orm-query-jdbc
+    languages: [java, kotlin]
+    match:
+      any:
+        - '\.(?:executeQuery|executeUpdate|executeLargeUpdate|executeBatch)\w*\s*\('
+    requires:
+      file_has: ['\bjava\.sql\.|\bjavax\.sql\.|\bSQLException\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      A JDBC statement runs its SQL on the database when executeQuery, executeUpdate or executeBatch is called.
+    fixtures:
+      positive:
+        - code: |-
+            import java.sql.PreparedStatement;
+            ResultSet rows = statement.executeQuery();
+          language: java
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        executor.executeUpdate(task);'
+          language: java
+
+  - id: flow-structure/orm-query-persist-flush
+    languages: [php]
+    match:
+      any: ['\$(?:this->)?(?!\w*[cC]ache)(?:\w*[mM]anager|em)->(?:persist\s*\(\s*\$|flush\s*\(\s*\))']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      persist and flush on an object manager are the two calls of the Doctrine persistence interface that write to the database.
+    fixtures:
+      positive:
+        - code: '        $this->manager->flush();'
+          language: php
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        $this->cacheManager->flush();'
+          language: php
+
+  - id: flow-structure/orm-query-active-record-finder
+    languages: [ruby]
+    match:
+      any:
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*\.find_by_\w+!?\s*[( ]'
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*(?:\.\w+)?\.(?:exists\?|find_by!?)\s*\(\s*\w+:'
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*\.find\(\s*(?:params\b|@?\w*_?ids?\b|session\b)'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      An ActiveRecord finder on a model class, by id or by a named column (find_by_email), reads the database.
+    fixtures:
+      positive:
+        - code: '    @user = User.find(user_id)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    user = User.find_by_email(who)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    owner = User.find_by_slug!(params[:handle])'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    path = Find.find("app")'
+          language: ruby
+        - code: '    row = rows.find { |r| r.id == id }'
+          language: ruby
+
+  - id: flow-structure/orm-query-active-record-self
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*(?:return\s+|\w+\s*=\s*)?(?:self\.)?(?:save!?|destroy!?|touch|update!?|update_columns?|update_attribute|create!?|where|find_by!?|find)(?=\s*(?:\((?!\s*\x7b)|$)|\s+[:\w]+:?\s)(?!\s*=)'
+    requires:
+      file_has: ['<\s*(?:ApplicationRecord|ActiveRecord::Base)\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      Inside a model class, a call with no receiver (save!, touch, update!, where, create!) runs on the record or the model itself and reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            class WebHook < ApplicationRecord
+                save!
+          language: ruby
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            class WebHook < ApplicationRecord
+                touch(:disabled_at)
+          language: ruby
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            class Event < ActiveRecord::Base
+                event = create!(email: email)
+          language: ruby
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    save!'
+          language: ruby
+        - code: |-
+            class Draft
+                touch(:saved_at)
+          language: ruby
+
+  # ---- Caches named by their framework or by the receiver ------------------------------------
+  - id: flow-structure/cache-call-framework
+    languages: [javascript, typescript, python, ruby, php, java, kotlin]
+    match:
+      any:
+        - '\bRails\.cache\.(?:fetch|read|write|delete|exist\?|increment|decrement|read_multi|write_multi)\b'
+        - '(?<![\w\\])Cache::(?:get|put|add|remember|rememberForever|forever|forget|pull|has|increment|decrement|flush|tags|store)\s*\('
+        - '\b(?:\w+[cC]ache|cache|\w*[cC]ache(?:Manager|Service|Client))\.(?:get|set|put|add|del|delete|evict|remember|forget|invalidate\w*|get_many|set_many|delete_many|get_or_set|mget|mset)\s*\('
+        - '\b(?:redis|\w+Redis|redis_?[cC]lient|_redis)\.(?:get|set|setex|setnx|del|delete|unlink|expire|incr|incrby|decr|hget|hset|hgetall|hdel|sadd|srem|smembers|zadd|zrem|lpush|rpush|lpop|rpop|mget|mset|exists|getdel)\s*\('
+    outcome: { signal: cache_call, value: cache }
+    reason: >-
+      A read, write or delete on the cache of the framework (Rails.cache, the Laravel Cache facade), on a receiver named cache or on a Redis client moves data between the code and the cache.
+    fixtures:
+      positive:
+        - code: '    Rails.cache.fetch("stats") { Stat.all }'
+          language: ruby
+          outcome: { signal: cache_call, value: cache }
+        - code: '        Cache::put($key, $user->id);'
+          language: php
+          outcome: { signal: cache_call, value: cache }
+        - code: '        await cacheService.invalidateByKey(key);'
+          language: typescript
+          outcome: { signal: cache_call, value: cache }
+        - code: '    await redis.set(key, token, ex=60)'
+          language: python
+          outcome: { signal: cache_call, value: cache }
+      negative:
+        - code: '    cached = user.name'
+          language: ruby
+        - code: '    const total = items.get(key);'
+          language: typescript
+
+  - id: flow-structure/cache-call-key-store
+    languages: [javascript, typescript]
+    match:
+      any: ['\b(?:keyStore|kvStore|keyValueStore|cacheStore)\.(?:get|set|delete|remove|increment|expire)\w*\s*\(']
+    outcome: { signal: cache_call, value: cache }
+    reason: A get, set or delete on a key-value store reads or writes the cache.
+    fixtures:
+      positive:
+        - code: '    await keyStore.setItem(key, JSON.stringify(ids));'
+          language: typescript
+          outcome: { signal: cache_call, value: cache }
+      negative:
+        - code: '    const name = keyStoreName(config);'
+          language: typescript
+
   # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
   - id: flow-structure/strapi-database-api
     languages: [javascript, typescript]
