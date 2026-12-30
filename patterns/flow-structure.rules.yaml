@@ -47,6 +47,26 @@ rules:
       negative:
         - code: 'const total = items.reduce((a, b) => a + b, 0);'
 
+  - id: flow-structure/service-class-declaration
+    languages: [any]
+    match:
+      any:
+        - '^\s*(?:(?:export|default|public|internal|abstract|final|sealed|static|partial|open|readonly)\s+)*class\s+[A-Z]\w*'
+        - '^type\s+\w+\s+struct\b'
+    outcome: { signal: service_declaration }
+    reason: A service layer is written as classes, or as structs in Go. An interface or a type has no code that runs.
+    fixtures:
+      positive:
+        - code: 'class EmailUpdateService(ResourceService):'
+          outcome: { signal: service_declaration }
+        - code: 'public class OrderServiceImpl implements OrderService {'
+          outcome: { signal: service_declaration }
+        - code: 'type OrderService struct {'
+          outcome: { signal: service_declaration }
+      negative:
+        - code: 'public interface OrderService {'
+        - code: '  # the class that sends mail'
+
   - id: flow-structure/persistence
     languages: [any]
     match:

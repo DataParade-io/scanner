@@ -54,7 +54,7 @@ function sharedDirectoryDepth(left: string, right: string): number {
 }
 
 /** The roles that the path of the file names, in the order of the rules, without duplicates. */
-function callerRolesForPath(filePath: string): string[] {
+export function callerRolesForPath(filePath: string): string[] {
   const pack = getRuleEngine().pack("data-access-caller", "subtype_preference");
   const path = normalizeProjectPath(filePath);
   const roles: string[] = [];
@@ -194,7 +194,10 @@ function closestOfSubType(
 export function resolveDataAccessCaller(components: DetectedComponent[], site: DataAccessCallSite): DetectedComponent | undefined {
   const enclosed = enclosedCaller(components, site);
   if (enclosed) return enclosed;
-  const roles = [...new Set([...callerRolesForPath(site.filePath), ...DEFAULT_CALLER_ROLES])];
+  const pathRoles = callerRolesForPath(site.filePath);
+  // Without a service, service code starts at the application, also when its folder is named server or api.
+  const first = pathRoles[0] === "service" ? ["service", "application"] : [];
+  const roles = [...new Set([...first, ...pathRoles, ...DEFAULT_CALLER_ROLES])];
   // The module that holds the file comes first; another module's caller is the last resort.
   if (site.sectionId) {
     for (const role of roles) {

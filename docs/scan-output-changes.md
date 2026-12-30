@@ -4,6 +4,15 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components and data flows: the service layer of an application
+
+- A part (section) of a repository with an API and service classes, for which the scanner finds no service and no application, gets one
+  component of the kind `service` with the name `Services`. It cites the service classes that it stands for.
+- The database, cache and queue calls in those files start at this component. Before, they started at the API.
+- When there is an application but no service, those calls start at the application. Before, a file in a folder such as `server/` started
+  at the API.
+- A file with the name of a service (`orders/service.py`, `BillingService.java`) is a service also in a folder such as `server/` or `api/`.
+
 ## Components and data flows: job queues, and calls on a vendor client
 
 - A job queue is a new component of the kind `message_queue` for Active Job, Sidekiq and Shoryuken in Ruby, Celery, Dramatiq, RQ, arq and
