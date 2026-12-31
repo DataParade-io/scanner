@@ -93,6 +93,30 @@ rules:
       negative:
         - code: 'src/services/README.md'
 
+  - id: source-paths/service-layer-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|\/)services?\/(?:[^\/]+\/)*[^\/]+\.(?:rb|py|php|java|kt|kts|scala|cs|go|js|jsx|ts|tsx)$'
+        - '(?:^|\/)\w*[a-z0-9]Service(?:Impl)?\.(?:php|java|kt|scala|cs|js|ts)$'
+        - '(?:^|\/)(?:[\w-]+[._-])?services?\.(?:rb|py|js|ts|go)$'
+    outcome: { signal: service_layer_file }
+    reason: A source file in a services folder, or with the name of a service, holds the service layer of an application.
+    fixtures:
+      positive:
+        - code: 'server/shop/orders/service.py'
+          outcome: { signal: service_layer_file }
+        - code: 'app/services/export_orders.rb'
+          outcome: { signal: service_layer_file }
+        - code: 'src/main/java/shop/service/impl/OrderServiceImpl.java'
+          outcome: { signal: service_layer_file }
+        - code: 'src/users/users.service.ts'
+          outcome: { signal: service_layer_file }
+      negative:
+        - code: 'app/controllers/orders_controller.rb'
+        - code: 'src/services/README.md'
+        - code: 'src/main/java/shop/repository/OrderRepository.java'
+
   - id: source-paths/route-config-file
     languages: [any]
     match:

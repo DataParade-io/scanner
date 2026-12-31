@@ -32,6 +32,25 @@ rules:
         - code: 'app/controllers/orders_controller.rb'
         - code: 'src/main/java/shop/service/OrderServiceImpl.java'
 
+  - id: data-access-caller/service-named-file
+    languages: [any]
+    priority: 90
+    match:
+      any:
+        - '(?:^|/)\w*[a-z0-9]Service(?:Impl)?\.\w+$'
+        - '(?:^|/)(?:[^/]*[._])?services?\.\w+$'
+    outcome: { prefer: service, on: path }
+    reason: A file with the name of a service is a service, also in a folder with a general name such as server or api. The name of a file says more than its folder.
+    fixtures:
+      positive:
+        - code: 'server/shop/orders/service.py'
+          outcome: { prefer: service, on: path }
+        - code: 'src/api/billing/BillingService.java'
+          outcome: { prefer: service, on: path }
+      negative:
+        - code: 'server/shop/orders/endpoints.py'
+        - code: 'app/api/checkout/route.ts'
+
   - id: data-access-caller/endpoint-file
     languages: [any]
     priority: 80

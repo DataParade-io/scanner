@@ -95,7 +95,7 @@ function getInjectedUserActorSubtype(mainApp: DetectedComponent): string {
   return isLikelyBackendEntrypoint(mainApp) ? "api_consumer" : "customer";
 }
 
-function getNextComponentId(components: DetectedComponent[]): string {
+export function getNextComponentId(components: DetectedComponent[]): string {
   let maxNumericId = 0;
 
   for (const component of components) {

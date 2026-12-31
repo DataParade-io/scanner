@@ -146,6 +146,14 @@ describe("data-flow/data-access-endpoints (DATAP-1040, data flows round C)", () 
       expect(resolveDataAccessEndpoints(components, site("app/Access/LoginService.php"))?.source.id).toBe("auth");
     });
 
+    it("without a service, a service file in a server folder starts at the application and not at the API", () => {
+      const lines = ["class OrderService:", "    def find(self, id):", "        return Order.objects.get(id=id)"];
+      const from = (path: string) =>
+        flowsOf([file(path, "python", lines)], [component("cmp_api", "api"), component("cmp_app", "application"), component("cmp_db", "database")]).map((flow) => flow.sourceComponentId);
+      expect(from("server/shop/orders/service.py")).toEqual(["cmp_app"]);
+      expect(from("server/shop/orders/endpoints.py")).toEqual(["cmp_api"]);
+    });
+
     it("of two components with the same role, the one nearest by directory is the caller", () => {
       const components = [
         component("db", "database"),

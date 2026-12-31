@@ -31,6 +31,7 @@ import { detectLambdaInvocationsByFunctionName, withLambdaInvocationsReplacingPl
 import { runStructuralScanPhase } from "./structural-scan";
 import { organizationDomainsConfiguredOrDeclaredByRepository } from "../../patterns/detectors/repo-declared-domains";
 import { runClassifierPhase } from "./classifier-phase";
+import { addServiceLayerIfMissing } from "../../classifier/service-layer";
 import { runDataFlowPhase } from "./dataflow-phase";
 import { runDataActionPhase } from "../../data-actions";
 import {
@@ -137,11 +138,15 @@ export async function runDeterministicScanPhases(
     "Classifying detected components...",
   );
 
-  const components = runClassifierPhase(findings, sections, {
-    projectName: config.projectName ?? projectNameFromPath,
-    minimumConfidence: config.minimumConfidence,
-    organizationDomains,
-  });
+  const components = addServiceLayerIfMissing(
+    runClassifierPhase(findings, sections, {
+      projectName: config.projectName ?? projectNameFromPath,
+      minimumConfidence: config.minimumConfidence,
+      organizationDomains,
+    }),
+    files,
+    sections,
+  );
 
   let dataFlows: DetectedDataFlow[] = [];
   if (config.enableDataFlowDetection) {
