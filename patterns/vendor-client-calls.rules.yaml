@@ -9,6 +9,10 @@
 # named_import           an import of names from another module; the value is `names|module`
 # client_construction    a name that is assigned a call; the value is `name:callee`. Read with matchAll.
 # packaged_member        a Go field or parameter of a type of another package; the value is `name:package.Type`
+# open_assignment        a declaration whose value starts on the next line
+# bare_construction      a line that builds that value; the value is the type
+# type_alias             a TypeScript name for a type
+# profile_write          a set that an analytics SDK sends to its service
 # client_type_name       the last word of a type name says that it is a client of a service
 # call_chain             a call through one or more member accesses; the value is the chain. Read with matchAll.
 # local_operation        a method that works in the process and sends nothing
@@ -121,7 +125,7 @@ rules:
     languages: [any]
     match:
       scope: span
-      any: ['\b(?<name>\w{1,80})\s{0,8}(?::\s{0,4}[\w.]{1,80}\s{0,4})?(?:,\s{0,4}\w{1,80}\s{0,4})?(?::=|=)\s{0,8}(?:await\s{1,4})?(?:new\s{1,4})?(?<callee>[A-Za-z_][\w.]{0,120})\s{0,4}\(']
+      any: ['\b(?<name>\w{1,80})\s{0,8}(?::\s{0,4}[\w.]{1,80}\s{0,4})?(?:,\s{0,4}\w{1,80}\s{0,4})?(?::=|=)\s{0,8}(?:[^=;?]{1,80}\?\s{0,4})?(?:await\s{1,4})?(?:new\s{1,4})?(?<callee>[A-Za-z_][\w.]{0,120})\s{0,4}\(']
     outcome: { signal: client_construction, value: '${name}:${callee}' }
     reason: A name that is assigned the result of a call holds what the call builds.
     fixtures:
@@ -135,6 +139,67 @@ rules:
       negative:
         - code: 'if (total == count(items)) {'
           language: javascript
+
+  - id: vendor-client-calls/open-assignment
+    languages: [javascript, typescript]
+    match:
+      any: ['^\s*(?:export\s+)?(?:const|let|var)\s+(?<name>\w+)\s*(?::[^=]+)?=\s*$']
+    outcome: { signal: open_assignment, value: '${name}' }
+    reason: A declaration that ends at its equals sign takes its value from the next lines.
+    fixtures:
+      positive:
+        - code: '  const analytics ='
+          language: typescript
+          outcome: { signal: open_assignment, value: analytics }
+      negative:
+        - code: '  const analytics = new Analytics(key);'
+          language: typescript
+
+  - id: vendor-client-calls/bare-construction
+    languages: [javascript, typescript]
+    match:
+      scope: span
+      any: ['^\s*(?:\?\s*|:\s*)?new\s+(?<callee>[A-Za-z_][\w.]*)\s*\(']
+    outcome: { signal: bare_construction, value: '${callee}' }
+    reason: A line that starts with new builds the value of the declaration above it.
+    fixtures:
+      positive:
+        - code: '      ? new PostHog(key, { host })'
+          language: typescript
+          outcome: { signal: bare_construction, value: PostHog }
+      negative:
+        - code: '  return new Error(message);'
+          language: typescript
+
+  - id: vendor-client-calls/type-alias
+    languages: [typescript]
+    match:
+      any: ['^\s*(?:export\s+)?type\s+(?<name>\w+)\s*=']
+    outcome: { signal: type_alias, value: '${name}' }
+    reason: A type alias gives a type of the SDK a name of the project.
+    fixtures:
+      positive:
+        - code: 'export type MailClient = Mailer | undefined;'
+          language: typescript
+          outcome: { signal: type_alias, value: MailClient }
+      negative:
+        - code: 'const type = options.type;'
+          language: typescript
+
+  - id: vendor-client-calls/profile-write
+    languages: [javascript, typescript, python, ruby, php]
+    match:
+      any: ['\b(?:people|groups)\.(?:set|set_once|increment|append|union|unset)$']
+    outcome: { signal: profile_write }
+    reason: In an analytics SDK, set on people or groups sends the profile of a user or an organization to the service.
+    fixtures:
+      positive:
+        - code: 'mixpanel.people.set'
+          language: typescript
+          outcome: { signal: profile_write }
+      negative:
+        - code: 'client.options.set'
+          language: typescript
 
   - id: vendor-client-calls/packaged-member-go
     languages: [go]
@@ -155,9 +220,9 @@ rules:
   - id: vendor-client-calls/client-type-name
     languages: [any]
     match:
-      any: ['(?:^|[a-z0-9_])(?:Client|API|Api|Sdk|SDK|Gateway)$', '^(?:client|api|sdk)$']
+      any: ['(?:^|[a-z0-9_])(?:Client|API|Api|Sdk|SDK|Gateway)$', '^(?:client|api|sdk)$', '^create(?:Transport|Client)$']
     outcome: { signal: client_type_name }
-    reason: A type whose name ends in Client, API, SDK or Gateway makes the requests to a service. Request, response and option types do not.
+    reason: A type whose name ends in Client, API, SDK or Gateway, or a function that creates a transport or a client, makes the requests to a service. Request, response and option types do not.
     fixtures:
       positive:
         - code: AlipayClient

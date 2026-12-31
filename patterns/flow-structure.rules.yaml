@@ -617,6 +617,129 @@ rules:
         - code: '        restTemplate.send(request);'
           language: java
 
+  - id: flow-structure/queue-call-ruby-job
+    languages: [ruby]
+    match:
+      any:
+        - '\.(?:deliver_later!?|perform_later|perform_async|perform_in|perform_at|perform_bulk)(?![\w?=])'
+        - '\bjob\.enqueue\b'
+    outcome: { signal: queue_call, value: message_queue }
+    reason: >-
+      deliver_later, perform_later and perform_async put a mail or a job on the job queue of the application.
+    fixtures:
+      positive:
+        - code: '    UserMailer.welcome(user).deliver_later'
+          language: ruby
+          outcome: { signal: queue_call, value: message_queue }
+        - code: '    ExportJob.perform_later(user.id)'
+          language: ruby
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '    UserMailer.welcome(user).deliver_now'
+          language: ruby
+
+  - id: flow-structure/queue-call-python-task
+    languages: [python]
+    match:
+      any:
+        - '\b\w+\.(?:delay|apply_async|send_with_options)\s*\('
+        - '(?<!def )\benqueue_job\s*\('
+        - '\b\w*(?:queue|Queue)\.enqueue(?:_in|_at)?\s*\('
+    outcome: { signal: queue_call, value: message_queue }
+    reason: >-
+      delay and apply_async of a Celery task, send_with_options of a Dramatiq actor, and an enqueue call put a task on the queue.
+    fixtures:
+      positive:
+        - code: '    send_welcome_email.delay(user.id)'
+          language: python
+          outcome: { signal: queue_call, value: message_queue }
+        - code: '    enqueue_job("user.sync", user_id=user_id)'
+          language: python
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: 'def enqueue_job(name, **kwargs):'
+          language: python
+        - code: '    time.sleep(delay)'
+          language: python
+
+  - id: flow-structure/queue-call-php-bus
+    languages: [php]
+    match:
+      any:
+        - '\$(?:this->)?\w*[bB]us->dispatch\s*\('
+    outcome: { signal: queue_call, value: message_queue }
+    reason: >-
+      dispatch on a message bus hands a message to the queue of the application.
+    fixtures:
+      positive:
+        - code: '        $this->commandBus->dispatch(new SendWelcomeEmail($email));'
+          language: php
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        $this->eventDispatcher->dispatch($event);'
+          language: php
+
+  - id: flow-structure/queue-call-named-job
+    languages: [php]
+    match:
+      any: ['(?<![>\w:])dispatch\s*\(\s*new\s+\\?(?:\w+\\)*\w+Job\b', '(?<![\w\\])[A-Z]\w*Job::dispatch(?:If|Unless|AfterResponse)?\s*\(']
+    outcome: { signal: queue_call, value: message_queue }
+    reason: Laravel puts a class named as a job on its queue with dispatch.
+    fixtures:
+      positive:
+        - code: '            dispatch(new DispatchWebhookJob($webhook, $type));'
+          language: php
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        Theme::dispatch($event, $user);'
+          language: php
+
+  - id: flow-structure/queue-call-laravel-job
+    languages: [php]
+    match:
+      any:
+        - '(?<![>\w:])dispatch\s*\(\s*new\b'
+        - '(?<![\w\\])[A-Z]\w*::dispatch(?:If|Unless|AfterResponse)?\s*\('
+    requires:
+      file_has: ['\\Jobs\\']
+    outcome: { signal: queue_call, value: message_queue }
+    reason: >-
+      Laravel puts a job of the application on its queue with dispatch. The file imports a class of the Jobs namespace, so an event is not a job.
+    fixtures:
+      positive:
+        - code: |-
+            use App\Jobs\SyncAvatar;
+            dispatch(new SyncAvatar($user));
+          language: php
+          line: 2
+          outcome: { signal: queue_call, value: message_queue }
+        - code: |-
+            use App\Jobs\SyncAvatar;
+            SyncAvatar::dispatch($user);
+          language: php
+          line: 2
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        OrderShipped::dispatch($order);'
+          language: php
+
+  - id: flow-structure/queue-call-laravel-mail
+    languages: [php]
+    match:
+      any:
+        - '\bMail::to\([^;]*->(?:queue|later)\s*\('
+    outcome: { signal: queue_call, value: message_queue }
+    reason: >-
+      queue and later on a Laravel mail put the mail on the job queue.
+    fixtures:
+      positive:
+        - code: '        Mail::to($user)->queue(new Welcome($user));'
+          language: php
+          outcome: { signal: queue_call, value: message_queue }
+      negative:
+        - code: '        Mail::to($user)->send(new Welcome($user));'
+          language: php
+
   - id: flow-structure/cache-call-spring-redis
     languages: [java, kotlin]
     match:

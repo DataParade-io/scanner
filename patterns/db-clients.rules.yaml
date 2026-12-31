@@ -48,10 +48,17 @@ settings:
     - { id: asyncpg, language: python, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [asyncpg] }
     - { id: databases_py, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [databases] }
     - { id: tortoise_orm, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [tortoise, tortoise.contrib] }
+    # Task queues: the code hands a job to the queue and a worker runs it.
+    - { id: celery, language: python, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [celery] }
+    - { id: dramatiq, language: python, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [dramatiq] }
+    - { id: rq, language: python, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [rq, django_rq] }
+    - { id: arq, language: python, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [arq] }
+    - { id: huey, language: python, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: [huey] }
     # ruby
     - { id: database_yml, language: ruby, pattern_id: database_connection, confidence: 0.9, database_type: unknown, drivers: { postgresql: postgres, postgres: postgres, mysql2: mysql, mysql: mysql, sqlite3: sqlite, sqlite: sqlite } }
     - { id: redis_initializer, language: ruby, pattern_id: database_connection, confidence: 0.9, database_type: redis, component_sub_type: cache }
     - { id: rails_cache_store, language: ruby, pattern_id: database_connection, confidence: 0.85, database_type: redis, component_sub_type: cache }
+    - { id: active_job_queue, language: ruby, pattern_id: database_connection, confidence: 0.85, database_type: message_queue }
     # jvm
     - { id: postgresql_jdbc, language: jvm, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [org.postgresql], packages: ['org.postgresql:postgresql', 'org.postgresql:r2dbc-postgresql'] }
     - { id: mysql_jdbc, language: jvm, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [com.mysql], packages: ['mysql:mysql-connector-java', 'com.mysql:mysql-connector-j'] }
@@ -112,6 +119,9 @@ settings:
     - { id: mysqli, language: php, pattern_id: database_connection, confidence: 0.85, database_type: mysql, call_names: [mysqli_connect, 'new mysqli'] }
     - { id: predis, language: php, pattern_id: database_connection, confidence: 0.85, database_type: redis, imports: [Predis], packages: [predis/predis], call_names: ['new Client', 'Predis\Client'] }
     - { id: mongodb_php, language: php, pattern_id: database_connection, confidence: 0.85, database_type: mongodb, imports: [MongoDB], packages: [mongodb/mongodb] }
+    # Job queues: the code dispatches a job or a message and a worker handles it.
+    - { id: symfony_messenger, language: php, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: ['Symfony\Component\Messenger'], packages: [symfony/messenger] }
+    - { id: laravel_queue, language: php, pattern_id: database_connection, confidence: 0.85, database_type: message_queue, imports: ['Illuminate\Contracts\Queue'] }
     - { id: magento_eav_resource, language: php, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: ['Magento\Eav\Model\Entity', 'Magento\Framework\Model\ResourceModel'] }
     - { id: magento_framework_db, language: php, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: ['Magento\Framework\DB'] }
     - { id: magento_abstract_model, language: php, pattern_id: database_connection, confidence: 0.85, database_type: sql }
@@ -959,6 +969,28 @@ rules:
       negative:
         - code: |
             config.cache_store = :memory_store
+
+  - id: db-clients/ruby-active-job-queue-content
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*(?:config\.active_job|self)\.queue_adapter\s*=\s*:(?!(?:async|inline|test)\b)\w+'
+        - '^\s*include\s+(?:Sidekiq::(?:Worker|Job)|Shoryuken::Worker)\b'
+    outcome: { entry: active_job_queue, role: content }
+    reason: 'The queue adapter of Active Job, or a Sidekiq or Shoryuken worker, names the job queue that the application puts work on.'
+    fixtures:
+      positive:
+        - code: |
+            config.active_job.queue_adapter = :good_job
+          outcome: { entry: active_job_queue, role: content }
+        - code: |
+            include Sidekiq::Worker
+          outcome: { entry: active_job_queue, role: content }
+      negative:
+        - code: |
+            config.active_job.queue_adapter = :test
+        - code: |
+            # config.active_job.queue_adapter = :resque
 
   - id: db-clients/jvm-jdbc-url-connection-string
     languages: [jvm]

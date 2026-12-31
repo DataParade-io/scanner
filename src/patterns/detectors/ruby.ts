@@ -246,7 +246,7 @@ export function detectRubyCacheFromConfig(
         lineText: text,
         rules: regexRuleField(matchedRegex),
         properties: {
-          client: "redis",
+          client: client.databaseType,
           databaseType: client.databaseType,
           framework: "rails",
           ...(client.componentSubType

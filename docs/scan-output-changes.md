@@ -4,6 +4,16 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components and data flows: job queues, and calls on a vendor client
+
+- A job queue is a new component of the kind `message_queue` for Active Job, Sidekiq and Shoryuken in Ruby, Celery, Dramatiq, RQ, arq and
+  Huey in Python, and Symfony Messenger and Laravel queues in PHP.
+- Each call that puts a job, a task, a mail or a message on the queue (`deliver_later`, `perform_later`, `delay`, `enqueue_job`,
+  `$bus->dispatch`) is a flow of the type `message_queue` into it.
+- More calls on the client of a vendor are cited at the call: a client that is built on the line below its declaration or in a condition,
+  a mail transport, a client typed with a type of the project (`SvixClient`), and a profile that an analytics client sets.
+- A file that only imports a queue library no longer gives a flow into the queue. It can be the worker.
+
 ## Data flows: calls into data-access classes, Doctrine, JDBC, Rails and caches
 
 - A call with a data verb (find, get, save, delete) on a receiver that is named as a repository, DAO or DAL is a database flow at the line of
